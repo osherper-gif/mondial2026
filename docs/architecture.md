@@ -101,3 +101,29 @@ Future implementation plan:
 4. Move auth persistence into `authService`.
 5. Store user profiles, groups, memberships, predictions, matches, and leaderboard data in Firebase-backed repositories.
 6. Enforce permissions in both UI route guards and Firebase security rules.
+
+## Phase 4 Router & Authorization Refactor
+
+Routing now lives under `src/routes/` instead of inside `App.tsx`.
+
+Route files:
+
+- `routePaths.ts`: central route path constants.
+- `AppRoutes.tsx`: route declarations and shell rendering.
+- `ProtectedRoute.tsx`: authenticated-user and profile-completion guard.
+- `AdminRoute.tsx`: admin authorization guard.
+
+`ProtectedRoute` checks the current app context user before rendering protected screens. It redirects anonymous users to `/` and redirects users with incomplete profile fields to `/profile-setup`. The current mock user model already includes `firstName`, `lastName`, and `phone`; if future auth data is partial, this guard is the fallback boundary before entering protected screens.
+
+`AdminRoute` accepts `requiredRole` as `SUPER_ADMIN` or `GROUP_ADMIN` and delegates access checks to `permissionsService`. `SUPER_ADMIN` can access all admin screens. `GROUP_ADMIN` can access the group admin screen. Regular users are redirected to `/home`.
+
+Role normalization is handled by `normalizeRole()` in `permissionsService`. It temporarily supports legacy UI/mock roles (`admin`, `super_admin`, `group_admin`, `user`) and maps them into the future role model (`SUPER_ADMIN`, `GROUP_ADMIN`, `USER`).
+
+Group membership compatibility is handled by `groupIdToMockMembership()`. This converts the current single `groupId` mock field into a temporary `GroupMembership` shape so authorization can move toward the multi-group model without breaking existing mock data. This compatibility path should be removed once Firebase/Firestore provides real memberships.
+
+Remaining debt before Firebase:
+
+- Some UI components still navigate to the legacy `/admin` path; routing redirects it to `/group-admin` for compatibility.
+- Existing mock user records still carry a single `groupId`.
+- App context still owns auth state directly instead of subscribing to `authService`.
+- Firebase security rules still need to mirror these route-level permissions.

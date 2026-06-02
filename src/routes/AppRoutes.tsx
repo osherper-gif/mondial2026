@@ -1,0 +1,61 @@
+import React from 'react';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { useApp } from '../app/AppContext';
+import { BottomNav } from '../components/BottomNav';
+import { Header } from '../components/Header';
+import { GroupAdminPage } from '../pages/GroupAdminPage';
+import { HomePage } from '../pages/HomePage';
+import { LandingPage } from '../pages/LandingPage';
+import { LeaderboardPage } from '../pages/LeaderboardPage';
+import { PredictionsPage } from '../pages/PredictionsPage';
+import { ProfileSetupPage } from '../pages/ProfileSetupPage';
+import { RulesPage } from '../pages/RulesPage';
+import { SuperAdminPage } from '../pages/SuperAdminPage';
+import { AdminRoute } from './AdminRoute';
+import { ProtectedRoute } from './ProtectedRoute';
+import { isShellRoutePath, routePaths } from './routePaths';
+
+const withProtectedRoute = (children: React.ReactNode) => (
+  <ProtectedRoute>{children}</ProtectedRoute>
+);
+
+const withAdminRoute = (
+  children: React.ReactNode,
+  requiredRole: 'SUPER_ADMIN' | 'GROUP_ADMIN',
+) => (
+  <ProtectedRoute>
+    <AdminRoute requiredRole={requiredRole}>{children}</AdminRoute>
+  </ProtectedRoute>
+);
+
+export const AppRoutes: React.FC = () => {
+  const { isLoggedIn } = useApp();
+  const location = useLocation();
+  const showShell = isShellRoutePath(location.pathname);
+
+  return (
+    <>
+      {showShell && <Header />}
+      <main style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+        <Routes>
+          <Route path={routePaths.landing} element={<LandingPage />} />
+          <Route path={routePaths.profileSetup} element={<ProfileSetupPage />} />
+          <Route path={routePaths.home} element={withProtectedRoute(<HomePage />)} />
+          <Route path={routePaths.predictions} element={withProtectedRoute(<PredictionsPage />)} />
+          <Route path={routePaths.leaderboard} element={withProtectedRoute(<LeaderboardPage />)} />
+          <Route path={routePaths.rules} element={withProtectedRoute(<RulesPage />)} />
+          <Route
+            path={routePaths.groupAdmin}
+            element={withAdminRoute(<GroupAdminPage />, 'GROUP_ADMIN')}
+          />
+          <Route
+            path={routePaths.superAdmin}
+            element={withAdminRoute(<SuperAdminPage />, 'SUPER_ADMIN')}
+          />
+          <Route path="*" element={<Navigate to={routePaths.landing} replace />} />
+        </Routes>
+      </main>
+      {showShell && isLoggedIn && <BottomNav />}
+    </>
+  );
+};
