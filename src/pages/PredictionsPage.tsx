@@ -17,14 +17,18 @@ const STAGE_LABELS: Record<string, string> = {
   final: 'גמר',
 };
 
-const FILTER_LABELS = {
-  all: 'הכל',
-  open: 'פתוחים',
-  locked: 'נעולים',
-  upcoming: 'בקרוב',
-} as const;
+const GROUP_KEYS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L'] as const;
+const GROUP_LABELS = GROUP_KEYS.map((groupKey) => `בית ${groupKey}`);
 
-type MatchFilter = keyof typeof FILTER_LABELS;
+const FILTER_OPTIONS = [
+  { value: 'all', label: 'הכל' },
+  { value: 'open', label: 'פתוחים' },
+  { value: 'upcoming', label: 'בקרוב' },
+  ...GROUP_KEYS.map((groupKey) => ({ value: `group-${groupKey}`, label: `בית ${groupKey}` })),
+  { value: 'knockout', label: 'נוקאאוט' },
+] as const;
+
+type MatchFilter = typeof FILTER_OPTIONS[number]['value'];
 
 type CountdownParts = {
   days: number;
@@ -68,6 +72,12 @@ const formatDate = (iso: string) => new Date(iso).toLocaleDateString('he-IL', {
 const getTeamLabel = (team: Team) => /^Winner |^Loser |^TBD$/.test(team.name)
   ? 'זהות הקבוצה תיקבע לפי תוצאות השלבים הקודמים'
   : team.name;
+
+const getMatchGroupLabel = (match: Match): string | null => match.group?.replace('Group ', 'בית ') || null;
+
+const getGroupKeyFromFilter = (filterValue: MatchFilter): string | null => (
+  filterValue.startsWith('group-') ? filterValue.replace('group-', '') : null
+);
 
 export const PredictionsPage: React.FC = () => {
   const [predictions, setPredictions] = useState<Prediction[]>(MOCK_PREDICTIONS);
@@ -116,10 +126,97 @@ export const PredictionsPage: React.FC = () => {
     return { value: 'open' as const, label: 'פתוח לניחוש', variant: 'success' as const, disabled: false };
   };
 
-  const filtered = useMemo(() => (
-    filter === 'all' ? MOCK_MATCHES : MOCK_MATCHES.filter((match) => getMatchUiStatus(match).value === filter)
-  ), [filter, now]);
-  const stages = [...new Set(filtered.map((match) => match.stage))];
+  const filtered = useMemo(() => {
+    const groupKey = getGroupKeyFromFilter(filter);
+
+    if (groupKey) {
+      return MOCK_MATCHES.filter((match) => match.group === `Group ${groupKey}`);
+    }
+
+    if (filter === 'knockout') {
+      return MOCK_MATCHES.filter((match) => match.stage !== 'group');
+    }
+
+    if (filter === 'all') {
+      return MOCK_MATCHES;
+    }
+
+    return MOCK_MATCHES.filter((match) => getMatchUiStatus(match).value === filter);
+  }, [filter, now]);
+
+  const groupStageMatches = filtered.filter((match) => match.stage === 'group');
+  const knockoutMatches = filtered.filter((match) => match.stage !== 'group');
+
+  const renderMatchCard = (match: Match) => {
+    const status = getMatchUiStatus(match);
+    const deadline = getDeadline(match);
+    const countdown = getCountdownParts(deadline, now);
+    const pred = getPrediction(match.id);
+    const isSaved = saved[match.id];
+    const isSaving = saving[match.id];
+    const canSave = !status.disabled && pred.scoreA !== null && pred.scoreB !== null;
+    const expanded = expandedMatchId === match.id;
+
+    return (
+      <Card key={match.id} variant={status.value === 'open' ? 'elevated' : 'default'}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-3)', gap: 'var(--space-2)' }}>
+          <Badge variant={status.variant}>{status.label}</Badge>
+          <span style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-muted)' }}>
+            {match.roundLabel || STAGE_LABELS[match.stage]} · {formatDate(match.dateTime)}
+          </span>
+        </div>
+
+        <VisualCountdown countdown={countdown} />
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
+          <div style={{ flex: 1, textAlign: 'center', minWidth: 0 }}>
+            <div style={{ fontSize: 36, marginBottom: 4 }}>{match.teamA.flag}</div>
+            <div style={{ fontWeight: 700, fontSize: 'var(--font-size-sm)', color: 'var(--color-text-primary)' }}>
+              {match.teamA.name}
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', flexShrink: 0 }}>
+            <ScoreInput value={pred.scoreA} onChange={(value) => updatePrediction(match.id, 'scoreA', value)} disabled={status.disabled} />
+            <span style={{ color: 'var(--color-text-muted)', fontWeight: 700, fontSize: 'var(--font-size-lg)' }}>:</span>
+            <ScoreInput value={pred.scoreB} onChange={(value) => updatePrediction(match.id, 'scoreB', value)} disabled={status.disabled} />
+          </div>
+
+          <div style={{ flex: 1, textAlign: 'center', minWidth: 0 }}>
+            <div style={{ fontSize: 36, marginBottom: 4 }}>{match.teamB.flag}</div>
+            <div style={{ fontWeight: 700, fontSize: 'var(--font-size-sm)', color: 'var(--color-text-primary)' }}>
+              {match.teamB.name}
+            </div>
+          </div>
+        </div>
+
+        <p style={{ textAlign: 'center', color: 'var(--color-text-muted)', fontSize: 'var(--font-size-xs)', marginTop: 'var(--space-2)' }}>
+          📍 {match.stadium || match.venue}{match.city ? `, ${match.city}` : ''}
+        </p>
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', marginTop: 'var(--space-4)' }}>
+          <Button fullWidth size="sm" variant="secondary" onClick={() => setExpandedMatchId(expanded ? null : match.id)}>
+            {expanded ? 'סגור מידע על המשחק' : 'מידע על המשחק'}
+          </Button>
+
+          {expanded && <MatchIntelligenceAccordion match={match} />}
+
+          {!status.disabled && (
+            <Button
+              fullWidth
+              size="sm"
+              variant={isSaved ? 'ghost' : 'primary'}
+              onClick={() => savePrediction(match.id)}
+              loading={isSaving}
+              disabled={!canSave}
+            >
+              {isSaved ? 'נשמר!' : 'שמור ניחוש'}
+            </Button>
+          )}
+        </div>
+      </Card>
+    );
+  };
 
   return (
     <div className="page-wrapper animate-fade-in">
@@ -132,12 +229,12 @@ export const PredictionsPage: React.FC = () => {
 
       <Card style={{ marginBottom: 'var(--space-5)', background: 'rgba(0,200,81,0.06)' }}>
         <p style={{ color: 'var(--color-text-secondary)', fontSize: 'var(--font-size-sm)', lineHeight: 1.6 }}>
-          נתוני המשחקים מוצגים מתוך dataset מקומי. שלבי נוקאאוט שבהם זהות הנבחרות טרם נקבעה מסומנים לפי מנצחת או מפסידת משחק קודם.
+          לוח המשחקים עודכן לפי טורניר מונדיאל 2026. בשלבי הנוקאאוט, זהות הנבחרות תתעדכן לאחר שייקבעו העולות.
         </p>
       </Card>
 
       <div style={{ display: 'flex', gap: 'var(--space-2)', marginBottom: 'var(--space-5)', overflowX: 'auto', paddingBottom: 4 }}>
-        {(Object.entries(FILTER_LABELS) as [MatchFilter, string][]).map(([val, label]) => (
+        {FILTER_OPTIONS.map(({ value: val, label }) => (
           <button key={val} onClick={() => setFilter(val)} style={{
             padding: '8px 16px',
             borderRadius: 'var(--radius-full)',
@@ -160,97 +257,86 @@ export const PredictionsPage: React.FC = () => {
           <p style={{ color: 'var(--color-text-muted)', marginTop: 'var(--space-4)' }}>אין משחקים להצגה</p>
         </Card>
       ) : (
-        stages.map((stage) => {
-          const stageMatches = filtered.filter((match) => match.stage === stage);
-          return (
-            <div key={stage} style={{ marginBottom: 'var(--space-6)' }}>
+        <>
+          {groupStageMatches.length > 0 && (
+            <section style={{ marginBottom: 'var(--space-7)' }}>
               <h2 style={{
-                fontSize: 'var(--font-size-md)',
-                fontWeight: 700,
-                color: 'var(--color-green-primary)',
-                marginBottom: 'var(--space-3)',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 'var(--space-2)',
+                fontSize: 'var(--font-size-lg)',
+                fontWeight: 800,
+                color: 'var(--color-text-primary)',
+                marginBottom: 'var(--space-4)',
               }}>
-                <span style={{ width: 3, height: 20, background: 'var(--gradient-green)', borderRadius: 2, display: 'inline-block' }} />
-                {STAGE_LABELS[stage]}
+                שלב הבתים
               </h2>
-              <div className="match-card-grid">
-                {stageMatches.map((match) => {
-                  const status = getMatchUiStatus(match);
-                  const deadline = getDeadline(match);
-                  const countdown = getCountdownParts(deadline, now);
-                  const pred = getPrediction(match.id);
-                  const isSaved = saved[match.id];
-                  const isSaving = saving[match.id];
-                  const canSave = !status.disabled && pred.scoreA !== null && pred.scoreB !== null;
-                  const expanded = expandedMatchId === match.id;
 
-                  return (
-                    <Card key={match.id} variant={status.value === 'open' ? 'elevated' : 'default'}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-3)', gap: 'var(--space-2)' }}>
-                        <Badge variant={status.variant}>{status.label}</Badge>
-                        <span style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-muted)' }}>
-                          {match.roundLabel || STAGE_LABELS[match.stage]} · {formatDate(match.dateTime)}
-                        </span>
-                      </div>
+              {GROUP_LABELS.map((groupLabel) => {
+                const matchesForGroup = groupStageMatches.filter((match) => getMatchGroupLabel(match) === groupLabel);
+                if (matchesForGroup.length === 0) return null;
 
-                      <VisualCountdown countdown={countdown} />
+                return (
+                  <div key={groupLabel} style={{ marginBottom: 'var(--space-6)' }}>
+                    <h3 style={{
+                      fontSize: 'var(--font-size-md)',
+                      fontWeight: 700,
+                      color: 'var(--color-green-primary)',
+                      marginBottom: 'var(--space-3)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 'var(--space-2)',
+                    }}>
+                      <span style={{ width: 3, height: 20, background: 'var(--gradient-green)', borderRadius: 2, display: 'inline-block' }} />
+                      {groupLabel}
+                      <span style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-xs)', fontWeight: 500 }}>
+                        {matchesForGroup.length} משחקים
+                      </span>
+                    </h3>
+                    <div className="match-card-grid">
+                      {matchesForGroup.map(renderMatchCard)}
+                    </div>
+                  </div>
+                );
+              })}
+            </section>
+          )}
 
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
-                        <div style={{ flex: 1, textAlign: 'center', minWidth: 0 }}>
-                          <div style={{ fontSize: 36, marginBottom: 4 }}>{match.teamA.flag}</div>
-                          <div style={{ fontWeight: 700, fontSize: 'var(--font-size-sm)', color: 'var(--color-text-primary)' }}>
-                            {match.teamA.name}
-                          </div>
-                        </div>
-
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', flexShrink: 0 }}>
-                          <ScoreInput value={pred.scoreA} onChange={(value) => updatePrediction(match.id, 'scoreA', value)} disabled={status.disabled} />
-                          <span style={{ color: 'var(--color-text-muted)', fontWeight: 700, fontSize: 'var(--font-size-lg)' }}>:</span>
-                          <ScoreInput value={pred.scoreB} onChange={(value) => updatePrediction(match.id, 'scoreB', value)} disabled={status.disabled} />
-                        </div>
-
-                        <div style={{ flex: 1, textAlign: 'center', minWidth: 0 }}>
-                          <div style={{ fontSize: 36, marginBottom: 4 }}>{match.teamB.flag}</div>
-                          <div style={{ fontWeight: 700, fontSize: 'var(--font-size-sm)', color: 'var(--color-text-primary)' }}>
-                            {match.teamB.name}
-                          </div>
-                        </div>
-                      </div>
-
-                      <p style={{ textAlign: 'center', color: 'var(--color-text-muted)', fontSize: 'var(--font-size-xs)', marginTop: 'var(--space-2)' }}>
-                        📍 {match.stadium || match.venue}{match.city ? `, ${match.city}` : ''}
-                      </p>
-
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', marginTop: 'var(--space-4)' }}>
-                        <Button fullWidth size="sm" variant="secondary" onClick={() => setExpandedMatchId(expanded ? null : match.id)}>
-                          {expanded ? 'סגור מידע על המשחק' : 'מידע על המשחק'}
-                        </Button>
-
-                        {expanded && <MatchIntelligenceAccordion match={match} />}
-
-                        {!status.disabled && (
-                          <Button
-                            fullWidth
-                            size="sm"
-                            variant={isSaved ? 'ghost' : 'primary'}
-                            onClick={() => savePrediction(match.id)}
-                            loading={isSaving}
-                            disabled={!canSave}
-                          >
-                            {isSaved ? 'נשמר!' : 'שמור ניחוש'}
-                          </Button>
-                        )}
-                      </div>
-                    </Card>
-                  );
-                })}
-              </div>
-            </div>
-          );
-        })
+          {knockoutMatches.length > 0 && (
+            <section style={{ marginBottom: 'var(--space-7)' }}>
+              <h2 style={{
+                fontSize: 'var(--font-size-lg)',
+                fontWeight: 800,
+                color: 'var(--color-text-primary)',
+                marginBottom: 'var(--space-2)',
+              }}>
+                שלבי נוקאאוט
+              </h2>
+              <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-sm)', marginBottom: 'var(--space-4)' }}>
+                זהות הנבחרות תיקבע לפי תוצאות השלבים הקודמים.
+              </p>
+              {([...new Set(knockoutMatches.map((match) => match.stage))]).map((stage) => {
+                const matchesForStage = knockoutMatches.filter((match) => match.stage === stage);
+                return (
+                  <div key={stage} style={{ marginBottom: 'var(--space-6)' }}>
+                    <h3 style={{
+                      fontSize: 'var(--font-size-md)',
+                      fontWeight: 700,
+                      color: 'var(--color-green-primary)',
+                      marginBottom: 'var(--space-3)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 'var(--space-2)',
+                    }}>
+                      <span style={{ width: 3, height: 20, background: 'var(--gradient-green)', borderRadius: 2, display: 'inline-block' }} />
+                      {STAGE_LABELS[stage]}
+                    </h3>
+                    <div className="match-card-grid">
+                      {matchesForStage.map(renderMatchCard)}
+                    </div>
+                  </div>
+                );
+              })}
+            </section>
+          )}
+        </>
       )}
     </div>
   );
