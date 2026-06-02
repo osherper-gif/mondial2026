@@ -1,0 +1,96 @@
+:root {
+  /* Colors */
+  --color-bg: #0a1f0a;
+  --color-bg-secondary: #0f2b0f;
+  --color-surface: #132813;
+  --color-surface-elevated: #1a3a1a;
+  --color-surface-card: #1e421e;
+
+  --color-green-primary: #00c851;
+  --color-green-bright: #39ff14;
+  --color-green-muted: #2d7a3a;
+  --color-green-dark: #0d4a1a;
+
+  --color-cream: #f5f0e8;
+  --color-white: #ffffff;
+  --color-text-primary: #f5f0e8;
+  --color-text-secondary: #a8c5a8;
+  --color-text-muted: #6b8f6b;
+  --color-text-inverse: #0a1f0a;
+
+  --color-gold: #ffd700;
+  --color-silver: #c0c0c0;
+  --color-bronze: #cd7f32;
+
+  --color-success: #00c851;
+  --color-error: #ff4444;
+  --color-warning: #ffaa00;
+  --color-info: #4fc3f7;
+
+  --color-border: rgba(0, 200, 81, 0.2);
+  --color-border-bright: rgba(57, 255, 20, 0.4);
+
+  /* Gradients */
+  --gradient-hero: linear-gradient(135deg, #0a1f0a 0%, #0f3a1a 40%, #0a2f15 100%);
+  --gradient-card: linear-gradient(145deg, #1e421e, #132813);
+  --gradient-green: linear-gradient(135deg, #00c851, #39ff14);
+  --gradient-button: linear-gradient(135deg, #00c851 0%, #00a040 100%);
+  --gradient-button-hover: linear-gradient(135deg, #39ff14 0%, #00c851 100%);
+
+  /* Shadows */
+  --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.4), 0 1px 4px rgba(0, 200, 81, 0.1);
+  --shadow-card-hover: 0 8px 32px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 200, 81, 0.2);
+  --shadow-button: 0 4px 16px rgba(0, 200, 81, 0.4);
+  --shadow-glow: 0 0 20px rgba(57, 255, 20, 0.3);
+
+  /* Border Radius */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* Typography */
+  --font-family: 'Segoe UI', 'Arial', sans-serif;
+  --font-size-xs: 11px;
+  --font-size-sm: 13px;
+  --font-size-md: 15px;
+  --font-size-lg: 18px;
+  --font-size-xl: 22px;
+  --font-size-2xl: 28px;
+  --font-size-3xl: 36px;
+  --font-size-4xl: 48px;
+
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-weight-extrabold: 800;
+
+  --line-height-tight: 1.2;
+  --line-height-normal: 1.5;
+  --line-height-relaxed: 1.7;
+
+  /* Transitions */
+  --transition-fast: 150ms ease;
+  --transition-normal: 250ms ease;
+  --transition-slow: 400ms ease;
+
+  /* Layout */
+  --header-height: 64px;
+  --bottom-nav-height: 68px;
+  --max-width: 480px;
+  --content-padding: 16px;
+}

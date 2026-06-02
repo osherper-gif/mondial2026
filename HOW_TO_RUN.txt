@@ -1,0 +1,41 @@
+MONDIAL 2026 — הוראות הרצה
+============================
+
+1. העתק את תיקיית mondial2026 אל:
+   C:\Users\Administrator\Desktop\World Cup\
+
+2. פתח Terminal בתוך התיקייה
+
+3. התקן תלויות:
+   npm install
+
+4. הרץ בסביבת פיתוח:
+   npm run dev
+
+5. פתח בדפדפן:
+   http://localhost:5173
+
+== מבנה קבצים ==
+src/
+  app/        — AppContext (state + routing logic)
+  components/ — Header, BottomNav, Card, Button, Badge, Countdown, ScoreInput
+  pages/      — 8 מסכים
+  mock/       — נתוני demo
+  styles/     — design tokens + global CSS
+  types/      — TypeScript interfaces
+
+== מסכים ==
+/              → עמוד שער ציבורי
+/profile-setup → השלמת פרופיל
+/home          → מסך בית
+/predictions   → ניחושים
+/leaderboard   → דירוג
+/rules         → חוקים ושיטת ניקוד
+/admin         → אדמין קבוצה (group_admin בלבד)
+/super-admin   → מנהל-על בלבד
+
+== הערות ==
+- ללא Firebase, ללא Backend, ללא deploy
+- כל הנתונים הם mock
+- RTL מלא בעברית
+- Mobile First + Desktop responsive
