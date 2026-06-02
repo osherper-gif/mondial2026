@@ -1,0 +1,6 @@
+{
+  "projects": {
+    "staging": "mondial2026-staging",
+    "production": "mondial2026-prod"
+  }
+}

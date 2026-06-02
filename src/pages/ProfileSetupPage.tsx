@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
 import { useApp } from '../app/AppContext';
+import { isSuperAdminEmail } from '../config/superAdmin';
 import { MOCK_CURRENT_USER } from '../mock/data';
 import type { GroupMembership } from '../domain/group';
 import type { UserProfile } from '../domain/user';
@@ -57,7 +58,7 @@ export const ProfileSetupPage: React.FC = () => {
       firstName: form.firstName.trim(),
       lastName: form.lastName.trim(),
       phone: String(form.phone).trim(),
-      role: 'USER',
+      role: isSuperAdminEmail(userForProfile.email) ? 'SUPER_ADMIN' : 'USER',
       status: 'ACTIVE',
       createdAt: now,
       updatedAt: now,
@@ -88,7 +89,7 @@ export const ProfileSetupPage: React.FC = () => {
         phone: profile.phone,
         email: profile.googleEmail,
         photoURL: profile.googlePhotoUrl || undefined,
-        role: 'user',
+        role: isSuperAdminEmail(profile.googleEmail) ? 'super_admin' : 'user',
         groupId: DEFAULT_SIGMABIT_GROUP.id,
         approved: true,
       });

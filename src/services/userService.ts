@@ -1,5 +1,6 @@
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { MOCK_USERS } from '../mock/data';
+import { isSuperAdminEmail } from '../config/superAdmin';
 import type { User, UserProfile, UserProfileRole } from '../domain/user';
 import { firebaseDb } from './firebase';
 
@@ -52,11 +53,16 @@ export const userService = {
   },
 
   async createOrUpdateUserProfile(profile: UserProfile): Promise<void> {
+    const profileWithSystemRole: UserProfile = {
+      ...profile,
+      role: isSuperAdminEmail(profile.googleEmail) ? 'SUPER_ADMIN' : 'USER',
+    };
+
     if (!firebaseDb) {
       return Promise.resolve();
     }
 
-    await setDoc(doc(firebaseDb, 'users', profile.uid), profile, { merge: true });
+    await setDoc(doc(firebaseDb, 'users', profile.uid), profileWithSystemRole, { merge: true });
   },
 
   isProfileComplete(profile: Pick<UserProfile, 'firstName' | 'lastName' | 'phone'> | null): boolean {

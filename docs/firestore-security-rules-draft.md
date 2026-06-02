@@ -4,6 +4,8 @@ This document is a planning draft only. These are not active rules, and no deplo
 
 Phase 6 connects Firestore for user profile and basic group membership persistence only. The rules below remain a draft and have not been written to an active `firestore.rules` file or deployed.
 
+Super Admin note: `SUPER_ADMIN` is assigned in MVP code/profile persistence for `osherper@gmail.com`. Future production rules should derive Super Admin authority from Firebase custom claims or another secured admin record, not UI state. These rules are still not active.
+
 The application is for social predictions only: no money, no payment processing, no cash prizes, no wallets, no KYC, and no gambling-money regulatory workflow. PCI, payment, wallet, KYC, and financial-prize mechanisms are intentionally out of scope.
 
 Legal disclaimer:

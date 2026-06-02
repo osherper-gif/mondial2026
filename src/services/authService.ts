@@ -5,6 +5,7 @@ import {
   type User as FirebaseUser,
 } from 'firebase/auth';
 import { MOCK_CURRENT_USER } from '../mock/data';
+import { isSuperAdminEmail } from '../config/superAdmin';
 import type { User, UserProfile } from '../domain/user';
 import { firebaseAuth, googleProvider, isFirebaseConfigured } from './firebase';
 
@@ -24,7 +25,7 @@ const createTemporaryUserProfile = (firebaseUser: FirebaseUser): UserProfile => 
     firstName: '',
     lastName: '',
     phone: '',
-    role: 'USER',
+    role: isSuperAdminEmail(firebaseUser.email) ? 'SUPER_ADMIN' : 'USER',
     status: 'ACTIVE',
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
@@ -41,7 +42,7 @@ const mapFirebaseUserToAppUser = (firebaseUser: FirebaseUser): User => {
     phone: '',
     email: firebaseUser.email ?? '',
     photoURL: firebaseUser.photoURL ?? undefined,
-    role: 'user',
+    role: isSuperAdminEmail(firebaseUser.email) ? 'super_admin' : 'user',
     groupId: '',
     score: 0,
     rank: 0,
@@ -54,8 +55,13 @@ const mapFirebaseUserToAppUser = (firebaseUser: FirebaseUser): User => {
 
 export const authService = {
   async signInWithMockUser(): Promise<AuthSession> {
+    const mockUser = {
+      ...MOCK_CURRENT_USER,
+      role: isSuperAdminEmail(MOCK_CURRENT_USER.email) ? 'super_admin' : MOCK_CURRENT_USER.role,
+    } satisfies User;
+
     return {
-      user: MOCK_CURRENT_USER,
+      user: mockUser,
       isAuthenticated: true,
       mode: 'mock',
     };

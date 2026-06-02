@@ -1,6 +1,7 @@
 import React from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useApp } from '../app/AppContext';
+import { appEnv, isProduction } from '../config/appEnv';
 
 interface HeaderProps {
   title?: string;
@@ -58,6 +59,19 @@ export const Header: React.FC<HeaderProps> = ({ title, showBack }) => {
         fontWeight: 'var(--font-weight-semibold)' as any,
         color: 'var(--color-text-secondary)',
       }}>{pageTitle}</span>
+
+      {!isProduction && (
+        <span style={{
+          fontSize: 10,
+          fontWeight: 700,
+          color: 'var(--color-text-inverse)',
+          background: appEnv === 'staging' ? 'rgba(255,193,7,0.9)' : 'rgba(0,200,81,0.8)',
+          borderRadius: 999,
+          padding: '2px 6px',
+          lineHeight: 1.2,
+          flexShrink: 0,
+        }}>{appEnv.toUpperCase()}</span>
+      )}
 
       {currentUser && (
         <div style={{

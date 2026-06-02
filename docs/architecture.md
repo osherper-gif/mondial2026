@@ -221,3 +221,60 @@ Remaining debt:
 - Match, prediction, score, leaderboard, and admin-management persistence are not connected.
 - Profile writes currently happen directly from the client and must be protected by rules before production use.
 - Existing UI still consumes a compatibility `User` shape while Firestore stores `UserProfile`.
+
+## Phase 6.5 Multi Environment Setup
+
+The project is prepared for separated development, staging, and production modes.
+
+Development:
+
+- `VITE_APP_ENV=development`.
+- Used for local work and mock/fallback flows.
+- Non-production environment badge is visible.
+
+Staging:
+
+- `VITE_APP_ENV=staging`.
+- Planned Firebase project id: `mondial2026-staging`.
+- Used for Auth, Firestore, and Hosting validation before production.
+- Non-production environment badge is visible.
+
+Production:
+
+- `VITE_APP_ENV=production`.
+- Planned Firebase project id: `mondial2026-prod`.
+- Used for real users only.
+- Environment badge is hidden.
+
+Firebase separation:
+
+- Auth, Firestore, and Hosting should be separate per environment.
+- Staging credentials must never point to production Firebase resources.
+- Production credentials must not be stored in source control.
+
+Deploy policy:
+
+- No deploy happens from setup phases.
+- No production deployment should happen before staging validation.
+- Production deploy requires explicit approval.
+- Firebase project creation and hosting target setup require explicit approval.
+
+## Phase 6.6 Super Admin Identity
+
+Primary Super Admin:
+
+- Name: Osher Peretz
+- Email: `osherper@gmail.com`
+
+MVP role assignment:
+
+- `src/config/superAdmin.ts` defines the approved Super Admin email list.
+- Google Auth temporary users are assigned `super_admin` in the UI-compatible model when the email matches.
+- Profile persistence stores `SUPER_ADMIN` for matching emails and `USER` for all other users.
+- The profile setup form does not allow users to choose or edit their role.
+
+Security note:
+
+- This is an MVP temporary client-side/profile-persistence rule.
+- Before production hardening, Super Admin authority should move to Firebase custom claims or another secured admin identity mechanism.
+- Firestore Security Rules must enforce Super Admin access server-side before admin features become write-capable in production.
