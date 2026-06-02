@@ -148,14 +148,14 @@ export const SuperAdminPage: React.FC = () => {
                   </p>
                 </div>
                 <Badge variant={match.status==='open'?'success':match.status==='locked'?'muted':match.status==='finished'?'info':'warning'}>
-                  {match.status==='open'?'פתוח':match.status==='locked'?'נעול':match.status==='finished'?'הסתיים':'בקרוב'}
+                  {match.status==='open'?'????':match.status==='locked'?'????':match.status==='finished'?'????? ?????':'?????'}
                 </Badge>
               </div>
               <div style={{ display:'flex', gap:'var(--space-2)', flexWrap:'wrap' }}>
                 {['upcoming','open','locked'].map(s => (
                   <Button key={s} size="sm" variant={match.status===s?'primary':'ghost'}
                     onClick={() => setMatches(prev => prev.map(m => m.id===match.id ? { ...m, status: s as any } : m))}>
-                    {s==='upcoming'?'בקרוב':s==='open'?'פתח':s==='locked'?'נעל':'הסתיים'}
+                    {s==='upcoming'?'?????':s==='open'?'???':s==='locked'?'???':'????? ?????'}
                   </Button>
                 ))}
               </div>
