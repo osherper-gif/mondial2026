@@ -11,7 +11,7 @@ interface AdminRouteProps {
 }
 
 export const AdminRoute = ({ children, requiredRole }: AdminRouteProps) => {
-  const { currentUser } = useApp();
+  const { currentUser, memberships } = useApp();
 
   if (!currentUser) {
     return <Navigate to={routePaths.landing} replace />;
@@ -21,7 +21,7 @@ export const AdminRoute = ({ children, requiredRole }: AdminRouteProps) => {
     return children;
   }
 
-  if (requiredRole === 'GROUP_ADMIN' && permissionsService.canAccessGroupAdmin(currentUser)) {
+  if (requiredRole === 'GROUP_ADMIN' && permissionsService.canAccessGroupAdmin(currentUser, memberships)) {
     return children;
   }
 

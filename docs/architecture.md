@@ -383,3 +383,10 @@ Admin approval flow:
 - Users cannot promote themselves to `GROUP_ADMIN` or `SUPER_ADMIN`.
 - Admin approval is required before a user receives active access to predictions, leaderboard, and group messages.
 - `SUPER_ADMIN` can update membership records; `GROUP_ADMIN` approval support is based on an active group admin membership document for the same group.
+
+## Phase 10.7 Super Admin Admin-Route Bypass
+
+- `SUPER_ADMIN` bypasses the group membership gate when accessing protected admin routes.
+- Regular `USER` accounts still require an `ACTIVE` group membership before accessing group content.
+- `PENDING` users cannot access predictions, leaderboard, messages, or admin routes.
+- `GROUP_ADMIN` access still requires an active membership with `role = GROUP_ADMIN` for the group.

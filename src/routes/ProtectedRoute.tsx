@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useApp } from '../app/AppContext';
+import { permissionsService } from '../services/permissionsService';
 import { routePaths } from './routePaths';
 
 interface ProtectedRouteProps {
@@ -29,8 +30,9 @@ export const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
 
   const isGroupHubRoute =
     location.pathname === routePaths.selectGroup || location.pathname === routePaths.groups;
+  const isSuperAdmin = permissionsService.canAccessSuperAdmin(currentUser);
 
-  if (!hasGroupMembership && !isGroupHubRoute) {
+  if (!isSuperAdmin && !hasGroupMembership && !isGroupHubRoute) {
     return <Navigate to={routePaths.selectGroup} replace />;
   }
 
