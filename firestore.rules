@@ -1,0 +1,95 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isSelf(userId) {
+      return signedIn() && request.auth.uid == userId;
+    }
+
+    function isSuperAdmin() {
+      return signedIn()
+        && request.auth.token.email != null
+        && request.auth.token.email == 'osherper@gmail.com';
+    }
+
+    function validUserRoleForRequester() {
+      return (isSuperAdmin() && request.resource.data.role in ['SUPER_ADMIN', 'USER'])
+        || (!isSuperAdmin() && request.resource.data.role == 'USER');
+    }
+
+    function validUserProfileShape(userId) {
+      return request.resource.data.uid == userId
+        && request.resource.data.googleEmail == request.auth.token.email
+        && request.resource.data.status == 'ACTIVE'
+        && validUserRoleForRequester()
+        && request.resource.data.keys().hasOnly([
+          'uid',
+          'googleEmail',
+          'googleDisplayName',
+          'googlePhotoUrl',
+          'firstName',
+          'lastName',
+          'phone',
+          'role',
+          'status',
+          'createdAt',
+          'updatedAt',
+          'lastLoginAt',
+          'termsAcceptedAt'
+        ]);
+    }
+
+    function roleAndStatusUnchanged() {
+      return !request.resource.data.diff(resource.data).changedKeys().hasAny(['role', 'status']);
+    }
+
+    function validOwnMembershipCreate(membershipId) {
+      return signedIn()
+        && membershipId == 'sigmabit_' + request.auth.uid
+        && request.resource.data.id == membershipId
+        && request.resource.data.groupId == 'sigmabit'
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.role == 'USER'
+        && request.resource.data.status == 'ACTIVE'
+        && request.resource.data.approvedBy == 'system'
+        && request.resource.data.keys().hasOnly([
+          'id',
+          'groupId',
+          'userId',
+          'role',
+          'status',
+          'joinedAt',
+          'approvedBy'
+        ]);
+    }
+
+    match /users/{userId} {
+      allow read: if isSelf(userId) || isSuperAdmin();
+      allow create: if isSelf(userId) && validUserProfileShape(userId);
+      allow update: if isSuperAdmin()
+        || (isSelf(userId) && roleAndStatusUnchanged());
+      allow delete: if false;
+    }
+
+    match /groups/{groupId} {
+      allow read: if signedIn();
+      allow create, update: if isSuperAdmin();
+      allow delete: if false;
+    }
+
+    match /groupMemberships/{membershipId} {
+      allow read: if isSuperAdmin()
+        || (signedIn() && resource.data.userId == request.auth.uid);
+      allow create: if isSuperAdmin() || validOwnMembershipCreate(membershipId);
+      allow update, delete: if isSuperAdmin();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

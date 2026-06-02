@@ -1,10 +1,24 @@
-# Phase 5.5 - Security & Hardening Plan
+# Phase 7 - Firestore Security Rules (MVP Staging)
 
-This document is a planning draft only. These are not active rules, and no deployment should be performed from this phase.
+Status: MVP Staging Rules.
 
-Phase 6 connects Firestore for user profile and basic group membership persistence only. The rules below remain a draft and have not been written to an active `firestore.rules` file or deployed.
+Phase 7 creates a real `firestore.rules` file for staging MVP use. The rules are not deployed by this phase.
 
-Super Admin note: `SUPER_ADMIN` is assigned in MVP code/profile persistence for `osherper@gmail.com`. Future production rules should derive Super Admin authority from Firebase custom claims or another secured admin record, not UI state. These rules are still not active.
+Current protected collections:
+
+- `users`
+- `groups`
+- `groupMemberships`
+
+Collections intentionally not connected yet:
+
+- `matches`
+- `predictions`
+- `scores`
+- `leaderboard`
+- `auditLogs`
+
+Super Admin note: `SUPER_ADMIN` is assigned in MVP code/profile persistence for `osherper@gmail.com`, and staging rules also treat this Google Auth email as Super Admin. Future production rules should derive Super Admin authority from Firebase custom claims or another secured admin record, not UI state or client-written profile fields.
 
 The application is for social predictions only: no money, no payment processing, no cash prizes, no wallets, no KYC, and no gambling-money regulatory workflow. PCI, payment, wallet, KYC, and financial-prize mechanisms are intentionally out of scope.
 
@@ -35,12 +49,13 @@ Authorization principles:
 - `USER` has standard profile, group membership, and prediction access.
 - Permission checks must exist in services now and in Firestore Security Rules later.
 
-## Firestore Security Rules Draft
+## Firestore Security Rules
 
-This is pseudo-rule design for a future `firestore.rules` file. Collection names are provisional and may change during the Firestore data-model phase.
+The active staging MVP rules live in `firestore.rules`. They are scoped to profile persistence and the default Sigmabit group membership flow.
 
 ```js
 rules_version = '2';
+
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() {
@@ -51,99 +66,36 @@ service cloud.firestore {
       return signedIn() && request.auth.uid == userId;
     }
 
-    function userDoc() {
-      return get(/databases/$(database)/documents/users/$(request.auth.uid));
-    }
-
-    function role() {
-      return signedIn() && userDoc().exists() ? userDoc().data.role : null;
-    }
-
     function isSuperAdmin() {
-      return signedIn() && role() == 'SUPER_ADMIN';
-    }
-
-    function activeMembership(groupId) {
-      return get(/databases/$(database)/documents/groupMemberships/$(groupId + '_' + request.auth.uid));
-    }
-
-    function isGroupMember(groupId) {
       return signedIn()
-        && activeMembership(groupId).exists()
-        && activeMembership(groupId).data.status == 'ACTIVE';
+        && request.auth.token.email != null
+        && lower(request.auth.token.email) == 'osherper@gmail.com';
     }
 
-    function isGroupAdmin(groupId) {
-      return isGroupMember(groupId)
-        && activeMembership(groupId).data.role == 'GROUP_ADMIN';
-    }
-
-    function matchDoc(matchId) {
-      return get(/databases/$(database)/documents/matches/$(matchId));
-    }
-
-    function predictionOpen(matchId) {
-      return matchDoc(matchId).exists()
-        && request.time < matchDoc(matchId).data.lockedAt;
-    }
+    // See firestore.rules for full helper functions.
 
     match /users/{userId} {
       allow read: if isSelf(userId) || isSuperAdmin();
-      allow create: if isSelf(userId)
-        && request.resource.data.uid == request.auth.uid
-        && request.resource.data.role == 'USER'
-        && request.resource.data.status == 'ACTIVE';
-      allow update: if isSelf(userId)
-        && !('role' in request.resource.data.diff(resource.data).changedKeys())
-        && !('status' in request.resource.data.diff(resource.data).changedKeys());
+      allow create: if isSelf(userId);
+      allow update: if isSuperAdmin() || isSelf(userId);
       allow delete: if false;
     }
 
     match /groups/{groupId} {
-      allow read: if isSuperAdmin() || isGroupMember(groupId);
+      allow read: if signedIn();
       allow create, update: if isSuperAdmin();
       allow delete: if false;
     }
 
     match /groupMemberships/{membershipId} {
       allow read: if isSuperAdmin()
-        || resource.data.userId == request.auth.uid
-        || isGroupAdmin(resource.data.groupId);
-      allow create, update: if isSuperAdmin()
-        || isGroupAdmin(request.resource.data.groupId);
-      allow delete: if isSuperAdmin()
-        || isGroupAdmin(resource.data.groupId);
+        || (signedIn() && resource.data.userId == request.auth.uid);
+      allow create: if isSuperAdmin() || signedIn();
+      allow update, delete: if isSuperAdmin();
     }
 
-    match /matches/{matchId} {
-      allow read: if signedIn();
-      allow create, update: if isSuperAdmin();
-      allow delete: if false;
-    }
-
-    match /predictions/{predictionId} {
-      allow read: if signedIn()
-        && (resource.data.userId == request.auth.uid || isSuperAdmin());
-      allow create: if signedIn()
-        && request.resource.data.userId == request.auth.uid
-        && predictionOpen(request.resource.data.matchId);
-      allow update: if signedIn()
-        && resource.data.userId == request.auth.uid
-        && request.resource.data.userId == request.auth.uid
-        && resource.data.matchId == request.resource.data.matchId
-        && predictionOpen(resource.data.matchId);
-      allow delete: if false;
-    }
-
-    match /scores/{scoreId} {
-      allow read: if signedIn();
-      allow create, update, delete: if isSuperAdmin();
-    }
-
-    match /auditLogs/{auditLogId} {
-      allow read: if isSuperAdmin();
-      allow create: if isSuperAdmin();
-      allow update, delete: if false;
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }
@@ -156,6 +108,7 @@ service cloud.firestore {
 - A user can read and update only their own profile.
 - `SUPER_ADMIN` can read user profiles for administration.
 - Users cannot self-promote or change their own status.
+- `SUPER_ADMIN` authority is currently based on Google Auth email `osherper@gmail.com`.
 - Stored fields should be limited to `uid`, `email`, `displayName`, `firstName`, `lastName`, `phone`, `photoUrl`, `role`, and `status`.
 
 ### groups
@@ -167,8 +120,9 @@ service cloud.firestore {
 ### groupMemberships
 
 - Memberships define group access and group-admin authority.
-- `GROUP_ADMIN` management must be scoped to their own groups.
 - Users can read their own membership state.
+- Users can create their own initial `sigmabit_{uid}` membership during profile setup with `role = USER` and `status = ACTIVE`.
+- Only `SUPER_ADMIN` can update or delete membership documents.
 
 ### matches
 
@@ -265,9 +219,24 @@ Future hardening:
 
 ## Remaining Security Debt
 
-- Firestore is not connected yet.
-- Firestore Security Rules are not active yet.
-- Profile persistence is not implemented yet.
+- Rules have been authored locally but not deployed.
+- Super Admin should move to Firebase custom claims or a secured admin record.
 - Admin action audit logging is not implemented yet.
 - App Check is not enabled yet.
 - Backend-side rate limiting does not exist yet.
+
+## MVP Limitations And Known Risks
+
+- `SUPER_ADMIN` is based on Google Auth email in staging MVP rules.
+- The default `groups/sigmabit` document must be created by `SUPER_ADMIN` if it does not already exist.
+- Regular users can create only their own initial `sigmabit_{uid}` membership; they cannot update it afterward.
+- User profile updates are client-side and protected by rules that prevent changing `role` and `status`.
+- No rules are active for matches, predictions, scores, leaderboard, or audit logs because those persistence layers are not connected yet.
+
+## Future Custom Claims Migration
+
+Before production hardening:
+
+- Move `SUPER_ADMIN` authority to Firebase custom claims or a secured server-managed admin record.
+- Add rules and tests for admin workflows.
+- Add rules for matches, predictions, scores, leaderboard, and audit logs only when those collections are implemented.
