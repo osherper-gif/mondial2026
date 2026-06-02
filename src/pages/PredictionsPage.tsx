@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useMemo, useState } from 'react';
+﻿import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
@@ -86,6 +86,7 @@ export const PredictionsPage: React.FC = () => {
   const [filter, setFilter] = useState<MatchFilter>('all');
   const [expandedMatchId, setExpandedMatchId] = useState<string | null>(null);
   const [now, setNow] = useState(() => new Date());
+  const matchCardRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
   useEffect(() => {
     const intervalId = window.setInterval(() => setNow(new Date()), 60000);
@@ -117,6 +118,20 @@ export const PredictionsPage: React.FC = () => {
     setSaving((current) => ({ ...current, [matchId]: false }));
     setSaved((current) => ({ ...current, [matchId]: true }));
     setTimeout(() => setSaved((current) => ({ ...current, [matchId]: false })), 2500);
+  };
+
+  const toggleMatchInfo = (matchId: string) => {
+    const nextExpandedMatchId = expandedMatchId === matchId ? null : matchId;
+    setExpandedMatchId(nextExpandedMatchId);
+
+    if (nextExpandedMatchId) {
+      window.setTimeout(() => {
+        matchCardRefs.current[matchId]?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'nearest',
+        });
+      }, 80);
+    }
   };
 
   const getMatchUiStatus = (match: Match) => {
@@ -158,7 +173,13 @@ export const PredictionsPage: React.FC = () => {
     const expanded = expandedMatchId === match.id;
 
     return (
-      <Card key={match.id} variant={status.value === 'open' ? 'elevated' : 'default'}>
+      <div
+        key={match.id}
+        ref={(element) => {
+          matchCardRefs.current[match.id] = element;
+        }}
+      >
+      <Card variant={status.value === 'open' ? 'elevated' : 'default'}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-3)', gap: 'var(--space-2)' }}>
           <Badge variant={status.variant}>{status.label}</Badge>
           <span style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-muted)' }}>
@@ -195,7 +216,7 @@ export const PredictionsPage: React.FC = () => {
         </p>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', marginTop: 'var(--space-4)' }}>
-          <Button fullWidth size="sm" variant="secondary" onClick={() => setExpandedMatchId(expanded ? null : match.id)}>
+          <Button fullWidth size="sm" variant="secondary" onClick={() => toggleMatchInfo(match.id)}>
             {expanded ? 'סגור מידע על המשחק' : 'מידע על המשחק'}
           </Button>
 
@@ -215,6 +236,7 @@ export const PredictionsPage: React.FC = () => {
           )}
         </div>
       </Card>
+      </div>
     );
   };
 
