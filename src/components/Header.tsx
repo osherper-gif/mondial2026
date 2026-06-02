@@ -1,7 +1,8 @@
-import React from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import React, { useEffect, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useApp } from '../app/AppContext';
 import { appEnv, isProduction } from '../config/appEnv';
+import { routePaths } from '../routes/routePaths';
 
 interface HeaderProps {
   title?: string;
@@ -11,9 +12,34 @@ interface HeaderProps {
 export const Header: React.FC<HeaderProps> = ({ title, showBack }) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { currentUser } = useApp();
+  const { currentUser, logout } = useApp();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement | null>(null);
 
   const pageTitle = title || getTitleForPath(location.pathname);
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const handleLogout = async () => {
+    await logout();
+    setMenuOpen(false);
+    navigate(routePaths.landing, { replace: true });
+  };
+
+  const userInitial = currentUser?.firstName?.[0] || currentUser?.email?.[0] || '?';
 
   return (
     <header style={{
@@ -42,7 +68,19 @@ export const Header: React.FC<HeaderProps> = ({ title, showBack }) => {
         }}>←</button>
       )}
 
-      <div style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
+      <button
+        type="button"
+        onClick={() => navigate(routePaths.sigmabitGroup)}
+        style={{
+          flex: 1,
+          minWidth: 0,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 'var(--space-2)',
+          background: 'none',
+          textAlign: 'right',
+        }}
+      >
         <span style={{ fontSize: '22px' }}>⚽</span>
         <span style={{
           fontWeight: 'var(--font-weight-bold)' as any,
@@ -50,14 +88,19 @@ export const Header: React.FC<HeaderProps> = ({ title, showBack }) => {
           background: 'var(--gradient-green)',
           WebkitBackgroundClip: 'text',
           WebkitTextFillColor: 'transparent',
-          letterSpacing: '-0.3px',
+          letterSpacing: 0,
+          whiteSpace: 'nowrap',
         }}>MONDIAL 2026</span>
-      </div>
+      </button>
 
       <span style={{
         fontSize: 'var(--font-size-md)',
         fontWeight: 'var(--font-weight-semibold)' as any,
         color: 'var(--color-text-secondary)',
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
+        whiteSpace: 'nowrap',
+        maxWidth: 140,
       }}>{pageTitle}</span>
 
       {!isProduction && (
@@ -74,31 +117,121 @@ export const Header: React.FC<HeaderProps> = ({ title, showBack }) => {
       )}
 
       {currentUser && (
-        <div style={{
-          width: 36,
-          height: 36,
-          borderRadius: 'var(--radius-full)',
-          overflow: 'hidden',
-          border: '2px solid var(--color-green-primary)',
-          flexShrink: 0,
-          cursor: 'pointer',
-        }} onClick={() => navigate('/groups/sigmabit')}>
-          {currentUser.photoURL
-            ? <img src={currentUser.photoURL} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-            : <div style={{
-                width: '100%', height: '100%',
-                background: 'var(--gradient-green)',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                color: 'var(--color-text-inverse)',
-                fontWeight: 'var(--font-weight-bold)' as any,
-                fontSize: 'var(--font-size-sm)',
-              }}>{currentUser.firstName[0]}</div>
-          }
+        <div ref={menuRef} style={{ position: 'relative', flexShrink: 0 }}>
+          <button
+            type="button"
+            aria-expanded={menuOpen}
+            aria-haspopup="menu"
+            aria-label="תפריט משתמש"
+            onClick={() => setMenuOpen((open) => !open)}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 'var(--space-2)',
+              background: 'rgba(0,200,81,0.08)',
+              color: 'var(--color-text-primary)',
+              border: '1px solid var(--color-border)',
+              borderRadius: 'var(--radius-full)',
+              padding: '4px 8px 4px 4px',
+              minHeight: 42,
+            }}
+          >
+            <span style={{
+              width: 32,
+              height: 32,
+              borderRadius: 'var(--radius-full)',
+              overflow: 'hidden',
+              border: '2px solid var(--color-green-primary)',
+              flexShrink: 0,
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              background: 'var(--gradient-green)',
+              color: 'var(--color-text-inverse)',
+              fontWeight: 'var(--font-weight-bold)' as any,
+              fontSize: 'var(--font-size-sm)',
+            }}>
+              {currentUser.photoURL
+                ? <img src={currentUser.photoURL} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                : userInitial}
+            </span>
+            <span className="user-menu-label" style={{
+              color: 'var(--color-text-secondary)',
+              fontSize: 'var(--font-size-xs)',
+              fontWeight: 700,
+            }}>
+              תפריט
+            </span>
+            <span style={{ color: 'var(--color-text-muted)', fontSize: 12 }}>▾</span>
+          </button>
+
+          {menuOpen && (
+            <div
+              role="menu"
+              style={{
+                position: 'absolute',
+                top: 'calc(100% + 8px)',
+                left: 0,
+                minWidth: 210,
+                background: 'var(--color-surface-card)',
+                border: '1px solid var(--color-border)',
+                borderRadius: 'var(--radius-md)',
+                boxShadow: 'var(--shadow-card)',
+                padding: 'var(--space-2)',
+              }}
+            >
+              <div style={{
+                padding: 'var(--space-2) var(--space-3)',
+                borderBottom: '1px solid var(--color-border)',
+                marginBottom: 'var(--space-2)',
+              }}>
+                <p style={{ fontWeight: 800, color: 'var(--color-text-primary)', fontSize: 'var(--font-size-sm)' }}>
+                  {currentUser.firstName} {currentUser.lastName}
+                </p>
+                <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-xs)', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  {currentUser.email}
+                </p>
+              </div>
+
+              <MenuButton label="פרופיל" icon="👤" onClick={() => navigate(routePaths.profileSetup)} />
+              <MenuButton label="הקבוצה שלי" icon="🏢" onClick={() => navigate(routePaths.sigmabitGroup)} />
+              <MenuButton label="התנתק" icon="🚪" danger onClick={handleLogout} />
+            </div>
+          )}
         </div>
       )}
     </header>
   );
 };
+
+const MenuButton: React.FC<{
+  label: string;
+  icon: string;
+  danger?: boolean;
+  onClick: () => void | Promise<void>;
+}> = ({ label, icon, danger, onClick }) => (
+  <button
+    type="button"
+    role="menuitem"
+    onClick={onClick}
+    style={{
+      width: '100%',
+      display: 'flex',
+      alignItems: 'center',
+      gap: 'var(--space-2)',
+      padding: '10px 12px',
+      borderRadius: 'var(--radius-sm)',
+      background: 'transparent',
+      color: danger ? 'var(--color-error)' : 'var(--color-text-secondary)',
+      fontWeight: 700,
+      fontSize: 'var(--font-size-sm)',
+      textAlign: 'right',
+    }}
+  >
+    <span>{icon}</span>
+    <span>{label}</span>
+  </button>
+);
 
 function getTitleForPath(path: string): string {
   const map: Record<string, string> = {
@@ -111,10 +244,9 @@ function getTitleForPath(path: string): string {
     '/predictions': 'ניחושים',
     '/leaderboard': 'דירוג',
     '/rules': 'חוקים',
-    '/admin': 'ניהול קבוצה',
     '/super-admin': 'מנהל-על',
     '/profile-setup': 'פרופיל',
-    '/select-group': 'בחירת קבוצה',
+    '/select-group': 'קבוצות',
   };
   return map[path] || '';
 }
