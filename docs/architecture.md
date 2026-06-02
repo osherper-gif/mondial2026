@@ -30,6 +30,20 @@ Services:
 
 These services are intentionally small and UI-neutral. Firebase can replace their internal implementation later without changing screen components.
 
+## Expected MVP Scale
+
+The expected MVP scale is approximately 70 users in the Sigmabit group.
+
+Architecture implications:
+
+- Firebase Auth and Firestore are sufficient for this load.
+- A dedicated backend is not required for the MVP.
+- Complex performance optimization is not required at this stage.
+- Firestore indexes should stay simple and driven by actual query needs.
+- Ranking and score calculations can run in the client or service layer during the first MVP stage.
+- If the app grows to hundreds or thousands of users, or many active groups, score and leaderboard calculations should move to Cloud Functions.
+- Avoid over-engineering until the product has scale signals that justify more infrastructure.
+
 ## Authentication Flow
 
 Current flow:
