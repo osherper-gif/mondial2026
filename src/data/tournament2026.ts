@@ -23,22 +23,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "MX",
       "name": "Mexico",
-      "flag": "🇲🇽"
+      "flag": "🇲🇽",
+      "displayNameHe": "Mexico"
     },
     "awayTeam": {
       "code": "RSA",
       "name": "South Africa",
-      "flag": "🇿🇦"
+      "flag": "🇿🇦",
+      "displayNameHe": "South Africa"
     },
     "teamA": {
       "code": "MX",
       "name": "Mexico",
-      "flag": "🇲🇽"
+      "flag": "🇲🇽",
+      "displayNameHe": "Mexico"
     },
     "teamB": {
       "code": "RSA",
       "name": "South Africa",
-      "flag": "🇿🇦"
+      "flag": "🇿🇦",
+      "displayNameHe": "South Africa"
     },
     "status": "open"
   },
@@ -57,22 +61,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "KOR",
       "name": "South Korea",
-      "flag": "🇰🇷"
+      "flag": "🇰🇷",
+      "displayNameHe": "South Korea"
     },
     "awayTeam": {
       "code": "CZE",
       "name": "Czech Republic",
-      "flag": "🇨🇿"
+      "flag": "🇨🇿",
+      "displayNameHe": "Czech Republic"
     },
     "teamA": {
       "code": "KOR",
       "name": "South Korea",
-      "flag": "🇰🇷"
+      "flag": "🇰🇷",
+      "displayNameHe": "South Korea"
     },
     "teamB": {
       "code": "CZE",
       "name": "Czech Republic",
-      "flag": "🇨🇿"
+      "flag": "🇨🇿",
+      "displayNameHe": "Czech Republic"
     },
     "status": "open"
   },
@@ -91,22 +99,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "CA",
       "name": "Canada",
-      "flag": "🇨🇦"
+      "flag": "🇨🇦",
+      "displayNameHe": "Canada"
     },
     "awayTeam": {
       "code": "BIH",
       "name": "Bosnia and Herzegovina",
-      "flag": "🇧🇦"
+      "flag": "🇧🇦",
+      "displayNameHe": "Bosnia and Herzegovina"
     },
     "teamA": {
       "code": "CA",
       "name": "Canada",
-      "flag": "🇨🇦"
+      "flag": "🇨🇦",
+      "displayNameHe": "Canada"
     },
     "teamB": {
       "code": "BIH",
       "name": "Bosnia and Herzegovina",
-      "flag": "🇧🇦"
+      "flag": "🇧🇦",
+      "displayNameHe": "Bosnia and Herzegovina"
     },
     "status": "open"
   },
@@ -125,22 +137,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "USA",
       "name": "United States",
-      "flag": "🇺🇸"
+      "flag": "🇺🇸",
+      "displayNameHe": "United States"
     },
     "awayTeam": {
       "code": "PY",
       "name": "Paraguay",
-      "flag": "🇵🇾"
+      "flag": "🇵🇾",
+      "displayNameHe": "Paraguay"
     },
     "teamA": {
       "code": "USA",
       "name": "United States",
-      "flag": "🇺🇸"
+      "flag": "🇺🇸",
+      "displayNameHe": "United States"
     },
     "teamB": {
       "code": "PY",
       "name": "Paraguay",
-      "flag": "🇵🇾"
+      "flag": "🇵🇾",
+      "displayNameHe": "Paraguay"
     },
     "status": "open"
   },
@@ -159,22 +175,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "HT",
       "name": "Haiti",
-      "flag": "🇭🇹"
+      "flag": "🇭🇹",
+      "displayNameHe": "Haiti"
     },
     "awayTeam": {
-      "code": "S",
+      "code": "SCO",
       "name": "Scotland",
-      "flag": "??"
+      "flag": "🏴",
+      "displayNameHe": "סקוטלנד"
     },
     "teamA": {
       "code": "HT",
       "name": "Haiti",
-      "flag": "🇭🇹"
+      "flag": "🇭🇹",
+      "displayNameHe": "Haiti"
     },
     "teamB": {
-      "code": "S",
+      "code": "SCO",
       "name": "Scotland",
-      "flag": "??"
+      "flag": "🏴",
+      "displayNameHe": "סקוטלנד"
     },
     "status": "open"
   },
@@ -193,22 +213,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "AU",
       "name": "Australia",
-      "flag": "🇦🇺"
+      "flag": "🇦🇺",
+      "displayNameHe": "Australia"
     },
     "awayTeam": {
       "code": "TR",
       "name": "Turkey",
-      "flag": "🇹🇷"
+      "flag": "🇹🇷",
+      "displayNameHe": "Turkey"
     },
     "teamA": {
       "code": "AU",
       "name": "Australia",
-      "flag": "🇦🇺"
+      "flag": "🇦🇺",
+      "displayNameHe": "Australia"
     },
     "teamB": {
       "code": "TR",
       "name": "Turkey",
-      "flag": "🇹🇷"
+      "flag": "🇹🇷",
+      "displayNameHe": "Turkey"
     },
     "status": "open"
   },
@@ -227,22 +251,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "BR",
       "name": "Brazil",
-      "flag": "🇧🇷"
+      "flag": "🇧🇷",
+      "displayNameHe": "Brazil"
     },
     "awayTeam": {
       "code": "MA",
       "name": "Morocco",
-      "flag": "🇲🇦"
+      "flag": "🇲🇦",
+      "displayNameHe": "Morocco"
     },
     "teamA": {
       "code": "BR",
       "name": "Brazil",
-      "flag": "🇧🇷"
+      "flag": "🇧🇷",
+      "displayNameHe": "Brazil"
     },
     "teamB": {
       "code": "MA",
       "name": "Morocco",
-      "flag": "🇲🇦"
+      "flag": "🇲🇦",
+      "displayNameHe": "Morocco"
     },
     "status": "open"
   },
@@ -261,22 +289,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "QA",
       "name": "Qatar",
-      "flag": "🇶🇦"
+      "flag": "🇶🇦",
+      "displayNameHe": "Qatar"
     },
     "awayTeam": {
       "code": "CH",
       "name": "Switzerland",
-      "flag": "🇨🇭"
+      "flag": "🇨🇭",
+      "displayNameHe": "Switzerland"
     },
     "teamA": {
       "code": "QA",
       "name": "Qatar",
-      "flag": "🇶🇦"
+      "flag": "🇶🇦",
+      "displayNameHe": "Qatar"
     },
     "teamB": {
       "code": "CH",
       "name": "Switzerland",
-      "flag": "🇨🇭"
+      "flag": "🇨🇭",
+      "displayNameHe": "Switzerland"
     },
     "status": "open"
   },
@@ -295,22 +327,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "CIV",
       "name": "Ivory Coast",
-      "flag": "🇨🇮"
+      "flag": "🇨🇮",
+      "displayNameHe": "Ivory Coast"
     },
     "awayTeam": {
       "code": "EC",
       "name": "Ecuador",
-      "flag": "🇪🇨"
+      "flag": "🇪🇨",
+      "displayNameHe": "Ecuador"
     },
     "teamA": {
       "code": "CIV",
       "name": "Ivory Coast",
-      "flag": "🇨🇮"
+      "flag": "🇨🇮",
+      "displayNameHe": "Ivory Coast"
     },
     "teamB": {
       "code": "EC",
       "name": "Ecuador",
-      "flag": "🇪🇨"
+      "flag": "🇪🇨",
+      "displayNameHe": "Ecuador"
     },
     "status": "open"
   },
@@ -329,22 +365,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "DE",
       "name": "Germany",
-      "flag": "🇩🇪"
+      "flag": "🇩🇪",
+      "displayNameHe": "Germany"
     },
     "awayTeam": {
-      "code": "CW",
-      "name": "Cura?ao",
-      "flag": "🇨🇼"
+      "code": "CUW",
+      "name": "Curaçao",
+      "flag": "🇨🇼",
+      "displayNameHe": "קוראסאו"
     },
     "teamA": {
       "code": "DE",
       "name": "Germany",
-      "flag": "🇩🇪"
+      "flag": "🇩🇪",
+      "displayNameHe": "Germany"
     },
     "teamB": {
-      "code": "CW",
-      "name": "Cura?ao",
-      "flag": "🇨🇼"
+      "code": "CUW",
+      "name": "Curaçao",
+      "flag": "🇨🇼",
+      "displayNameHe": "קוראסאו"
     },
     "status": "open"
   },
@@ -363,22 +403,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "NL",
       "name": "Netherlands",
-      "flag": "🇳🇱"
+      "flag": "🇳🇱",
+      "displayNameHe": "Netherlands"
     },
     "awayTeam": {
       "code": "JP",
       "name": "Japan",
-      "flag": "🇯🇵"
+      "flag": "🇯🇵",
+      "displayNameHe": "Japan"
     },
     "teamA": {
       "code": "NL",
       "name": "Netherlands",
-      "flag": "🇳🇱"
+      "flag": "🇳🇱",
+      "displayNameHe": "Netherlands"
     },
     "teamB": {
       "code": "JP",
       "name": "Japan",
-      "flag": "🇯🇵"
+      "flag": "🇯🇵",
+      "displayNameHe": "Japan"
     },
     "status": "open"
   },
@@ -397,22 +441,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "SE",
       "name": "Sweden",
-      "flag": "🇸🇪"
+      "flag": "🇸🇪",
+      "displayNameHe": "Sweden"
     },
     "awayTeam": {
       "code": "TN",
       "name": "Tunisia",
-      "flag": "🇹🇳"
+      "flag": "🇹🇳",
+      "displayNameHe": "Tunisia"
     },
     "teamA": {
       "code": "SE",
       "name": "Sweden",
-      "flag": "🇸🇪"
+      "flag": "🇸🇪",
+      "displayNameHe": "Sweden"
     },
     "teamB": {
       "code": "TN",
       "name": "Tunisia",
-      "flag": "🇹🇳"
+      "flag": "🇹🇳",
+      "displayNameHe": "Tunisia"
     },
     "status": "open"
   },
@@ -431,22 +479,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "KSA",
       "name": "Saudi Arabia",
-      "flag": "🇸🇦"
+      "flag": "🇸🇦",
+      "displayNameHe": "Saudi Arabia"
     },
     "awayTeam": {
       "code": "UY",
       "name": "Uruguay",
-      "flag": "🇺🇾"
+      "flag": "🇺🇾",
+      "displayNameHe": "Uruguay"
     },
     "teamA": {
       "code": "KSA",
       "name": "Saudi Arabia",
-      "flag": "🇸🇦"
+      "flag": "🇸🇦",
+      "displayNameHe": "Saudi Arabia"
     },
     "teamB": {
       "code": "UY",
       "name": "Uruguay",
-      "flag": "🇺🇾"
+      "flag": "🇺🇾",
+      "displayNameHe": "Uruguay"
     },
     "status": "open"
   },
@@ -465,22 +517,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "ES",
       "name": "Spain",
-      "flag": "🇪🇸"
+      "flag": "🇪🇸",
+      "displayNameHe": "Spain"
     },
     "awayTeam": {
       "code": "CPV",
       "name": "Cape Verde",
-      "flag": "🇨🇻"
+      "flag": "🇨🇻",
+      "displayNameHe": "Cape Verde"
     },
     "teamA": {
       "code": "ES",
       "name": "Spain",
-      "flag": "🇪🇸"
+      "flag": "🇪🇸",
+      "displayNameHe": "Spain"
     },
     "teamB": {
       "code": "CPV",
       "name": "Cape Verde",
-      "flag": "🇨🇻"
+      "flag": "🇨🇻",
+      "displayNameHe": "Cape Verde"
     },
     "status": "open"
   },
@@ -499,22 +555,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "IR",
       "name": "Iran",
-      "flag": "🇮🇷"
+      "flag": "🇮🇷",
+      "displayNameHe": "Iran"
     },
     "awayTeam": {
       "code": "NZL",
       "name": "New Zealand",
-      "flag": "🇳🇿"
+      "flag": "🇳🇿",
+      "displayNameHe": "New Zealand"
     },
     "teamA": {
       "code": "IR",
       "name": "Iran",
-      "flag": "🇮🇷"
+      "flag": "🇮🇷",
+      "displayNameHe": "Iran"
     },
     "teamB": {
       "code": "NZL",
       "name": "New Zealand",
-      "flag": "🇳🇿"
+      "flag": "🇳🇿",
+      "displayNameHe": "New Zealand"
     },
     "status": "open"
   },
@@ -533,22 +593,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "BE",
       "name": "Belgium",
-      "flag": "🇧🇪"
+      "flag": "🇧🇪",
+      "displayNameHe": "Belgium"
     },
     "awayTeam": {
       "code": "EG",
       "name": "Egypt",
-      "flag": "🇪🇬"
+      "flag": "🇪🇬",
+      "displayNameHe": "Egypt"
     },
     "teamA": {
       "code": "BE",
       "name": "Belgium",
-      "flag": "🇧🇪"
+      "flag": "🇧🇪",
+      "displayNameHe": "Belgium"
     },
     "teamB": {
       "code": "EG",
       "name": "Egypt",
-      "flag": "🇪🇬"
+      "flag": "🇪🇬",
+      "displayNameHe": "Egypt"
     },
     "status": "open"
   },
@@ -567,22 +631,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "FR",
       "name": "France",
-      "flag": "🇫🇷"
+      "flag": "🇫🇷",
+      "displayNameHe": "France"
     },
     "awayTeam": {
       "code": "SN",
       "name": "Senegal",
-      "flag": "🇸🇳"
+      "flag": "🇸🇳",
+      "displayNameHe": "Senegal"
     },
     "teamA": {
       "code": "FR",
       "name": "France",
-      "flag": "🇫🇷"
+      "flag": "🇫🇷",
+      "displayNameHe": "France"
     },
     "teamB": {
       "code": "SN",
       "name": "Senegal",
-      "flag": "🇸🇳"
+      "flag": "🇸🇳",
+      "displayNameHe": "Senegal"
     },
     "status": "open"
   },
@@ -601,22 +669,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "IQ",
       "name": "Iraq",
-      "flag": "🇮🇶"
+      "flag": "🇮🇶",
+      "displayNameHe": "Iraq"
     },
     "awayTeam": {
       "code": "NO",
       "name": "Norway",
-      "flag": "🇳🇴"
+      "flag": "🇳🇴",
+      "displayNameHe": "Norway"
     },
     "teamA": {
       "code": "IQ",
       "name": "Iraq",
-      "flag": "🇮🇶"
+      "flag": "🇮🇶",
+      "displayNameHe": "Iraq"
     },
     "teamB": {
       "code": "NO",
       "name": "Norway",
-      "flag": "🇳🇴"
+      "flag": "🇳🇴",
+      "displayNameHe": "Norway"
     },
     "status": "open"
   },
@@ -635,22 +707,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "AR",
       "name": "Argentina",
-      "flag": "🇦🇷"
+      "flag": "🇦🇷",
+      "displayNameHe": "Argentina"
     },
     "awayTeam": {
       "code": "DZ",
       "name": "Algeria",
-      "flag": "🇩🇿"
+      "flag": "🇩🇿",
+      "displayNameHe": "Algeria"
     },
     "teamA": {
       "code": "AR",
       "name": "Argentina",
-      "flag": "🇦🇷"
+      "flag": "🇦🇷",
+      "displayNameHe": "Argentina"
     },
     "teamB": {
       "code": "DZ",
       "name": "Algeria",
-      "flag": "🇩🇿"
+      "flag": "🇩🇿",
+      "displayNameHe": "Algeria"
     },
     "status": "open"
   },
@@ -669,22 +745,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "AT",
       "name": "Austria",
-      "flag": "🇦🇹"
+      "flag": "🇦🇹",
+      "displayNameHe": "Austria"
     },
     "awayTeam": {
       "code": "JO",
       "name": "Jordan",
-      "flag": "🇯🇴"
+      "flag": "🇯🇴",
+      "displayNameHe": "Jordan"
     },
     "teamA": {
       "code": "AT",
       "name": "Austria",
-      "flag": "🇦🇹"
+      "flag": "🇦🇹",
+      "displayNameHe": "Austria"
     },
     "teamB": {
       "code": "JO",
       "name": "Jordan",
-      "flag": "🇯🇴"
+      "flag": "🇯🇴",
+      "displayNameHe": "Jordan"
     },
     "status": "open"
   },
@@ -703,22 +783,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "GH",
       "name": "Ghana",
-      "flag": "🇬🇭"
+      "flag": "🇬🇭",
+      "displayNameHe": "Ghana"
     },
     "awayTeam": {
       "code": "PA",
       "name": "Panama",
-      "flag": "🇵🇦"
+      "flag": "🇵🇦",
+      "displayNameHe": "Panama"
     },
     "teamA": {
       "code": "GH",
       "name": "Ghana",
-      "flag": "🇬🇭"
+      "flag": "🇬🇭",
+      "displayNameHe": "Ghana"
     },
     "teamB": {
       "code": "PA",
       "name": "Panama",
-      "flag": "🇵🇦"
+      "flag": "🇵🇦",
+      "displayNameHe": "Panama"
     },
     "status": "open"
   },
@@ -735,24 +819,28 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "city": "Dallas",
     "venue": "AT&T Stadium, Dallas",
     "homeTeam": {
-      "code": "E",
+      "code": "ENG",
       "name": "England",
-      "flag": "??"
+      "flag": "🏴",
+      "displayNameHe": "אנגליה"
     },
     "awayTeam": {
       "code": "HR",
       "name": "Croatia",
-      "flag": "🇭🇷"
+      "flag": "🇭🇷",
+      "displayNameHe": "Croatia"
     },
     "teamA": {
-      "code": "E",
+      "code": "ENG",
       "name": "England",
-      "flag": "??"
+      "flag": "🏴",
+      "displayNameHe": "אנגליה"
     },
     "teamB": {
       "code": "HR",
       "name": "Croatia",
-      "flag": "🇭🇷"
+      "flag": "🇭🇷",
+      "displayNameHe": "Croatia"
     },
     "status": "open"
   },
@@ -771,22 +859,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "PT",
       "name": "Portugal",
-      "flag": "🇵🇹"
+      "flag": "🇵🇹",
+      "displayNameHe": "Portugal"
     },
     "awayTeam": {
       "code": "COD",
       "name": "DR Congo",
-      "flag": "🇨🇩"
+      "flag": "🇨🇩",
+      "displayNameHe": "DR Congo"
     },
     "teamA": {
       "code": "PT",
       "name": "Portugal",
-      "flag": "🇵🇹"
+      "flag": "🇵🇹",
+      "displayNameHe": "Portugal"
     },
     "teamB": {
       "code": "COD",
       "name": "DR Congo",
-      "flag": "🇨🇩"
+      "flag": "🇨🇩",
+      "displayNameHe": "DR Congo"
     },
     "status": "open"
   },
@@ -805,22 +897,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "UZ",
       "name": "Uzbekistan",
-      "flag": "🇺🇿"
+      "flag": "🇺🇿",
+      "displayNameHe": "Uzbekistan"
     },
     "awayTeam": {
       "code": "CO",
       "name": "Colombia",
-      "flag": "🇨🇴"
+      "flag": "🇨🇴",
+      "displayNameHe": "Colombia"
     },
     "teamA": {
       "code": "UZ",
       "name": "Uzbekistan",
-      "flag": "🇺🇿"
+      "flag": "🇺🇿",
+      "displayNameHe": "Uzbekistan"
     },
     "teamB": {
       "code": "CO",
       "name": "Colombia",
-      "flag": "🇨🇴"
+      "flag": "🇨🇴",
+      "displayNameHe": "Colombia"
     },
     "status": "open"
   },
@@ -839,22 +935,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "CZE",
       "name": "Czech Republic",
-      "flag": "🇨🇿"
+      "flag": "🇨🇿",
+      "displayNameHe": "Czech Republic"
     },
     "awayTeam": {
       "code": "RSA",
       "name": "South Africa",
-      "flag": "🇿🇦"
+      "flag": "🇿🇦",
+      "displayNameHe": "South Africa"
     },
     "teamA": {
       "code": "CZE",
       "name": "Czech Republic",
-      "flag": "🇨🇿"
+      "flag": "🇨🇿",
+      "displayNameHe": "Czech Republic"
     },
     "teamB": {
       "code": "RSA",
       "name": "South Africa",
-      "flag": "🇿🇦"
+      "flag": "🇿🇦",
+      "displayNameHe": "South Africa"
     },
     "status": "open"
   },
@@ -873,22 +973,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "CH",
       "name": "Switzerland",
-      "flag": "🇨🇭"
+      "flag": "🇨🇭",
+      "displayNameHe": "Switzerland"
     },
     "awayTeam": {
       "code": "BIH",
       "name": "Bosnia and Herzegovina",
-      "flag": "🇧🇦"
+      "flag": "🇧🇦",
+      "displayNameHe": "Bosnia and Herzegovina"
     },
     "teamA": {
       "code": "CH",
       "name": "Switzerland",
-      "flag": "🇨🇭"
+      "flag": "🇨🇭",
+      "displayNameHe": "Switzerland"
     },
     "teamB": {
       "code": "BIH",
       "name": "Bosnia and Herzegovina",
-      "flag": "🇧🇦"
+      "flag": "🇧🇦",
+      "displayNameHe": "Bosnia and Herzegovina"
     },
     "status": "open"
   },
@@ -907,22 +1011,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "CA",
       "name": "Canada",
-      "flag": "🇨🇦"
+      "flag": "🇨🇦",
+      "displayNameHe": "Canada"
     },
     "awayTeam": {
       "code": "QA",
       "name": "Qatar",
-      "flag": "🇶🇦"
+      "flag": "🇶🇦",
+      "displayNameHe": "Qatar"
     },
     "teamA": {
       "code": "CA",
       "name": "Canada",
-      "flag": "🇨🇦"
+      "flag": "🇨🇦",
+      "displayNameHe": "Canada"
     },
     "teamB": {
       "code": "QA",
       "name": "Qatar",
-      "flag": "🇶🇦"
+      "flag": "🇶🇦",
+      "displayNameHe": "Qatar"
     },
     "status": "open"
   },
@@ -941,22 +1049,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "MX",
       "name": "Mexico",
-      "flag": "🇲🇽"
+      "flag": "🇲🇽",
+      "displayNameHe": "Mexico"
     },
     "awayTeam": {
       "code": "KOR",
       "name": "South Korea",
-      "flag": "🇰🇷"
+      "flag": "🇰🇷",
+      "displayNameHe": "South Korea"
     },
     "teamA": {
       "code": "MX",
       "name": "Mexico",
-      "flag": "🇲🇽"
+      "flag": "🇲🇽",
+      "displayNameHe": "Mexico"
     },
     "teamB": {
       "code": "KOR",
       "name": "South Korea",
-      "flag": "🇰🇷"
+      "flag": "🇰🇷",
+      "displayNameHe": "South Korea"
     },
     "status": "open"
   },
@@ -975,22 +1087,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "BR",
       "name": "Brazil",
-      "flag": "🇧🇷"
+      "flag": "🇧🇷",
+      "displayNameHe": "Brazil"
     },
     "awayTeam": {
       "code": "HT",
       "name": "Haiti",
-      "flag": "🇭🇹"
+      "flag": "🇭🇹",
+      "displayNameHe": "Haiti"
     },
     "teamA": {
       "code": "BR",
       "name": "Brazil",
-      "flag": "🇧🇷"
+      "flag": "🇧🇷",
+      "displayNameHe": "Brazil"
     },
     "teamB": {
       "code": "HT",
       "name": "Haiti",
-      "flag": "🇭🇹"
+      "flag": "🇭🇹",
+      "displayNameHe": "Haiti"
     },
     "status": "open"
   },
@@ -1007,24 +1123,28 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "city": "Boston",
     "venue": "Gillette Stadium, Boston",
     "homeTeam": {
-      "code": "S",
+      "code": "SCO",
       "name": "Scotland",
-      "flag": "??"
+      "flag": "🏴",
+      "displayNameHe": "סקוטלנד"
     },
     "awayTeam": {
       "code": "MA",
       "name": "Morocco",
-      "flag": "🇲🇦"
+      "flag": "🇲🇦",
+      "displayNameHe": "Morocco"
     },
     "teamA": {
-      "code": "S",
+      "code": "SCO",
       "name": "Scotland",
-      "flag": "??"
+      "flag": "🏴",
+      "displayNameHe": "סקוטלנד"
     },
     "teamB": {
       "code": "MA",
       "name": "Morocco",
-      "flag": "🇲🇦"
+      "flag": "🇲🇦",
+      "displayNameHe": "Morocco"
     },
     "status": "open"
   },
@@ -1043,22 +1163,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "TR",
       "name": "Turkey",
-      "flag": "🇹🇷"
+      "flag": "🇹🇷",
+      "displayNameHe": "Turkey"
     },
     "awayTeam": {
       "code": "PY",
       "name": "Paraguay",
-      "flag": "🇵🇾"
+      "flag": "🇵🇾",
+      "displayNameHe": "Paraguay"
     },
     "teamA": {
       "code": "TR",
       "name": "Turkey",
-      "flag": "🇹🇷"
+      "flag": "🇹🇷",
+      "displayNameHe": "Turkey"
     },
     "teamB": {
       "code": "PY",
       "name": "Paraguay",
-      "flag": "🇵🇾"
+      "flag": "🇵🇾",
+      "displayNameHe": "Paraguay"
     },
     "status": "open"
   },
@@ -1077,22 +1201,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "USA",
       "name": "United States",
-      "flag": "🇺🇸"
+      "flag": "🇺🇸",
+      "displayNameHe": "United States"
     },
     "awayTeam": {
       "code": "AU",
       "name": "Australia",
-      "flag": "🇦🇺"
+      "flag": "🇦🇺",
+      "displayNameHe": "Australia"
     },
     "teamA": {
       "code": "USA",
       "name": "United States",
-      "flag": "🇺🇸"
+      "flag": "🇺🇸",
+      "displayNameHe": "United States"
     },
     "teamB": {
       "code": "AU",
       "name": "Australia",
-      "flag": "🇦🇺"
+      "flag": "🇦🇺",
+      "displayNameHe": "Australia"
     },
     "status": "open"
   },
@@ -1111,22 +1239,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "DE",
       "name": "Germany",
-      "flag": "🇩🇪"
+      "flag": "🇩🇪",
+      "displayNameHe": "Germany"
     },
     "awayTeam": {
       "code": "CIV",
       "name": "Ivory Coast",
-      "flag": "🇨🇮"
+      "flag": "🇨🇮",
+      "displayNameHe": "Ivory Coast"
     },
     "teamA": {
       "code": "DE",
       "name": "Germany",
-      "flag": "🇩🇪"
+      "flag": "🇩🇪",
+      "displayNameHe": "Germany"
     },
     "teamB": {
       "code": "CIV",
       "name": "Ivory Coast",
-      "flag": "🇨🇮"
+      "flag": "🇨🇮",
+      "displayNameHe": "Ivory Coast"
     },
     "status": "open"
   },
@@ -1145,22 +1277,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "EC",
       "name": "Ecuador",
-      "flag": "🇪🇨"
+      "flag": "🇪🇨",
+      "displayNameHe": "Ecuador"
     },
     "awayTeam": {
-      "code": "CW",
-      "name": "Cura?ao",
-      "flag": "🇨🇼"
+      "code": "CUW",
+      "name": "Curaçao",
+      "flag": "🇨🇼",
+      "displayNameHe": "קוראסאו"
     },
     "teamA": {
       "code": "EC",
       "name": "Ecuador",
-      "flag": "🇪🇨"
+      "flag": "🇪🇨",
+      "displayNameHe": "Ecuador"
     },
     "teamB": {
-      "code": "CW",
-      "name": "Cura?ao",
-      "flag": "🇨🇼"
+      "code": "CUW",
+      "name": "Curaçao",
+      "flag": "🇨🇼",
+      "displayNameHe": "קוראסאו"
     },
     "status": "open"
   },
@@ -1179,22 +1315,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "NL",
       "name": "Netherlands",
-      "flag": "🇳🇱"
+      "flag": "🇳🇱",
+      "displayNameHe": "Netherlands"
     },
     "awayTeam": {
       "code": "SE",
       "name": "Sweden",
-      "flag": "🇸🇪"
+      "flag": "🇸🇪",
+      "displayNameHe": "Sweden"
     },
     "teamA": {
       "code": "NL",
       "name": "Netherlands",
-      "flag": "🇳🇱"
+      "flag": "🇳🇱",
+      "displayNameHe": "Netherlands"
     },
     "teamB": {
       "code": "SE",
       "name": "Sweden",
-      "flag": "🇸🇪"
+      "flag": "🇸🇪",
+      "displayNameHe": "Sweden"
     },
     "status": "open"
   },
@@ -1213,22 +1353,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "TN",
       "name": "Tunisia",
-      "flag": "🇹🇳"
+      "flag": "🇹🇳",
+      "displayNameHe": "Tunisia"
     },
     "awayTeam": {
       "code": "JP",
       "name": "Japan",
-      "flag": "🇯🇵"
+      "flag": "🇯🇵",
+      "displayNameHe": "Japan"
     },
     "teamA": {
       "code": "TN",
       "name": "Tunisia",
-      "flag": "🇹🇳"
+      "flag": "🇹🇳",
+      "displayNameHe": "Tunisia"
     },
     "teamB": {
       "code": "JP",
       "name": "Japan",
-      "flag": "🇯🇵"
+      "flag": "🇯🇵",
+      "displayNameHe": "Japan"
     },
     "status": "open"
   },
@@ -1247,22 +1391,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "UY",
       "name": "Uruguay",
-      "flag": "🇺🇾"
+      "flag": "🇺🇾",
+      "displayNameHe": "Uruguay"
     },
     "awayTeam": {
       "code": "CPV",
       "name": "Cape Verde",
-      "flag": "🇨🇻"
+      "flag": "🇨🇻",
+      "displayNameHe": "Cape Verde"
     },
     "teamA": {
       "code": "UY",
       "name": "Uruguay",
-      "flag": "🇺🇾"
+      "flag": "🇺🇾",
+      "displayNameHe": "Uruguay"
     },
     "teamB": {
       "code": "CPV",
       "name": "Cape Verde",
-      "flag": "🇨🇻"
+      "flag": "🇨🇻",
+      "displayNameHe": "Cape Verde"
     },
     "status": "open"
   },
@@ -1281,22 +1429,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "ES",
       "name": "Spain",
-      "flag": "🇪🇸"
+      "flag": "🇪🇸",
+      "displayNameHe": "Spain"
     },
     "awayTeam": {
       "code": "KSA",
       "name": "Saudi Arabia",
-      "flag": "🇸🇦"
+      "flag": "🇸🇦",
+      "displayNameHe": "Saudi Arabia"
     },
     "teamA": {
       "code": "ES",
       "name": "Spain",
-      "flag": "🇪🇸"
+      "flag": "🇪🇸",
+      "displayNameHe": "Spain"
     },
     "teamB": {
       "code": "KSA",
       "name": "Saudi Arabia",
-      "flag": "🇸🇦"
+      "flag": "🇸🇦",
+      "displayNameHe": "Saudi Arabia"
     },
     "status": "open"
   },
@@ -1315,22 +1467,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "BE",
       "name": "Belgium",
-      "flag": "🇧🇪"
+      "flag": "🇧🇪",
+      "displayNameHe": "Belgium"
     },
     "awayTeam": {
       "code": "IR",
       "name": "Iran",
-      "flag": "🇮🇷"
+      "flag": "🇮🇷",
+      "displayNameHe": "Iran"
     },
     "teamA": {
       "code": "BE",
       "name": "Belgium",
-      "flag": "🇧🇪"
+      "flag": "🇧🇪",
+      "displayNameHe": "Belgium"
     },
     "teamB": {
       "code": "IR",
       "name": "Iran",
-      "flag": "🇮🇷"
+      "flag": "🇮🇷",
+      "displayNameHe": "Iran"
     },
     "status": "open"
   },
@@ -1349,22 +1505,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "NZL",
       "name": "New Zealand",
-      "flag": "🇳🇿"
+      "flag": "🇳🇿",
+      "displayNameHe": "New Zealand"
     },
     "awayTeam": {
       "code": "EG",
       "name": "Egypt",
-      "flag": "🇪🇬"
+      "flag": "🇪🇬",
+      "displayNameHe": "Egypt"
     },
     "teamA": {
       "code": "NZL",
       "name": "New Zealand",
-      "flag": "🇳🇿"
+      "flag": "🇳🇿",
+      "displayNameHe": "New Zealand"
     },
     "teamB": {
       "code": "EG",
       "name": "Egypt",
-      "flag": "🇪🇬"
+      "flag": "🇪🇬",
+      "displayNameHe": "Egypt"
     },
     "status": "open"
   },
@@ -1383,22 +1543,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "NO",
       "name": "Norway",
-      "flag": "🇳🇴"
+      "flag": "🇳🇴",
+      "displayNameHe": "Norway"
     },
     "awayTeam": {
       "code": "SN",
       "name": "Senegal",
-      "flag": "🇸🇳"
+      "flag": "🇸🇳",
+      "displayNameHe": "Senegal"
     },
     "teamA": {
       "code": "NO",
       "name": "Norway",
-      "flag": "🇳🇴"
+      "flag": "🇳🇴",
+      "displayNameHe": "Norway"
     },
     "teamB": {
       "code": "SN",
       "name": "Senegal",
-      "flag": "🇸🇳"
+      "flag": "🇸🇳",
+      "displayNameHe": "Senegal"
     },
     "status": "open"
   },
@@ -1417,22 +1581,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "FR",
       "name": "France",
-      "flag": "🇫🇷"
+      "flag": "🇫🇷",
+      "displayNameHe": "France"
     },
     "awayTeam": {
       "code": "IQ",
       "name": "Iraq",
-      "flag": "🇮🇶"
+      "flag": "🇮🇶",
+      "displayNameHe": "Iraq"
     },
     "teamA": {
       "code": "FR",
       "name": "France",
-      "flag": "🇫🇷"
+      "flag": "🇫🇷",
+      "displayNameHe": "France"
     },
     "teamB": {
       "code": "IQ",
       "name": "Iraq",
-      "flag": "🇮🇶"
+      "flag": "🇮🇶",
+      "displayNameHe": "Iraq"
     },
     "status": "open"
   },
@@ -1451,22 +1619,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "AR",
       "name": "Argentina",
-      "flag": "🇦🇷"
+      "flag": "🇦🇷",
+      "displayNameHe": "Argentina"
     },
     "awayTeam": {
       "code": "AT",
       "name": "Austria",
-      "flag": "🇦🇹"
+      "flag": "🇦🇹",
+      "displayNameHe": "Austria"
     },
     "teamA": {
       "code": "AR",
       "name": "Argentina",
-      "flag": "🇦🇷"
+      "flag": "🇦🇷",
+      "displayNameHe": "Argentina"
     },
     "teamB": {
       "code": "AT",
       "name": "Austria",
-      "flag": "🇦🇹"
+      "flag": "🇦🇹",
+      "displayNameHe": "Austria"
     },
     "status": "open"
   },
@@ -1485,22 +1657,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "JO",
       "name": "Jordan",
-      "flag": "🇯🇴"
+      "flag": "🇯🇴",
+      "displayNameHe": "Jordan"
     },
     "awayTeam": {
       "code": "DZ",
       "name": "Algeria",
-      "flag": "🇩🇿"
+      "flag": "🇩🇿",
+      "displayNameHe": "Algeria"
     },
     "teamA": {
       "code": "JO",
       "name": "Jordan",
-      "flag": "🇯🇴"
+      "flag": "🇯🇴",
+      "displayNameHe": "Jordan"
     },
     "teamB": {
       "code": "DZ",
       "name": "Algeria",
-      "flag": "🇩🇿"
+      "flag": "🇩🇿",
+      "displayNameHe": "Algeria"
     },
     "status": "open"
   },
@@ -1517,24 +1693,28 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "city": "Boston",
     "venue": "Gillette Stadium, Boston",
     "homeTeam": {
-      "code": "E",
+      "code": "ENG",
       "name": "England",
-      "flag": "??"
+      "flag": "🏴",
+      "displayNameHe": "אנגליה"
     },
     "awayTeam": {
       "code": "GH",
       "name": "Ghana",
-      "flag": "🇬🇭"
+      "flag": "🇬🇭",
+      "displayNameHe": "Ghana"
     },
     "teamA": {
-      "code": "E",
+      "code": "ENG",
       "name": "England",
-      "flag": "??"
+      "flag": "🏴",
+      "displayNameHe": "אנגליה"
     },
     "teamB": {
       "code": "GH",
       "name": "Ghana",
-      "flag": "🇬🇭"
+      "flag": "🇬🇭",
+      "displayNameHe": "Ghana"
     },
     "status": "open"
   },
@@ -1553,22 +1733,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "PA",
       "name": "Panama",
-      "flag": "🇵🇦"
+      "flag": "🇵🇦",
+      "displayNameHe": "Panama"
     },
     "awayTeam": {
       "code": "HR",
       "name": "Croatia",
-      "flag": "🇭🇷"
+      "flag": "🇭🇷",
+      "displayNameHe": "Croatia"
     },
     "teamA": {
       "code": "PA",
       "name": "Panama",
-      "flag": "🇵🇦"
+      "flag": "🇵🇦",
+      "displayNameHe": "Panama"
     },
     "teamB": {
       "code": "HR",
       "name": "Croatia",
-      "flag": "🇭🇷"
+      "flag": "🇭🇷",
+      "displayNameHe": "Croatia"
     },
     "status": "open"
   },
@@ -1587,22 +1771,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "PT",
       "name": "Portugal",
-      "flag": "🇵🇹"
+      "flag": "🇵🇹",
+      "displayNameHe": "Portugal"
     },
     "awayTeam": {
       "code": "UZ",
       "name": "Uzbekistan",
-      "flag": "🇺🇿"
+      "flag": "🇺🇿",
+      "displayNameHe": "Uzbekistan"
     },
     "teamA": {
       "code": "PT",
       "name": "Portugal",
-      "flag": "🇵🇹"
+      "flag": "🇵🇹",
+      "displayNameHe": "Portugal"
     },
     "teamB": {
       "code": "UZ",
       "name": "Uzbekistan",
-      "flag": "🇺🇿"
+      "flag": "🇺🇿",
+      "displayNameHe": "Uzbekistan"
     },
     "status": "open"
   },
@@ -1621,22 +1809,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "CO",
       "name": "Colombia",
-      "flag": "🇨🇴"
+      "flag": "🇨🇴",
+      "displayNameHe": "Colombia"
     },
     "awayTeam": {
       "code": "COD",
       "name": "DR Congo",
-      "flag": "🇨🇩"
+      "flag": "🇨🇩",
+      "displayNameHe": "DR Congo"
     },
     "teamA": {
       "code": "CO",
       "name": "Colombia",
-      "flag": "🇨🇴"
+      "flag": "🇨🇴",
+      "displayNameHe": "Colombia"
     },
     "teamB": {
       "code": "COD",
       "name": "DR Congo",
-      "flag": "🇨🇩"
+      "flag": "🇨🇩",
+      "displayNameHe": "DR Congo"
     },
     "status": "open"
   },
@@ -1653,24 +1845,28 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "city": "Miami",
     "venue": "Hard Rock Stadium, Miami",
     "homeTeam": {
-      "code": "S",
+      "code": "SCO",
       "name": "Scotland",
-      "flag": "??"
+      "flag": "🏴",
+      "displayNameHe": "סקוטלנד"
     },
     "awayTeam": {
       "code": "BR",
       "name": "Brazil",
-      "flag": "🇧🇷"
+      "flag": "🇧🇷",
+      "displayNameHe": "Brazil"
     },
     "teamA": {
-      "code": "S",
+      "code": "SCO",
       "name": "Scotland",
-      "flag": "??"
+      "flag": "🏴",
+      "displayNameHe": "סקוטלנד"
     },
     "teamB": {
       "code": "BR",
       "name": "Brazil",
-      "flag": "🇧🇷"
+      "flag": "🇧🇷",
+      "displayNameHe": "Brazil"
     },
     "status": "open"
   },
@@ -1689,22 +1885,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "MA",
       "name": "Morocco",
-      "flag": "🇲🇦"
+      "flag": "🇲🇦",
+      "displayNameHe": "Morocco"
     },
     "awayTeam": {
       "code": "HT",
       "name": "Haiti",
-      "flag": "🇭🇹"
+      "flag": "🇭🇹",
+      "displayNameHe": "Haiti"
     },
     "teamA": {
       "code": "MA",
       "name": "Morocco",
-      "flag": "🇲🇦"
+      "flag": "🇲🇦",
+      "displayNameHe": "Morocco"
     },
     "teamB": {
       "code": "HT",
       "name": "Haiti",
-      "flag": "🇭🇹"
+      "flag": "🇭🇹",
+      "displayNameHe": "Haiti"
     },
     "status": "open"
   },
@@ -1723,22 +1923,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "CH",
       "name": "Switzerland",
-      "flag": "🇨🇭"
+      "flag": "🇨🇭",
+      "displayNameHe": "Switzerland"
     },
     "awayTeam": {
       "code": "CA",
       "name": "Canada",
-      "flag": "🇨🇦"
+      "flag": "🇨🇦",
+      "displayNameHe": "Canada"
     },
     "teamA": {
       "code": "CH",
       "name": "Switzerland",
-      "flag": "🇨🇭"
+      "flag": "🇨🇭",
+      "displayNameHe": "Switzerland"
     },
     "teamB": {
       "code": "CA",
       "name": "Canada",
-      "flag": "🇨🇦"
+      "flag": "🇨🇦",
+      "displayNameHe": "Canada"
     },
     "status": "open"
   },
@@ -1757,22 +1961,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "BIH",
       "name": "Bosnia and Herzegovina",
-      "flag": "🇧🇦"
+      "flag": "🇧🇦",
+      "displayNameHe": "Bosnia and Herzegovina"
     },
     "awayTeam": {
       "code": "QA",
       "name": "Qatar",
-      "flag": "🇶🇦"
+      "flag": "🇶🇦",
+      "displayNameHe": "Qatar"
     },
     "teamA": {
       "code": "BIH",
       "name": "Bosnia and Herzegovina",
-      "flag": "🇧🇦"
+      "flag": "🇧🇦",
+      "displayNameHe": "Bosnia and Herzegovina"
     },
     "teamB": {
       "code": "QA",
       "name": "Qatar",
-      "flag": "🇶🇦"
+      "flag": "🇶🇦",
+      "displayNameHe": "Qatar"
     },
     "status": "open"
   },
@@ -1791,22 +1999,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "CZE",
       "name": "Czech Republic",
-      "flag": "🇨🇿"
+      "flag": "🇨🇿",
+      "displayNameHe": "Czech Republic"
     },
     "awayTeam": {
       "code": "MX",
       "name": "Mexico",
-      "flag": "🇲🇽"
+      "flag": "🇲🇽",
+      "displayNameHe": "Mexico"
     },
     "teamA": {
       "code": "CZE",
       "name": "Czech Republic",
-      "flag": "🇨🇿"
+      "flag": "🇨🇿",
+      "displayNameHe": "Czech Republic"
     },
     "teamB": {
       "code": "MX",
       "name": "Mexico",
-      "flag": "🇲🇽"
+      "flag": "🇲🇽",
+      "displayNameHe": "Mexico"
     },
     "status": "open"
   },
@@ -1825,22 +2037,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "RSA",
       "name": "South Africa",
-      "flag": "🇿🇦"
+      "flag": "🇿🇦",
+      "displayNameHe": "South Africa"
     },
     "awayTeam": {
       "code": "KOR",
       "name": "South Korea",
-      "flag": "🇰🇷"
+      "flag": "🇰🇷",
+      "displayNameHe": "South Korea"
     },
     "teamA": {
       "code": "RSA",
       "name": "South Africa",
-      "flag": "🇿🇦"
+      "flag": "🇿🇦",
+      "displayNameHe": "South Africa"
     },
     "teamB": {
       "code": "KOR",
       "name": "South Korea",
-      "flag": "🇰🇷"
+      "flag": "🇰🇷",
+      "displayNameHe": "South Korea"
     },
     "status": "open"
   },
@@ -1857,24 +2073,28 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "city": "Philadelphia",
     "venue": "Lincoln Financial Field, Philadelphia",
     "homeTeam": {
-      "code": "CW",
-      "name": "Cura?ao",
-      "flag": "🇨🇼"
+      "code": "CUW",
+      "name": "Curaçao",
+      "flag": "🇨🇼",
+      "displayNameHe": "קוראסאו"
     },
     "awayTeam": {
       "code": "CIV",
       "name": "Ivory Coast",
-      "flag": "🇨🇮"
+      "flag": "🇨🇮",
+      "displayNameHe": "Ivory Coast"
     },
     "teamA": {
-      "code": "CW",
-      "name": "Cura?ao",
-      "flag": "🇨🇼"
+      "code": "CUW",
+      "name": "Curaçao",
+      "flag": "🇨🇼",
+      "displayNameHe": "קוראסאו"
     },
     "teamB": {
       "code": "CIV",
       "name": "Ivory Coast",
-      "flag": "🇨🇮"
+      "flag": "🇨🇮",
+      "displayNameHe": "Ivory Coast"
     },
     "status": "open"
   },
@@ -1893,22 +2113,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "EC",
       "name": "Ecuador",
-      "flag": "🇪🇨"
+      "flag": "🇪🇨",
+      "displayNameHe": "Ecuador"
     },
     "awayTeam": {
       "code": "DE",
       "name": "Germany",
-      "flag": "🇩🇪"
+      "flag": "🇩🇪",
+      "displayNameHe": "Germany"
     },
     "teamA": {
       "code": "EC",
       "name": "Ecuador",
-      "flag": "🇪🇨"
+      "flag": "🇪🇨",
+      "displayNameHe": "Ecuador"
     },
     "teamB": {
       "code": "DE",
       "name": "Germany",
-      "flag": "🇩🇪"
+      "flag": "🇩🇪",
+      "displayNameHe": "Germany"
     },
     "status": "open"
   },
@@ -1927,22 +2151,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "JP",
       "name": "Japan",
-      "flag": "🇯🇵"
+      "flag": "🇯🇵",
+      "displayNameHe": "Japan"
     },
     "awayTeam": {
       "code": "SE",
       "name": "Sweden",
-      "flag": "🇸🇪"
+      "flag": "🇸🇪",
+      "displayNameHe": "Sweden"
     },
     "teamA": {
       "code": "JP",
       "name": "Japan",
-      "flag": "🇯🇵"
+      "flag": "🇯🇵",
+      "displayNameHe": "Japan"
     },
     "teamB": {
       "code": "SE",
       "name": "Sweden",
-      "flag": "🇸🇪"
+      "flag": "🇸🇪",
+      "displayNameHe": "Sweden"
     },
     "status": "open"
   },
@@ -1961,22 +2189,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "TN",
       "name": "Tunisia",
-      "flag": "🇹🇳"
+      "flag": "🇹🇳",
+      "displayNameHe": "Tunisia"
     },
     "awayTeam": {
       "code": "NL",
       "name": "Netherlands",
-      "flag": "🇳🇱"
+      "flag": "🇳🇱",
+      "displayNameHe": "Netherlands"
     },
     "teamA": {
       "code": "TN",
       "name": "Tunisia",
-      "flag": "🇹🇳"
+      "flag": "🇹🇳",
+      "displayNameHe": "Tunisia"
     },
     "teamB": {
       "code": "NL",
       "name": "Netherlands",
-      "flag": "🇳🇱"
+      "flag": "🇳🇱",
+      "displayNameHe": "Netherlands"
     },
     "status": "open"
   },
@@ -1995,22 +2227,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "TR",
       "name": "Turkey",
-      "flag": "🇹🇷"
+      "flag": "🇹🇷",
+      "displayNameHe": "Turkey"
     },
     "awayTeam": {
       "code": "USA",
       "name": "United States",
-      "flag": "🇺🇸"
+      "flag": "🇺🇸",
+      "displayNameHe": "United States"
     },
     "teamA": {
       "code": "TR",
       "name": "Turkey",
-      "flag": "🇹🇷"
+      "flag": "🇹🇷",
+      "displayNameHe": "Turkey"
     },
     "teamB": {
       "code": "USA",
       "name": "United States",
-      "flag": "🇺🇸"
+      "flag": "🇺🇸",
+      "displayNameHe": "United States"
     },
     "status": "open"
   },
@@ -2029,22 +2265,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "PY",
       "name": "Paraguay",
-      "flag": "🇵🇾"
+      "flag": "🇵🇾",
+      "displayNameHe": "Paraguay"
     },
     "awayTeam": {
       "code": "AU",
       "name": "Australia",
-      "flag": "🇦🇺"
+      "flag": "🇦🇺",
+      "displayNameHe": "Australia"
     },
     "teamA": {
       "code": "PY",
       "name": "Paraguay",
-      "flag": "🇵🇾"
+      "flag": "🇵🇾",
+      "displayNameHe": "Paraguay"
     },
     "teamB": {
       "code": "AU",
       "name": "Australia",
-      "flag": "🇦🇺"
+      "flag": "🇦🇺",
+      "displayNameHe": "Australia"
     },
     "status": "open"
   },
@@ -2063,22 +2303,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "NO",
       "name": "Norway",
-      "flag": "🇳🇴"
+      "flag": "🇳🇴",
+      "displayNameHe": "Norway"
     },
     "awayTeam": {
       "code": "FR",
       "name": "France",
-      "flag": "🇫🇷"
+      "flag": "🇫🇷",
+      "displayNameHe": "France"
     },
     "teamA": {
       "code": "NO",
       "name": "Norway",
-      "flag": "🇳🇴"
+      "flag": "🇳🇴",
+      "displayNameHe": "Norway"
     },
     "teamB": {
       "code": "FR",
       "name": "France",
-      "flag": "🇫🇷"
+      "flag": "🇫🇷",
+      "displayNameHe": "France"
     },
     "status": "open"
   },
@@ -2097,22 +2341,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "SN",
       "name": "Senegal",
-      "flag": "🇸🇳"
+      "flag": "🇸🇳",
+      "displayNameHe": "Senegal"
     },
     "awayTeam": {
       "code": "IQ",
       "name": "Iraq",
-      "flag": "🇮🇶"
+      "flag": "🇮🇶",
+      "displayNameHe": "Iraq"
     },
     "teamA": {
       "code": "SN",
       "name": "Senegal",
-      "flag": "🇸🇳"
+      "flag": "🇸🇳",
+      "displayNameHe": "Senegal"
     },
     "teamB": {
       "code": "IQ",
       "name": "Iraq",
-      "flag": "🇮🇶"
+      "flag": "🇮🇶",
+      "displayNameHe": "Iraq"
     },
     "status": "open"
   },
@@ -2131,22 +2379,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "EG",
       "name": "Egypt",
-      "flag": "🇪🇬"
+      "flag": "🇪🇬",
+      "displayNameHe": "Egypt"
     },
     "awayTeam": {
       "code": "IR",
       "name": "Iran",
-      "flag": "🇮🇷"
+      "flag": "🇮🇷",
+      "displayNameHe": "Iran"
     },
     "teamA": {
       "code": "EG",
       "name": "Egypt",
-      "flag": "🇪🇬"
+      "flag": "🇪🇬",
+      "displayNameHe": "Egypt"
     },
     "teamB": {
       "code": "IR",
       "name": "Iran",
-      "flag": "🇮🇷"
+      "flag": "🇮🇷",
+      "displayNameHe": "Iran"
     },
     "status": "open"
   },
@@ -2165,22 +2417,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "NZL",
       "name": "New Zealand",
-      "flag": "🇳🇿"
+      "flag": "🇳🇿",
+      "displayNameHe": "New Zealand"
     },
     "awayTeam": {
       "code": "BE",
       "name": "Belgium",
-      "flag": "🇧🇪"
+      "flag": "🇧🇪",
+      "displayNameHe": "Belgium"
     },
     "teamA": {
       "code": "NZL",
       "name": "New Zealand",
-      "flag": "🇳🇿"
+      "flag": "🇳🇿",
+      "displayNameHe": "New Zealand"
     },
     "teamB": {
       "code": "BE",
       "name": "Belgium",
-      "flag": "🇧🇪"
+      "flag": "🇧🇪",
+      "displayNameHe": "Belgium"
     },
     "status": "open"
   },
@@ -2199,22 +2455,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "CPV",
       "name": "Cape Verde",
-      "flag": "🇨🇻"
+      "flag": "🇨🇻",
+      "displayNameHe": "Cape Verde"
     },
     "awayTeam": {
       "code": "KSA",
       "name": "Saudi Arabia",
-      "flag": "🇸🇦"
+      "flag": "🇸🇦",
+      "displayNameHe": "Saudi Arabia"
     },
     "teamA": {
       "code": "CPV",
       "name": "Cape Verde",
-      "flag": "🇨🇻"
+      "flag": "🇨🇻",
+      "displayNameHe": "Cape Verde"
     },
     "teamB": {
       "code": "KSA",
       "name": "Saudi Arabia",
-      "flag": "🇸🇦"
+      "flag": "🇸🇦",
+      "displayNameHe": "Saudi Arabia"
     },
     "status": "open"
   },
@@ -2233,22 +2493,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "UY",
       "name": "Uruguay",
-      "flag": "🇺🇾"
+      "flag": "🇺🇾",
+      "displayNameHe": "Uruguay"
     },
     "awayTeam": {
       "code": "ES",
       "name": "Spain",
-      "flag": "🇪🇸"
+      "flag": "🇪🇸",
+      "displayNameHe": "Spain"
     },
     "teamA": {
       "code": "UY",
       "name": "Uruguay",
-      "flag": "🇺🇾"
+      "flag": "🇺🇾",
+      "displayNameHe": "Uruguay"
     },
     "teamB": {
       "code": "ES",
       "name": "Spain",
-      "flag": "🇪🇸"
+      "flag": "🇪🇸",
+      "displayNameHe": "Spain"
     },
     "status": "open"
   },
@@ -2267,22 +2531,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "PA",
       "name": "Panama",
-      "flag": "🇵🇦"
+      "flag": "🇵🇦",
+      "displayNameHe": "Panama"
     },
     "awayTeam": {
-      "code": "E",
+      "code": "ENG",
       "name": "England",
-      "flag": "??"
+      "flag": "🏴",
+      "displayNameHe": "אנגליה"
     },
     "teamA": {
       "code": "PA",
       "name": "Panama",
-      "flag": "🇵🇦"
+      "flag": "🇵🇦",
+      "displayNameHe": "Panama"
     },
     "teamB": {
-      "code": "E",
+      "code": "ENG",
       "name": "England",
-      "flag": "??"
+      "flag": "🏴",
+      "displayNameHe": "אנגליה"
     },
     "status": "open"
   },
@@ -2301,22 +2569,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "HR",
       "name": "Croatia",
-      "flag": "🇭🇷"
+      "flag": "🇭🇷",
+      "displayNameHe": "Croatia"
     },
     "awayTeam": {
       "code": "GH",
       "name": "Ghana",
-      "flag": "🇬🇭"
+      "flag": "🇬🇭",
+      "displayNameHe": "Ghana"
     },
     "teamA": {
       "code": "HR",
       "name": "Croatia",
-      "flag": "🇭🇷"
+      "flag": "🇭🇷",
+      "displayNameHe": "Croatia"
     },
     "teamB": {
       "code": "GH",
       "name": "Ghana",
-      "flag": "🇬🇭"
+      "flag": "🇬🇭",
+      "displayNameHe": "Ghana"
     },
     "status": "open"
   },
@@ -2335,22 +2607,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "DZ",
       "name": "Algeria",
-      "flag": "🇩🇿"
+      "flag": "🇩🇿",
+      "displayNameHe": "Algeria"
     },
     "awayTeam": {
       "code": "AT",
       "name": "Austria",
-      "flag": "🇦🇹"
+      "flag": "🇦🇹",
+      "displayNameHe": "Austria"
     },
     "teamA": {
       "code": "DZ",
       "name": "Algeria",
-      "flag": "🇩🇿"
+      "flag": "🇩🇿",
+      "displayNameHe": "Algeria"
     },
     "teamB": {
       "code": "AT",
       "name": "Austria",
-      "flag": "🇦🇹"
+      "flag": "🇦🇹",
+      "displayNameHe": "Austria"
     },
     "status": "open"
   },
@@ -2369,22 +2645,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "JO",
       "name": "Jordan",
-      "flag": "🇯🇴"
+      "flag": "🇯🇴",
+      "displayNameHe": "Jordan"
     },
     "awayTeam": {
       "code": "AR",
       "name": "Argentina",
-      "flag": "🇦🇷"
+      "flag": "🇦🇷",
+      "displayNameHe": "Argentina"
     },
     "teamA": {
       "code": "JO",
       "name": "Jordan",
-      "flag": "🇯🇴"
+      "flag": "🇯🇴",
+      "displayNameHe": "Jordan"
     },
     "teamB": {
       "code": "AR",
       "name": "Argentina",
-      "flag": "🇦🇷"
+      "flag": "🇦🇷",
+      "displayNameHe": "Argentina"
     },
     "status": "open"
   },
@@ -2403,22 +2683,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "CO",
       "name": "Colombia",
-      "flag": "🇨🇴"
+      "flag": "🇨🇴",
+      "displayNameHe": "Colombia"
     },
     "awayTeam": {
       "code": "PT",
       "name": "Portugal",
-      "flag": "🇵🇹"
+      "flag": "🇵🇹",
+      "displayNameHe": "Portugal"
     },
     "teamA": {
       "code": "CO",
       "name": "Colombia",
-      "flag": "🇨🇴"
+      "flag": "🇨🇴",
+      "displayNameHe": "Colombia"
     },
     "teamB": {
       "code": "PT",
       "name": "Portugal",
-      "flag": "🇵🇹"
+      "flag": "🇵🇹",
+      "displayNameHe": "Portugal"
     },
     "status": "open"
   },
@@ -2437,22 +2721,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "COD",
       "name": "DR Congo",
-      "flag": "🇨🇩"
+      "flag": "🇨🇩",
+      "displayNameHe": "DR Congo"
     },
     "awayTeam": {
       "code": "UZ",
       "name": "Uzbekistan",
-      "flag": "🇺🇿"
+      "flag": "🇺🇿",
+      "displayNameHe": "Uzbekistan"
     },
     "teamA": {
       "code": "COD",
       "name": "DR Congo",
-      "flag": "🇨🇩"
+      "flag": "🇨🇩",
+      "displayNameHe": "DR Congo"
     },
     "teamB": {
       "code": "UZ",
       "name": "Uzbekistan",
-      "flag": "🇺🇿"
+      "flag": "🇺🇿",
+      "displayNameHe": "Uzbekistan"
     },
     "status": "open"
   },
@@ -2470,22 +2758,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "GAR",
       "name": "Group A runners-up",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group A runners-up"
     },
     "awayTeam": {
       "code": "GBR",
       "name": "Group B runners-up",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group B runners-up"
     },
     "teamA": {
       "code": "GAR",
       "name": "Group A runners-up",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group A runners-up"
     },
     "teamB": {
       "code": "GBR",
       "name": "Group B runners-up",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group B runners-up"
     },
     "status": "upcoming"
   },
@@ -2503,22 +2795,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "GEW",
       "name": "Group E winners",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group E winners"
     },
     "awayTeam": {
       "code": "GAT",
       "name": "Group A/B/C/D/F third place",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group A/B/C/D/F third place"
     },
     "teamA": {
       "code": "GEW",
       "name": "Group E winners",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group E winners"
     },
     "teamB": {
       "code": "GAT",
       "name": "Group A/B/C/D/F third place",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group A/B/C/D/F third place"
     },
     "status": "upcoming"
   },
@@ -2536,22 +2832,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "GFW",
       "name": "Group F winners",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group F winners"
     },
     "awayTeam": {
       "code": "GCR",
       "name": "Group C runners-up",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group C runners-up"
     },
     "teamA": {
       "code": "GFW",
       "name": "Group F winners",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group F winners"
     },
     "teamB": {
       "code": "GCR",
       "name": "Group C runners-up",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group C runners-up"
     },
     "status": "upcoming"
   },
@@ -2569,22 +2869,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "GCW",
       "name": "Group C winners",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group C winners"
     },
     "awayTeam": {
       "code": "GFR",
       "name": "Group F runners-up",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group F runners-up"
     },
     "teamA": {
       "code": "GCW",
       "name": "Group C winners",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group C winners"
     },
     "teamB": {
       "code": "GFR",
       "name": "Group F runners-up",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group F runners-up"
     },
     "status": "upcoming"
   },
@@ -2602,22 +2906,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "GIW",
       "name": "Group I winners",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group I winners"
     },
     "awayTeam": {
       "code": "GCT",
       "name": "Group C/D/F/G/H third place",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group C/D/F/G/H third place"
     },
     "teamA": {
       "code": "GIW",
       "name": "Group I winners",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group I winners"
     },
     "teamB": {
       "code": "GCT",
       "name": "Group C/D/F/G/H third place",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group C/D/F/G/H third place"
     },
     "status": "upcoming"
   },
@@ -2635,22 +2943,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "GER",
       "name": "Group E runners-up",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group E runners-up"
     },
     "awayTeam": {
       "code": "GIR",
       "name": "Group I runners-up",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group I runners-up"
     },
     "teamA": {
       "code": "GER",
       "name": "Group E runners-up",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group E runners-up"
     },
     "teamB": {
       "code": "GIR",
       "name": "Group I runners-up",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group I runners-up"
     },
     "status": "upcoming"
   },
@@ -2668,22 +2980,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "GAW",
       "name": "Group A winners",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group A winners"
     },
     "awayTeam": {
       "code": "GCT",
       "name": "Group C/E/F/H/I third place",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group C/E/F/H/I third place"
     },
     "teamA": {
       "code": "GAW",
       "name": "Group A winners",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group A winners"
     },
     "teamB": {
       "code": "GCT",
       "name": "Group C/E/F/H/I third place",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group C/E/F/H/I third place"
     },
     "status": "upcoming"
   },
@@ -2701,22 +3017,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "GLW",
       "name": "Group L winners",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group L winners"
     },
     "awayTeam": {
       "code": "GET",
       "name": "Group E/H/I/J/K third place",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group E/H/I/J/K third place"
     },
     "teamA": {
       "code": "GLW",
       "name": "Group L winners",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group L winners"
     },
     "teamB": {
       "code": "GET",
       "name": "Group E/H/I/J/K third place",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group E/H/I/J/K third place"
     },
     "status": "upcoming"
   },
@@ -2734,22 +3054,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "GDW",
       "name": "Group D winners",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group D winners"
     },
     "awayTeam": {
       "code": "GBT",
       "name": "Group B/E/F/I/J third place",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group B/E/F/I/J third place"
     },
     "teamA": {
       "code": "GDW",
       "name": "Group D winners",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group D winners"
     },
     "teamB": {
       "code": "GBT",
       "name": "Group B/E/F/I/J third place",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group B/E/F/I/J third place"
     },
     "status": "upcoming"
   },
@@ -2767,22 +3091,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "GGW",
       "name": "Group G winners",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group G winners"
     },
     "awayTeam": {
       "code": "GAT",
       "name": "Group A/E/H/I/J third place",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group A/E/H/I/J third place"
     },
     "teamA": {
       "code": "GGW",
       "name": "Group G winners",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group G winners"
     },
     "teamB": {
       "code": "GAT",
       "name": "Group A/E/H/I/J third place",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group A/E/H/I/J third place"
     },
     "status": "upcoming"
   },
@@ -2800,22 +3128,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "GKR",
       "name": "Group K runners-up",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group K runners-up"
     },
     "awayTeam": {
       "code": "GLR",
       "name": "Group L runners-up",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group L runners-up"
     },
     "teamA": {
       "code": "GKR",
       "name": "Group K runners-up",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group K runners-up"
     },
     "teamB": {
       "code": "GLR",
       "name": "Group L runners-up",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group L runners-up"
     },
     "status": "upcoming"
   },
@@ -2833,22 +3165,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "GHW",
       "name": "Group H winners",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group H winners"
     },
     "awayTeam": {
       "code": "GJR",
       "name": "Group J runners-up",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group J runners-up"
     },
     "teamA": {
       "code": "GHW",
       "name": "Group H winners",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group H winners"
     },
     "teamB": {
       "code": "GJR",
       "name": "Group J runners-up",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group J runners-up"
     },
     "status": "upcoming"
   },
@@ -2866,22 +3202,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "GBW",
       "name": "Group B winners",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group B winners"
     },
     "awayTeam": {
       "code": "GET",
       "name": "Group E/F/G/I/J third place",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group E/F/G/I/J third place"
     },
     "teamA": {
       "code": "GBW",
       "name": "Group B winners",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group B winners"
     },
     "teamB": {
       "code": "GET",
       "name": "Group E/F/G/I/J third place",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group E/F/G/I/J third place"
     },
     "status": "upcoming"
   },
@@ -2899,22 +3239,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "GJW",
       "name": "Group J winners",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group J winners"
     },
     "awayTeam": {
       "code": "GHR",
       "name": "Group H runners-up",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group H runners-up"
     },
     "teamA": {
       "code": "GJW",
       "name": "Group J winners",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group J winners"
     },
     "teamB": {
       "code": "GHR",
       "name": "Group H runners-up",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group H runners-up"
     },
     "status": "upcoming"
   },
@@ -2932,22 +3276,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "GKW",
       "name": "Group K winners",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group K winners"
     },
     "awayTeam": {
       "code": "GDT",
       "name": "Group D/E/I/J/L third place",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group D/E/I/J/L third place"
     },
     "teamA": {
       "code": "GKW",
       "name": "Group K winners",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group K winners"
     },
     "teamB": {
       "code": "GDT",
       "name": "Group D/E/I/J/L third place",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group D/E/I/J/L third place"
     },
     "status": "upcoming"
   },
@@ -2965,22 +3313,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "GDR",
       "name": "Group D runners-up",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group D runners-up"
     },
     "awayTeam": {
       "code": "GGR",
       "name": "Group G runners-up",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group G runners-up"
     },
     "teamA": {
       "code": "GDR",
       "name": "Group D runners-up",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group D runners-up"
     },
     "teamB": {
       "code": "GGR",
       "name": "Group G runners-up",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "Group G runners-up"
     },
     "status": "upcoming"
   },
@@ -2998,22 +3350,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "W74",
       "name": "Winner Match 74",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "awayTeam": {
       "code": "W77",
       "name": "Winner Match 77",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "teamA": {
       "code": "W74",
       "name": "Winner Match 74",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "teamB": {
       "code": "W77",
       "name": "Winner Match 77",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "status": "upcoming"
   },
@@ -3031,22 +3387,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "W73",
       "name": "Winner Match 73",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "awayTeam": {
       "code": "W75",
       "name": "Winner Match 75",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "teamA": {
       "code": "W73",
       "name": "Winner Match 73",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "teamB": {
       "code": "W75",
       "name": "Winner Match 75",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "status": "upcoming"
   },
@@ -3064,22 +3424,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "W76",
       "name": "Winner Match 76",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "awayTeam": {
       "code": "W78",
       "name": "Winner Match 78",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "teamA": {
       "code": "W76",
       "name": "Winner Match 76",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "teamB": {
       "code": "W78",
       "name": "Winner Match 78",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "status": "upcoming"
   },
@@ -3097,22 +3461,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "W79",
       "name": "Winner Match 79",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "awayTeam": {
       "code": "W80",
       "name": "Winner Match 80",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "teamA": {
       "code": "W79",
       "name": "Winner Match 79",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "teamB": {
       "code": "W80",
       "name": "Winner Match 80",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "status": "upcoming"
   },
@@ -3130,22 +3498,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "W83",
       "name": "Winner Match 83",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "awayTeam": {
       "code": "W84",
       "name": "Winner Match 84",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "teamA": {
       "code": "W83",
       "name": "Winner Match 83",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "teamB": {
       "code": "W84",
       "name": "Winner Match 84",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "status": "upcoming"
   },
@@ -3163,22 +3535,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "W81",
       "name": "Winner Match 81",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "awayTeam": {
       "code": "W82",
       "name": "Winner Match 82",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "teamA": {
       "code": "W81",
       "name": "Winner Match 81",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "teamB": {
       "code": "W82",
       "name": "Winner Match 82",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "status": "upcoming"
   },
@@ -3196,22 +3572,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "W86",
       "name": "Winner Match 86",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "awayTeam": {
       "code": "W88",
       "name": "Winner Match 88",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "teamA": {
       "code": "W86",
       "name": "Winner Match 86",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "teamB": {
       "code": "W88",
       "name": "Winner Match 88",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "status": "upcoming"
   },
@@ -3229,22 +3609,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "W85",
       "name": "Winner Match 85",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "awayTeam": {
       "code": "W87",
       "name": "Winner Match 87",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "teamA": {
       "code": "W85",
       "name": "Winner Match 85",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "teamB": {
       "code": "W87",
       "name": "Winner Match 87",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "status": "upcoming"
   },
@@ -3262,22 +3646,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "W89",
       "name": "Winner Match 89",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "awayTeam": {
       "code": "W90",
       "name": "Winner Match 90",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "teamA": {
       "code": "W89",
       "name": "Winner Match 89",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "teamB": {
       "code": "W90",
       "name": "Winner Match 90",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "status": "upcoming"
   },
@@ -3295,22 +3683,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "W93",
       "name": "Winner Match 93",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "awayTeam": {
       "code": "W94",
       "name": "Winner Match 94",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "teamA": {
       "code": "W93",
       "name": "Winner Match 93",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "teamB": {
       "code": "W94",
       "name": "Winner Match 94",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "status": "upcoming"
   },
@@ -3328,22 +3720,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "W91",
       "name": "Winner Match 91",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "awayTeam": {
       "code": "W92",
       "name": "Winner Match 92",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "teamA": {
       "code": "W91",
       "name": "Winner Match 91",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "teamB": {
       "code": "W92",
       "name": "Winner Match 92",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "status": "upcoming"
   },
@@ -3361,22 +3757,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "W95",
       "name": "Winner Match 95",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "awayTeam": {
       "code": "W96",
       "name": "Winner Match 96",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "teamA": {
       "code": "W95",
       "name": "Winner Match 95",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "teamB": {
       "code": "W96",
       "name": "Winner Match 96",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "status": "upcoming"
   },
@@ -3394,22 +3794,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "W97",
       "name": "Winner Match 97",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "awayTeam": {
       "code": "W98",
       "name": "Winner Match 98",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "teamA": {
       "code": "W97",
       "name": "Winner Match 97",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "teamB": {
       "code": "W98",
       "name": "Winner Match 98",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "status": "upcoming"
   },
@@ -3427,22 +3831,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "W99",
       "name": "Winner Match 99",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "awayTeam": {
       "code": "W100",
       "name": "Winner Match 100",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "teamA": {
       "code": "W99",
       "name": "Winner Match 99",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "teamB": {
       "code": "W100",
       "name": "Winner Match 100",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "status": "upcoming"
   },
@@ -3460,22 +3868,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "L101",
       "name": "Loser Match 101",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "awayTeam": {
       "code": "L102",
       "name": "Loser Match 102",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "teamA": {
       "code": "L101",
       "name": "Loser Match 101",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "teamB": {
       "code": "L102",
       "name": "Loser Match 102",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "status": "upcoming"
   },
@@ -3493,22 +3905,26 @@ export const WORLD_CUP_2026_MATCHES: Match[] = [
     "homeTeam": {
       "code": "W101",
       "name": "Winner Match 101",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "awayTeam": {
       "code": "W102",
       "name": "Winner Match 102",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "teamA": {
       "code": "W101",
       "name": "Winner Match 101",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "teamB": {
       "code": "W102",
       "name": "Winner Match 102",
-      "flag": "?"
+      "flag": "?",
+      "displayNameHe": "זהות הנבחרת תיקבע בהמשך"
     },
     "status": "upcoming"
   }
@@ -3617,7 +4033,7 @@ export const TEAM_INTELLIGENCE: Record<string, TeamIntelligence> = {
     "goalsFor": 10,
     "goalsAgainst": 5
   },
-  "Cura?ao": {
+  "Curaçao": {
     "fifaRanking": null,
     "lastFive": [],
     "goalsFor": null,
@@ -4126,20 +4542,20 @@ export const getTeamIntelligence = (teamName: string): TeamIntelligence => TEAM_
 
 export const getHeadToHeadSummary = (homeTeam: string, awayTeam: string): string => {
   if (/^(Winner|Loser|TBD)/.test(homeTeam) || /^(Winner|Loser|TBD)/.test(awayTeam)) {
-    return '???? ??????? ????? ??? ?????? ?????? ???????.';
+    return 'זהות הנבחרות תיקבע לפי תוצאות השלבים הקודמים.';
   }
 
   const key = [homeTeam, awayTeam].sort().join('::');
   const headToHead: Record<string, string> = {
-    ['Argentina::Chile']: '???? ????-??????? ???? ?? ???????? ??????? ?????.',
-    ['Brazil::Morocco']: '??? ?????? ?????? ????? ????????; ?????? ????? ????? ???? ??????.',
-    ['Croatia::England']: '????? ??????? ???? ???? ?? ????? ??? ????? ?????? ??????.',
-    ['France::Norway']: '??? ????? ?? ????? ??? ????? ?? ????? ?????? ??????.',
-    ['Germany::Ivory Coast']: '??? ?????? ??????; ????? ?????? ????? ??????? ?????.',
-    ['Mexico::South Africa']: '???? ????? ?? ????? ?????? ??????? ???????.',
-    ['Portugal::Uzbekistan']: '??? ?????? ???????? ???, ?? ???? ????? ???? ??????.',
-    ['Spain::Uruguay']: '???? ??? ?????? ?? ??????? ????? ????: ????? ????? ??? ?????? ????.',
+    ['Argentina::Chile']: 'מפגש דרום-אמריקאי עם היסטוריה תחרותית גבוהה.',
+    ['Brazil::Morocco']: 'מעט מפגשים רשמיים בשנים האחרונות; השוואה טקטית חשובה לפני הניחוש.',
+    ['Croatia::England']: 'מפגשי נוקאאוט בעבר הפכו את המשחק הזה לרגיש במיוחד לניחוש.',
+    ['France::Norway']: 'פער איכות על הנייר מול נבחרת עם יכולת התקפית מסוכנת.',
+    ['Germany::Ivory Coast']: 'מעט מפגשים ישירים; מומלץ להתמקד בכושר ובסגנון המשחק.',
+    ['Mexico::South Africa']: 'מפגש פתיחה עם יתרון ביתיות משמעותי למקסיקו.',
+    ['Portugal::Uzbekistan']: 'פער ניסיון בטורנירי גמר, אבל משחק פתיחה דורש זהירות.',
+    ['Spain::Uruguay']: 'מפגש בין נבחרות עם סגנונות שונים מאוד: שליטה בכדור מול פיזיות וקצב.',
   };
 
-  return headToHead[key] || '??? ???? ???-???? ????? ??? ??????; ???? ???? ?????, ???? ?????? ????.';
+  return headToHead[key] || 'אין נתוני מפגשי עבר זמינים כרגע.';
 };

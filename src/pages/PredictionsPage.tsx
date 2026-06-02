@@ -70,8 +70,8 @@ const formatDate = (iso: string) => new Date(iso).toLocaleDateString('he-IL', {
 });
 
 const getTeamLabel = (team: Team) => /^Winner |^Loser |^TBD$/.test(team.name)
-  ? 'זהות הקבוצה תיקבע לפי תוצאות השלבים הקודמים'
-  : team.name;
+  ? 'זהות הנבחרת תיקבע בהמשך'
+  : (team.displayNameHe || team.name || 'נתון זה אינו זמין כרגע');
 
 const getMatchGroupLabel = (match: Match): string | null => match.group?.replace('Group ', 'בית ') || null;
 
@@ -172,7 +172,7 @@ export const PredictionsPage: React.FC = () => {
           <div style={{ flex: 1, textAlign: 'center', minWidth: 0 }}>
             <div style={{ fontSize: 36, marginBottom: 4 }}>{match.teamA.flag}</div>
             <div style={{ fontWeight: 700, fontSize: 'var(--font-size-sm)', color: 'var(--color-text-primary)' }}>
-              {match.teamA.name}
+              {getTeamLabel(match.teamA)}
             </div>
           </div>
 
@@ -185,7 +185,7 @@ export const PredictionsPage: React.FC = () => {
           <div style={{ flex: 1, textAlign: 'center', minWidth: 0 }}>
             <div style={{ fontSize: 36, marginBottom: 4 }}>{match.teamB.flag}</div>
             <div style={{ fontWeight: 700, fontSize: 'var(--font-size-sm)', color: 'var(--color-text-primary)' }}>
-              {match.teamB.name}
+              {getTeamLabel(match.teamB)}
             </div>
           </div>
         </div>
@@ -420,18 +420,18 @@ const TeamIntelligenceBlock: React.FC<{
   return (
     <div style={{ borderTop: '1px solid var(--color-border)', paddingTop: 'var(--space-3)' }}>
       <h3 style={{ fontSize: 'var(--font-size-sm)', fontWeight: 800, color: 'var(--color-text-primary)', marginBottom: 'var(--space-2)' }}>
-        {team.flag} {team.name}
+        {team.flag} {getTeamLabel(team)}
       </h3>
       {isPlaceholder ? (
         <p style={{ color: 'var(--color-text-secondary)', fontSize: 'var(--font-size-sm)', lineHeight: 1.5 }}>
-          זהות הקבוצה תיקבע לפי תוצאות השלבים הקודמים, ולכן נתוני ranking וכושר יוצגו לאחר קביעת היריבה.
+          זהות הנבחרת תיקבע בהמשך. נתוני ranking וכושר יוצגו לאחר קביעת היריבה.
         </p>
       ) : (
         <div style={{ display: 'grid', gap: 'var(--space-2)' }}>
-          <InfoRow label="FIFA ranking" value={intelligence.fifaRanking ? `מקום ${intelligence.fifaRanking}` : 'אין דירוג מאומת בסט המקומי'} />
-          <InfoRow label="5 משחקים אחרונים" value={intelligence.lastFive.length ? intelligence.lastFive.join(' | ') : 'אין רצף תוצאות מאומת בסט המקומי'} />
-          <InfoRow label="שערי זכות" value={intelligence.goalsFor !== null ? String(intelligence.goalsFor) : 'אין נתון מאומת בסט המקומי'} />
-          <InfoRow label="שערי חובה" value={intelligence.goalsAgainst !== null ? String(intelligence.goalsAgainst) : 'אין נתון מאומת בסט המקומי'} />
+          <InfoRow label="FIFA ranking" value={intelligence.fifaRanking ? `מקום ${intelligence.fifaRanking}` : 'נתון זה אינו זמין כרגע'} />
+          <InfoRow label="5 משחקים אחרונים" value={intelligence.lastFive.length ? intelligence.lastFive.join(' | ') : 'נתון זה אינו זמין כרגע'} />
+          <InfoRow label="שערי זכות" value={intelligence.goalsFor !== null ? String(intelligence.goalsFor) : 'נתון זה אינו זמין כרגע'} />
+          <InfoRow label="שערי חובה" value={intelligence.goalsAgainst !== null ? String(intelligence.goalsAgainst) : 'נתון זה אינו זמין כרגע'} />
         </div>
       )}
     </div>

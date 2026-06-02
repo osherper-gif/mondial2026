@@ -142,20 +142,20 @@ export const SuperAdminPage: React.FC = () => {
             <Card key={match.id}>
               <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:'var(--space-3)' }}>
                 <div>
-                  <span style={{ fontWeight:700 }}>{match.teamA.flag} {match.teamA.name} נגד {match.teamB.flag} {match.teamB.name}</span>
+                  <span style={{ fontWeight:700 }}>{match.teamA.flag} {match.teamA.displayNameHe || match.teamA.name} נגד {match.teamB.flag} {match.teamB.displayNameHe || match.teamB.name}</span>
                   <p style={{ fontSize:'var(--font-size-xs)', color:'var(--color-text-muted)', marginTop:2 }}>
                     {new Date(match.dateTime).toLocaleDateString('he-IL', { weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' })}
                   </p>
                 </div>
                 <Badge variant={match.status==='open'?'success':match.status==='locked'?'muted':match.status==='finished'?'info':'warning'}>
-                  {match.status==='open'?'????':match.status==='locked'?'????':match.status==='finished'?'????? ?????':'?????'}
+                  {match.status==='open'?'פתוח':match.status==='locked'?'נעול':match.status==='finished'?'תוצאה נשמרה':'בקרוב'}
                 </Badge>
               </div>
               <div style={{ display:'flex', gap:'var(--space-2)', flexWrap:'wrap' }}>
                 {['upcoming','open','locked'].map(s => (
                   <Button key={s} size="sm" variant={match.status===s?'primary':'ghost'}
                     onClick={() => setMatches(prev => prev.map(m => m.id===match.id ? { ...m, status: s as any } : m))}>
-                    {s==='upcoming'?'?????':s==='open'?'???':s==='locked'?'???':'????? ?????'}
+                    {s==='upcoming'?'בקרוב':s==='open'?'פתח':s==='locked'?'נעל':'תוצאה נשמרה'}
                   </Button>
                 ))}
               </div>

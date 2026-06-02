@@ -5,6 +5,7 @@ export type Stage = 'group' | 'round32' | 'round16' | 'quarter' | 'semi' | 'thir
 export interface Team {
   code: string;
   name: string;
+  displayNameHe?: string;
   flag: string;
 }
 
