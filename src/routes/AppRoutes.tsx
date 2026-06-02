@@ -2,9 +2,11 @@ import React from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useApp } from '../app/AppContext';
 import { BottomNav } from '../components/BottomNav';
+import { DesktopSidebar } from '../components/DesktopSidebar';
 import { Header } from '../components/Header';
 import { GroupAdminPage } from '../pages/GroupAdminPage';
 import { GroupSelectionPage } from '../pages/GroupSelectionPage';
+import { GroupMessagesPage } from '../pages/GroupMessagesPage';
 import { HomePage } from '../pages/HomePage';
 import { LandingPage } from '../pages/LandingPage';
 import { LeaderboardPage } from '../pages/LeaderboardPage';
@@ -38,6 +40,7 @@ export const AppRoutes: React.FC = () => {
   return (
     <>
       {showShell && <Header />}
+      {showShell && isLoggedIn && <DesktopSidebar />}
       <main style={{
         flex: 1,
         display: 'flex',
@@ -50,6 +53,7 @@ export const AppRoutes: React.FC = () => {
           <Route path={routePaths.selectGroup} element={withProtectedRoute(<GroupSelectionPage />)} />
           <Route path={routePaths.groups} element={withProtectedRoute(<GroupSelectionPage />)} />
           <Route path={routePaths.sigmabitGroup} element={withProtectedRoute(<SigmabitGroupPage />)} />
+          <Route path={routePaths.sigmabitGroupMessages} element={withProtectedRoute(<GroupMessagesPage />)} />
           <Route path={routePaths.home} element={withProtectedRoute(<HomePage />)} />
           <Route path={routePaths.predictions} element={withProtectedRoute(<PredictionsPage />)} />
           <Route path={routePaths.leaderboard} element={withProtectedRoute(<LeaderboardPage />)} />

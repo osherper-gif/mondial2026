@@ -232,6 +232,8 @@ Future hardening:
 - Regular users can create only their own initial `sigmabit_{uid}` membership; they cannot update it afterward.
 - User profile updates are client-side and protected by rules that prevent changing `role` and `status`.
 - No rules are active for matches, predictions, scores, leaderboard, or audit logs because those persistence layers are not connected yet.
+- TODO for Phase 10.4 follow-up: update active rules so users can create their own `groupMemberships/sigmabit_{uid}` document with `status = PENDING`, while only admins can approve it to `ACTIVE`.
+- TODO for future messages persistence: add `groupMessages/{messageId}` rules so only active group members can read/create messages for their group, with moderation/admin update rules separated.
 
 ## Future Custom Claims Migration
 

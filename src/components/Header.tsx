@@ -105,6 +105,7 @@ function getTitleForPath(path: string): string {
     '/groups': 'קבוצות',
     '/groups/sigmabit': 'סיגמאביט',
     '/groups/sigmabit/admin': 'ניהול קבוצה',
+    '/groups/sigmabit/messages': 'הודעות קבוצה',
     '/group-admin': 'ניהול קבוצה',
     '/home': 'בית',
     '/predictions': 'ניחושים',

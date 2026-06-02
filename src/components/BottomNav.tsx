@@ -15,7 +15,7 @@ const NAV_ITEMS: NavItem[] = [
   { path: routePaths.sigmabitGroup, icon: '🏢', label: 'קבוצה' },
   { path: routePaths.predictions, icon: '⚽', label: 'ניחושים' },
   { path: routePaths.leaderboard, icon: '🏆', label: 'דירוג' },
-  { path: routePaths.rules, icon: '📋', label: 'חוקים' },
+  { path: routePaths.sigmabitGroupMessages, icon: '💬', label: 'הודעות' },
   { path: routePaths.sigmabitGroupAdmin, icon: '⚙️', label: 'ניהול', adminOnly: true },
 ];
 
@@ -29,7 +29,7 @@ export const BottomNav: React.FC = () => {
   );
 
   return (
-    <nav style={{
+    <nav className="bottom-nav" style={{
       position: 'fixed',
       bottom: 0,
       left: 0,
@@ -60,6 +60,7 @@ export const BottomNav: React.FC = () => {
               color: active ? 'var(--color-green-primary)' : 'var(--color-text-muted)',
               transition: 'all var(--transition-fast)',
               position: 'relative',
+              minWidth: 0,
             }}
           >
             {active && (
@@ -78,6 +79,7 @@ export const BottomNav: React.FC = () => {
               fontSize: 'var(--font-size-xs)',
               fontWeight: active ? 'var(--font-weight-semibold)' as any : 'var(--font-weight-normal)' as any,
               letterSpacing: 0,
+              whiteSpace: 'nowrap',
             }}>{item.label}</span>
           </button>
         );

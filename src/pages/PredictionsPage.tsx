@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
@@ -14,26 +14,55 @@ const STAGE_LABELS: Record<string, string> = {
   final: 'גמר',
 };
 
-type DemoStatus = 'upcoming' | 'open' | 'locked';
-
-const STATUS_CONFIG: Record<DemoStatus, { label: string; variant: 'success' | 'warning' | 'muted'; disabled: boolean }> = {
-  upcoming: { label: '⏳ בקרוב', variant: 'warning', disabled: true },
-  open: { label: '🟢 פתוח לניחוש', variant: 'success', disabled: false },
-  locked: { label: '🔒 נעול לדוגמה', variant: 'muted', disabled: true },
+type MatchWithDeadlines = Match & {
+  kickoffAt?: string;
+  predictionDeadlineAt?: string;
 };
 
-const getDemoStatus = (match: Match): DemoStatus => {
-  if (match.status === 'open') return 'open';
-  if (match.status === 'upcoming') return 'upcoming';
-  return 'locked';
+const getDeadline = (match: Match): string | null => {
+  const deadlineMatch = match as MatchWithDeadlines;
+  return deadlineMatch.predictionDeadlineAt || deadlineMatch.kickoffAt || match.dateTime || null;
+};
+
+const getCountdownText = (deadlineIso: string | null, now: Date): string => {
+  if (!deadlineIso) return 'מועד נעילה יתעדכן';
+
+  const deadline = new Date(deadlineIso);
+  if (Number.isNaN(deadline.getTime())) return 'מועד נעילה יתעדכן';
+
+  const diff = deadline.getTime() - now.getTime();
+  if (diff <= 0) return 'נעול';
+
+  const totalMinutes = Math.floor(diff / 60000);
+  const days = Math.floor(totalMinutes / 1440);
+  const hours = Math.floor((totalMinutes % 1440) / 60);
+  const minutes = totalMinutes % 60;
+
+  if (days > 0) return `${days} ימים / ${hours} שעות / ${minutes} דקות`;
+  if (hours > 0) return `${hours} שעות / ${minutes} דקות`;
+  return `${minutes} דקות`;
+};
+
+const isLockedByDeadline = (match: Match, now: Date): boolean => {
+  const deadlineIso = getDeadline(match);
+  if (!deadlineIso) return true;
+  const deadline = new Date(deadlineIso);
+  if (Number.isNaN(deadline.getTime())) return true;
+  return now.getTime() >= deadline.getTime();
 };
 
 export const PredictionsPage: React.FC = () => {
   const [predictions, setPredictions] = useState<Prediction[]>(MOCK_PREDICTIONS);
   const [saved, setSaved] = useState<Record<string, boolean>>({});
   const [saving, setSaving] = useState<Record<string, boolean>>({});
-  const [filter, setFilter] = useState<'all' | DemoStatus>('all');
+  const [filter, setFilter] = useState<'all' | 'open' | 'locked' | 'upcoming'>('all');
   const [selectedMatch, setSelectedMatch] = useState<Match | null>(null);
+  const [now, setNow] = useState(() => new Date());
+
+  useEffect(() => {
+    const intervalId = window.setInterval(() => setNow(new Date()), 60000);
+    return () => window.clearInterval(intervalId);
+  }, []);
 
   const getPrediction = (matchId: string) =>
     predictions.find((prediction) => prediction.matchId === matchId) || {
@@ -70,9 +99,16 @@ export const PredictionsPage: React.FC = () => {
     minute: '2-digit',
   });
 
+  const getMatchUiStatus = (match: Match) => {
+    const locked = isLockedByDeadline(match, now);
+    if (locked) return { value: 'locked' as const, label: '🔒 נעול', variant: 'muted' as const, disabled: true };
+    if (match.status === 'upcoming') return { value: 'upcoming' as const, label: '⏳ בקרוב', variant: 'warning' as const, disabled: true };
+    return { value: 'open' as const, label: '🟢 פתוח לניחוש', variant: 'success' as const, disabled: false };
+  };
+
   const filtered = filter === 'all'
     ? MOCK_MATCHES
-    : MOCK_MATCHES.filter((match) => getDemoStatus(match) === filter);
+    : MOCK_MATCHES.filter((match) => getMatchUiStatus(match).value === filter);
   const stages = [...new Set(filtered.map((match) => match.stage))];
 
   return (
@@ -81,7 +117,7 @@ export const PredictionsPage: React.FC = () => {
         משחקים ראשונים לניחוש ⚽
       </h1>
       <p style={{ color: 'var(--color-text-muted)', marginBottom: 'var(--space-3)', fontSize: 'var(--font-size-sm)' }}>
-        נחש לפני שהמשחק ננעל. ניחושים לאחר נעילה לא יתקבלו.
+        נחש לפני שמועד הנעילה מגיע. האכיפה כאן היא UI בלבד; אכיפה אמיתית תתווסף ב-Rules/Cloud Functions.
       </p>
       <Card style={{ marginBottom: 'var(--space-5)', background: 'rgba(0,200,81,0.06)' }}>
         <p style={{ color: 'var(--color-text-secondary)', fontSize: 'var(--font-size-sm)', lineHeight: 1.6 }}>
@@ -93,7 +129,7 @@ export const PredictionsPage: React.FC = () => {
         {([
           ['all', 'הכל'],
           ['open', 'פתוחים'],
-          ['locked', 'נעולים לדוגמה'],
+          ['locked', 'נעולים'],
           ['upcoming', 'בקרוב'],
         ] as const).map(([val, label]) => (
           <button key={val} onClick={() => setFilter(val)} style={{
@@ -134,23 +170,30 @@ export const PredictionsPage: React.FC = () => {
                 <span style={{ width: 3, height: 20, background: 'var(--gradient-green)', borderRadius: 2, display: 'inline-block' }} />
                 {STAGE_LABELS[stage]}
               </h2>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
+              <div className="match-card-grid">
                 {stageMatches.map((match) => {
-                  const demoStatus = getDemoStatus(match);
-                  const cfg = STATUS_CONFIG[demoStatus];
+                  const status = getMatchUiStatus(match);
+                  const deadline = getDeadline(match);
                   const pred = getPrediction(match.id);
                   const isSaved = saved[match.id];
                   const isSaving = saving[match.id];
-                  const canSave = !cfg.disabled && pred.scoreA !== null && pred.scoreB !== null;
+                  const canSave = !status.disabled && pred.scoreA !== null && pred.scoreB !== null;
 
                   return (
-                    <Card key={match.id} variant={demoStatus === 'open' ? 'elevated' : 'default'}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-3)' }}>
-                        <Badge variant={cfg.variant}>{cfg.label}</Badge>
+                    <Card key={match.id} variant={status.value === 'open' ? 'elevated' : 'default'}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-3)', gap: 'var(--space-2)' }}>
+                        <Badge variant={status.variant}>{status.label}</Badge>
                         <span style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-muted)' }}>
                           {formatDate(match.dateTime)}
                         </span>
                       </div>
+
+                      <Card style={{ padding: 'var(--space-2) var(--space-3)', marginBottom: 'var(--space-3)', background: 'rgba(255,255,255,0.04)' }}>
+                        <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-xs)' }}>נסגר בעוד:</p>
+                        <p style={{ color: status.value === 'locked' ? 'var(--color-warning)' : 'var(--color-green-primary)', fontWeight: 800, fontSize: 'var(--font-size-sm)', marginTop: 2 }}>
+                          {getCountdownText(deadline, now)}
+                        </p>
+                      </Card>
 
                       <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
                         <div style={{ flex: 1, textAlign: 'center' }}>
@@ -161,9 +204,9 @@ export const PredictionsPage: React.FC = () => {
                         </div>
 
                         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', flexShrink: 0 }}>
-                          <ScoreInput value={pred.scoreA} onChange={(value) => updatePrediction(match.id, 'scoreA', value)} disabled={cfg.disabled} />
+                          <ScoreInput value={pred.scoreA} onChange={(value) => updatePrediction(match.id, 'scoreA', value)} disabled={status.disabled} />
                           <span style={{ color: 'var(--color-text-muted)', fontWeight: 700, fontSize: 'var(--font-size-lg)' }}>:</span>
-                          <ScoreInput value={pred.scoreB} onChange={(value) => updatePrediction(match.id, 'scoreB', value)} disabled={cfg.disabled} />
+                          <ScoreInput value={pred.scoreB} onChange={(value) => updatePrediction(match.id, 'scoreB', value)} disabled={status.disabled} />
                         </div>
 
                         <div style={{ flex: 1, textAlign: 'center' }}>
@@ -183,7 +226,7 @@ export const PredictionsPage: React.FC = () => {
                           מידע על המשחק
                         </Button>
 
-                        {!cfg.disabled && (
+                        {!status.disabled && (
                           <Button
                             fullWidth
                             size="sm"
@@ -225,45 +268,46 @@ export const PredictionsPage: React.FC = () => {
               marginBottom: 'env(safe-area-inset-bottom)',
             }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--space-3)', marginBottom: 'var(--space-4)' }}>
-              <div>
-                <h2 style={{ fontWeight: 800, fontSize: 'var(--font-size-xl)', color: 'var(--color-text-primary)' }}>
-                  {selectedMatch.teamA.name} נגד {selectedMatch.teamB.name}
-                </h2>
-                <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-sm)', marginTop: 4 }}>
-                  {STAGE_LABELS[selectedMatch.stage]} · {formatDate(selectedMatch.dateTime)}
-                </p>
+                <div>
+                  <h2 style={{ fontWeight: 800, fontSize: 'var(--font-size-xl)', color: 'var(--color-text-primary)' }}>
+                    {selectedMatch.teamA.name} נגד {selectedMatch.teamB.name}
+                  </h2>
+                  <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-sm)', marginTop: 4 }}>
+                    {STAGE_LABELS[selectedMatch.stage]} · {formatDate(selectedMatch.dateTime)}
+                  </p>
+                </div>
+                <button onClick={() => setSelectedMatch(null)} style={{
+                  background: 'rgba(255,255,255,0.08)',
+                  color: 'var(--color-text-secondary)',
+                  border: 'none',
+                  borderRadius: 'var(--radius-sm)',
+                  width: 34,
+                  height: 34,
+                  cursor: 'pointer',
+                  flexShrink: 0,
+                }}>
+                  ✕
+                </button>
               </div>
-              <button onClick={() => setSelectedMatch(null)} style={{
-                background: 'rgba(255,255,255,0.08)',
-                color: 'var(--color-text-secondary)',
-                border: 'none',
-                borderRadius: 'var(--radius-sm)',
-                width: 34,
-                height: 34,
-                cursor: 'pointer',
-                flexShrink: 0,
-              }}>
-                ✕
-              </button>
-            </div>
 
-            <div style={{ display: 'grid', gap: 'var(--space-3)' }}>
-              <InfoRow label="פרטי משחק" value={`${selectedMatch.teamA.name} מול ${selectedMatch.teamB.name}`} />
-              <InfoRow label="שעה ותאריך" value={formatDate(selectedMatch.dateTime)} />
-              <InfoRow label="אצטדיון" value={selectedMatch.venue} />
-              <InfoRow label="שלב" value={STAGE_LABELS[selectedMatch.stage]} />
-              <InfoRow label="מה כדאי לבדוק לפני ניחוש" value="כושר אחרון, הרכבים, פציעות, עומס משחקים ומיקום המשחק." />
-              <InfoRow label="כושר אחרון" value="יתעדכן בהמשך" />
-              <InfoRow label="פציעות/מורחקים" value="יתעדכן בהמשך" />
-              <InfoRow label="הרכבים משוערים" value="יתעדכן סמוך למשחק" />
-              <InfoRow label="מפגשי עבר" value="יתעדכן בהמשך" />
-            </div>
+              <div style={{ display: 'grid', gap: 'var(--space-3)' }}>
+                <InfoRow label="פרטי משחק" value={`${selectedMatch.teamA.name} מול ${selectedMatch.teamB.name}`} />
+                <InfoRow label="שעה ותאריך" value={formatDate(selectedMatch.dateTime)} />
+                <InfoRow label="מועד נעילת ניחוש" value={getDeadline(selectedMatch) ? formatDate(getDeadline(selectedMatch) as string) : 'מועד נעילה יתעדכן'} />
+                <InfoRow label="אצטדיון" value={selectedMatch.venue} />
+                <InfoRow label="שלב" value={STAGE_LABELS[selectedMatch.stage]} />
+                <InfoRow label="מה כדאי לבדוק לפני ניחוש" value="כושר אחרון, הרכבים, פציעות, עומס משחקים ומיקום המשחק." />
+                <InfoRow label="כושר אחרון" value="יתעדכן בהמשך" />
+                <InfoRow label="פציעות/מורחקים" value="יתעדכן בהמשך" />
+                <InfoRow label="הרכבים משוערים" value="יתעדכן סמוך למשחק" />
+                <InfoRow label="מפגשי עבר" value="יתעדכן בהמשך" />
+              </div>
 
-            <Card style={{ marginTop: 'var(--space-4)', background: 'rgba(79,195,247,0.08)' }}>
-              <p style={{ color: 'var(--color-text-secondary)', fontSize: 'var(--font-size-sm)', lineHeight: 1.6 }}>
-                מידע רקע מלא יתווסף לאחר חיבור מקור נתוני משחקים. בשלב זה לא מוצגים נתוני פציעות, סגלים או כושר שאינם מאומתים.
-              </p>
-            </Card>
+              <Card style={{ marginTop: 'var(--space-4)', background: 'rgba(79,195,247,0.08)' }}>
+                <p style={{ color: 'var(--color-text-secondary)', fontSize: 'var(--font-size-sm)', lineHeight: 1.6 }}>
+                  מידע רקע מלא יתווסף לאחר חיבור מקור נתוני משחקים. בשלב זה לא מוצגים נתוני פציעות, סגלים או כושר שאינם מאומתים.
+                </p>
+              </Card>
             </Card>
           </div>
         </div>

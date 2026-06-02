@@ -339,3 +339,39 @@ Demo match data limitation:
 - The current match list is a partial demo dataset, not the full World Cup schedule.
 - Demo matches must not be labeled as final/finished unless real results are connected.
 - The full schedule should be loaded after tournament data is approved or after a future Sports Data API integration.
+
+## Phase 10.4 Group Experience Enhancements
+
+Pending membership approval:
+
+- A user joins Sigmabit by creating a membership request in `PENDING` status.
+- Pending users remain on the Groups Hub waiting state and cannot access predictions, leaderboard, or group messages.
+- Active access requires an admin to approve the membership and move it to `ACTIVE`.
+- Current Firestore rules still need an update before a deployed client can persist `PENDING` memberships in staging.
+
+Group messages page:
+
+- Route: `/groups/sigmabit/messages`.
+- Active group members can write and read group messages.
+- MVP implementation uses `groupMessagesService.ts` with in-memory mock data.
+- Future Firestore collection: `groupMessages/{messageId}` with `id`, `groupId`, `userId`, `authorName`, `message`, `createdAt`, and `status`.
+
+Desktop layout strategy:
+
+- Mobile remains bottom-navigation first.
+- Above 900px, bottom navigation is hidden and a fixed group sidebar is shown.
+- Group and match pages use wider grids so desktop users are not limited to a narrow mobile column.
+- Match cards use a 2-column grid on desktop and 3 columns on wider screens.
+
+Match countdown per card:
+
+- Each match card shows "נסגר בעוד" based on `predictionDeadlineAt`, falling back to `kickoffAt`, then the existing mock `dateTime`.
+- If no usable date exists, the UI shows "מועד נעילה יתעדכן".
+- Countdown is UI-only in this phase; true enforcement must happen in Firestore Rules or Cloud Functions.
+
+Admin approval flow:
+
+- Admin UI shows `PENDING` and `ACTIVE` states.
+- Admins can approve pending users, block/remove users, promote to `GROUP_ADMIN`, and demote to `USER` in mock UI.
+- Group Admins cannot assign `SUPER_ADMIN`.
+- The app prevents removing or demoting the last group admin in the mock UI.

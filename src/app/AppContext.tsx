@@ -13,6 +13,7 @@ interface AppContextValue {
   authError: string | null;
   memberships: GroupMembership[];
   hasGroupMembership: boolean;
+  hasPendingGroupMembership: boolean;
   login: () => Promise<boolean>;
   logout: () => Promise<void>;
   setCurrentUser: (u: User) => void;
@@ -142,6 +143,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const refreshMemberships = async () => refreshMembershipsForUser(currentUser);
   const hasGroupMembership = memberships.some((membership) => membership.status === 'ACTIVE');
+  const hasPendingGroupMembership = memberships.some((membership) => membership.status === 'PENDING');
 
   return (
     <AppContext.Provider
@@ -152,6 +154,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         authError,
         memberships,
         hasGroupMembership,
+        hasPendingGroupMembership,
         login,
         logout,
         setCurrentUser,
