@@ -13,6 +13,9 @@ export const HomePage: React.FC = () => {
 
   const userRank = MOCK_LEADERBOARD.findIndex(e => e.user.id === currentUser.id) + 1;
   const upcomingMatches = MOCK_MATCHES.filter(m => m.status === 'open' || m.status === 'upcoming').slice(0,3);
+  const top3 = MOCK_LEADERBOARD.slice(0, 3);
+  const rankMedals = ['🥇','🥈','🥉'];
+  const rankColors = ['gold', 'silver', 'bronze'] as const;
 
   const stats = [
     { icon:'🏆', label:'ניקוד',      value: currentUser.score },
@@ -75,6 +78,36 @@ export const HomePage: React.FC = () => {
           </div>
         </Card>
       )}
+
+      {/* Group leaderboard */}
+      <div style={{ marginBottom:'var(--space-6)' }}>
+        <h2 style={{ fontWeight:700, fontSize:'var(--font-size-lg)', color:'var(--color-text-primary)', marginBottom:'var(--space-4)' }}>
+          🏆 דירוג סיגמאביט
+        </h2>
+        <Card>
+          {top3.map((entry, i) => (
+            <div key={entry.user.id} style={{
+              display:'flex', alignItems:'center', gap:'var(--space-3)',
+              padding:'var(--space-3) 0',
+              borderBottom: i < top3.length - 1 ? '1px solid var(--color-border)' : 'none',
+            }}>
+              <span style={{ fontSize:22, width:28, textAlign:'center' }}>{rankMedals[i]}</span>
+              <div style={{ flex:1 }}>
+                <div style={{ fontWeight:600, color:'var(--color-text-primary)' }}>
+                  {entry.user.firstName} {entry.user.lastName}
+                </div>
+                <div style={{ color:'var(--color-text-muted)', fontSize:'var(--font-size-xs)', marginTop:2 }}>
+                  מקום #{entry.rank}
+                </div>
+              </div>
+              <Badge variant={rankColors[i]}>{entry.score} נק'</Badge>
+            </div>
+          ))}
+          <Button variant="ghost" size="sm" fullWidth onClick={() => navigate('/leaderboard')} style={{ marginTop:'var(--space-3)' }}>
+            הצג דירוג מלא
+          </Button>
+        </Card>
+      </div>
 
       {/* Upcoming matches */}
       <div style={{ marginBottom:'var(--space-6)' }}>

@@ -4,7 +4,7 @@ import { Button } from '../components/Button';
 import { Card } from '../components/Card';
 import { Countdown } from '../components/Countdown';
 import { Badge } from '../components/Badge';
-import { MOCK_LEADERBOARD, OPENING_MATCH_DATE } from '../mock/data';
+import { OPENING_MATCH_DATE } from '../mock/data';
 import { useApp } from '../app/AppContext';
 import { routePaths } from '../routes/routePaths';
 
@@ -22,10 +22,6 @@ export const LandingPage: React.FC = () => {
     }
     setLoading(false);
   };
-
-  const top3 = MOCK_LEADERBOARD.slice(0, 3);
-  const rankColors = ['gold', 'silver', 'bronze'] as const;
-  const rankEmojis = ['🥇','🥈','🥉'];
 
   return (
     <div style={{
@@ -110,29 +106,32 @@ export const LandingPage: React.FC = () => {
         <Countdown targetDate={OPENING_MATCH_DATE} />
       </section>
 
-      {/* Leaderboard preview */}
+      {/* Public match teaser */}
       <section style={{ padding: '0 var(--space-6) var(--space-8)' }}>
         <h2 style={{ color:'var(--color-text-secondary)', fontWeight:600, marginBottom:'var(--space-4)', fontSize:'var(--font-size-md)', textTransform:'uppercase', letterSpacing:1, textAlign:'center' }}>
-          🏆 דירוג סיגמאביט
+          🔥 משחקים מאתגרים לניחוש
         </h2>
         <Card style={{ maxWidth:400, margin:'0 auto' }}>
-          {top3.map((entry, i) => (
-            <div key={entry.user.id} style={{
+          {[
+            'משחק פתיחה: מקסיקו נגד דרום קוריאה',
+            'משחק עם פוטנציאל להפתעה',
+            'ניחוש השבוע ייפתח בקרוב',
+          ].map((text, i) => (
+            <div key={text} style={{
               display:'flex', alignItems:'center', gap:'var(--space-3)',
               padding:'var(--space-3) 0',
               borderBottom: i < 2 ? '1px solid var(--color-border)' : 'none',
             }}>
-              <span style={{ fontSize:22 }}>{rankEmojis[i]}</span>
+              <span style={{ fontSize:22 }}>{i === 0 ? '⚽' : i === 1 ? '✨' : '⏳'}</span>
               <div style={{ flex:1 }}>
                 <div style={{ fontWeight:600, color:'var(--color-text-primary)' }}>
-                  {entry.user.firstName} {entry.user.lastName}
+                  {text}
                 </div>
               </div>
-              <Badge variant={rankColors[i]}>{entry.score} נק'</Badge>
             </div>
           ))}
           <p style={{ textAlign:'center', color:'var(--color-text-muted)', fontSize:'var(--font-size-sm)', marginTop:'var(--space-3)' }}>
-            היכנס לראות את הדירוג המלא
+            הדירוג הקבוצתי יוצג לאחר התחברות והצטרפות לקבוצה
           </p>
         </Card>
       </section>
