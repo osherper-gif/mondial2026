@@ -1,12 +1,14 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
 import type { User } from '../types';
-import { MOCK_CURRENT_USER } from '../mock/data';
+import { authService } from '../services/authService';
 
 interface AppContextValue {
   currentUser: User | null;
   isLoggedIn: boolean;
-  login: () => void;
-  logout: () => void;
+  authLoading: boolean;
+  authError: string | null;
+  login: () => Promise<void>;
+  logout: () => Promise<void>;
   setCurrentUser: (u: User) => void;
 }
 
@@ -15,12 +17,53 @@ const AppContext = createContext<AppContextValue | null>(null);
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [authError, setAuthError] = useState<string | null>(null);
 
-  const login  = () => { setIsLoggedIn(true); setCurrentUser(MOCK_CURRENT_USER); };
-  const logout = () => { setIsLoggedIn(false); setCurrentUser(null); };
+  useEffect(() => {
+    const unsubscribe = authService.subscribeToAuthChanges((user) => {
+      setCurrentUser(user);
+      setIsLoggedIn(Boolean(user));
+      setAuthLoading(false);
+    });
+
+    return unsubscribe;
+  }, []);
+
+  const login = async () => {
+    setAuthLoading(true);
+    setAuthError(null);
+
+    try {
+      const session = await authService.signInWithGoogle();
+      setCurrentUser(session.user);
+      setIsLoggedIn(session.isAuthenticated);
+    } catch {
+      setAuthError('Authentication failed. Please try again.');
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  const logout = async () => {
+    setAuthLoading(true);
+    setAuthError(null);
+
+    try {
+      await authService.signOutUser();
+      setIsLoggedIn(false);
+      setCurrentUser(null);
+    } catch {
+      setAuthError('Sign out failed. Please try again.');
+    } finally {
+      setAuthLoading(false);
+    }
+  };
 
   return (
-    <AppContext.Provider value={{ currentUser, isLoggedIn, login, logout, setCurrentUser }}>
+    <AppContext.Provider
+      value={{ currentUser, isLoggedIn, authLoading, authError, login, logout, setCurrentUser }}
+    >
       {children}
     </AppContext.Provider>
   );

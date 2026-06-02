@@ -127,3 +127,40 @@ Remaining debt before Firebase:
 - Existing mock user records still carry a single `groupId`.
 - App context still owns auth state directly instead of subscribing to `authService`.
 - Firebase security rules still need to mirror these route-level permissions.
+
+## Phase 5 Firebase Auth
+
+Firebase SDK is installed for Authentication only. Firestore is intentionally not connected in this phase.
+
+Firebase configured mode:
+
+- `src/services/firebase.ts` reads Vite environment variables from `import.meta.env`.
+- `firebaseApp`, `firebaseAuth`, `googleProvider`, and `isFirebaseConfigured` are exported.
+- When every Firebase environment variable is present, `authService.signInWithGoogle()` uses `signInWithPopup(firebaseAuth, googleProvider)`.
+- `authService.signOutUser()` uses Firebase Auth sign-out.
+- `authService.subscribeToAuthChanges()` subscribes with `onAuthStateChanged`.
+- Firebase users are mapped to temporary in-memory app users until profile persistence exists.
+
+Mock/fallback mode:
+
+- If Firebase environment variables are missing, `isFirebaseConfigured` is `false`.
+- The app does not crash.
+- `signInWithGoogle()` falls back to the existing mock user so Claude's UI and mock workflows continue to run locally.
+- `subscribeToAuthChanges()` returns a no-op unsubscribe function and does not auto-login a user.
+
+Temporary profile behavior:
+
+- Google Auth provides `uid`, email, display name, and photo URL.
+- Because Firestore profile persistence is not connected, `firstName`, `lastName`, and `phone` remain empty for Firebase-authenticated users.
+- `ProtectedRoute` redirects users with incomplete profile fields to `/profile-setup`.
+
+Why Firestore is not connected yet:
+
+- No collections, writes, security rules, or profile persistence are introduced in Phase 5.
+- This keeps authentication isolated from database design and avoids committing security-sensitive data-access behavior before the profile model is finalized.
+
+Next phase:
+
+- Add profile persistence for `UserProfile`.
+- Save and load `firstName`, `lastName`, `phone`, role, status, and timestamps.
+- Replace temporary in-memory Firebase user mapping with persisted profile reads.

@@ -12,7 +12,11 @@ const hasCompleteProfile = (user: NonNullable<ReturnType<typeof useApp>['current
 };
 
 export const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
-  const { currentUser, isLoggedIn } = useApp();
+  const { authLoading, currentUser, isLoggedIn } = useApp();
+
+  if (authLoading) {
+    return null;
+  }
 
   if (!isLoggedIn || !currentUser) {
     return <Navigate to={routePaths.landing} replace />;
