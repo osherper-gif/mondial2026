@@ -27,7 +27,10 @@ export const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
     return <Navigate to={routePaths.profileSetup} replace />;
   }
 
-  if (!hasGroupMembership && location.pathname !== routePaths.selectGroup) {
+  const isGroupHubRoute =
+    location.pathname === routePaths.selectGroup || location.pathname === routePaths.groups;
+
+  if (!hasGroupMembership && !isGroupHubRoute) {
     return <Navigate to={routePaths.selectGroup} replace />;
   }
 

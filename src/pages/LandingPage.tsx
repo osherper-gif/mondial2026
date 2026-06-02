@@ -18,7 +18,7 @@ export const LandingPage: React.FC = () => {
     setLoading(true);
     const didLogin = await login();
     if (didLogin) {
-      navigate(routePaths.home);
+      navigate(routePaths.groups);
     }
     setLoading(false);
   };
@@ -66,7 +66,7 @@ export const LandingPage: React.FC = () => {
             color: 'var(--color-text-secondary)',
             fontWeight: 500,
             lineHeight: 1.5,
-          }}>ניחושים. דירוג. כיף קבוצתי. ללא כסף.</p>
+          }}>ניחושים. כיף קבוצתי. ללא כסף.</p>
         </div>
 
         {/* CTA */}
@@ -85,7 +85,7 @@ export const LandingPage: React.FC = () => {
             { icon:'1️⃣', text:'נכנסים עם חשבון Google' },
             { icon:'2️⃣', text:'מצטרפים לקבוצת סיגמאביט' },
             { icon:'3️⃣', text:'מנחשים תוצאות לפני המשחקים' },
-            { icon:'4️⃣', text:'צוברים נקודות ומתחרים על הדירוג' },
+            { icon:'4️⃣', text:'נכנסים לאזור הקבוצה אחרי ההצטרפות' },
           ].map(({ icon, text }) => (
             <div key={text} style={{ display:'flex', gap:'var(--space-3)', alignItems:'center', marginBottom:'var(--space-3)' }}>
               <span style={{ fontSize:20 }}>{icon}</span>
@@ -131,7 +131,7 @@ export const LandingPage: React.FC = () => {
             </div>
           ))}
           <p style={{ textAlign:'center', color:'var(--color-text-muted)', fontSize:'var(--font-size-sm)', marginTop:'var(--space-3)' }}>
-            הדירוג הקבוצתי יוצג לאחר התחברות והצטרפות לקבוצה
+            אזור הקבוצה יוצג לאחר התחברות והצטרפות לקבוצה
           </p>
         </Card>
       </section>
@@ -154,7 +154,7 @@ export const LandingPage: React.FC = () => {
               '🚫 אין הימורים בכסף ואין פרסים כספיים',
               '🚫 אין עסקאות פיננסיות מכל סוג',
               '✅ ניחושים הם חופשיים לחלוטין',
-              '✅ הדירוג הוא לכבוד ולא לרווח',
+              '✅ ההשתתפות היא חברתית בלבד וללא תמורה',
               '✅ המשתתפים הסכימו לתנאי השימוש',
             ].map(t => (
               <p key={t} style={{ color:'var(--color-text-secondary)', fontSize:'var(--font-size-sm)', marginBottom:'var(--space-2)' }}>{t}</p>

@@ -304,3 +304,38 @@ Prediction locking and match data update design are documented separately:
 - `docs/match-preview-spec.md`
 
 No match, prediction, score, leaderboard, or external Sports Data API persistence is connected in this phase.
+
+## Phase 10.3 Staging UX Flow
+
+Group Hub flow:
+
+1. Landing.
+2. Google Login.
+3. Profile Setup if required.
+4. Groups Hub at `/groups` or `/select-group`.
+5. Sigmabit Group Home at `/groups/sigmabit`.
+
+Sigmabit group page:
+
+- Shows the active group context before predictions, ranking, rules, or admin tools.
+- The Sigmabit leaderboard is treated as group-internal information and is not shown on the public landing page.
+- Group navigation currently points to predictions, leaderboard, rules, and admin tools.
+
+Admin group access:
+
+- Super Admin can access the Sigmabit group admin page.
+- Group Admin access is scoped to the group context.
+- Users without admin permissions should not see the admin navigation item.
+- Current group admin actions are mock UI only until Firestore admin management is implemented.
+
+Match preview placeholder:
+
+- Clicking match info opens a local MVP preview with match details, kickoff time, venue, stage, and preparation prompts.
+- Injuries, lineups, form, and head-to-head data remain placeholders until a trusted match data source is connected.
+- The UI must not invent factual sports data.
+
+Demo match data limitation:
+
+- The current match list is a partial demo dataset, not the full World Cup schedule.
+- Demo matches must not be labeled as final/finished unless real results are connected.
+- The full schedule should be loaded after tournament data is approved or after a future Sports Data API integration.

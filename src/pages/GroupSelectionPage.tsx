@@ -4,12 +4,12 @@ import { useApp } from '../app/AppContext';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
 import type { GroupMembership } from '../domain/group';
-import { DEFAULT_SIGMABIT_GROUP, groupService } from '../services/groupService';
 import { routePaths } from '../routes/routePaths';
+import { DEFAULT_SIGMABIT_GROUP, groupService } from '../services/groupService';
 
 export const GroupSelectionPage: React.FC = () => {
   const navigate = useNavigate();
-  const { currentUser, refreshMemberships, setCurrentUser } = useApp();
+  const { currentUser, hasGroupMembership, refreshMemberships, setCurrentUser } = useApp();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -43,7 +43,7 @@ export const GroupSelectionPage: React.FC = () => {
         groupId: DEFAULT_SIGMABIT_GROUP.id,
         approved: true,
       });
-      navigate(routePaths.home);
+      navigate(routePaths.sigmabitGroup);
     } catch {
       setError('ההצטרפות לקבוצה נכשלה. נסו שוב.');
     } finally {
@@ -66,10 +66,10 @@ export const GroupSelectionPage: React.FC = () => {
         <div style={{ textAlign: 'center', marginBottom: 'var(--space-6)' }}>
           <span style={{ fontSize: 48, display: 'block', marginBottom: 'var(--space-2)' }}>🏢</span>
           <h1 style={{ fontWeight: 800, fontSize: 'var(--font-size-2xl)', marginBottom: 'var(--space-2)', color: 'var(--color-text-primary)' }}>
-            בחירת קבוצה
+            ריכוז קבוצות
           </h1>
           <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-sm)' }}>
-            בשלב זה זמינה קבוצת סיגמאביט בלבד
+            כרגע זמינה קבוצת סיגמאביט בלבד. בעתיד יתווספו קבוצות נוספות.
           </p>
         </div>
 
@@ -84,6 +84,9 @@ export const GroupSelectionPage: React.FC = () => {
             <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-sm)' }}>
               קוד הזמנה: {DEFAULT_SIGMABIT_GROUP.inviteCode}
             </p>
+            <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-sm)', marginTop: 'var(--space-2)' }}>
+              כ-70 משתתפים צפויים בקבוצת ה-MVP
+            </p>
           </div>
 
           {error && (
@@ -92,8 +95,14 @@ export const GroupSelectionPage: React.FC = () => {
             </p>
           )}
 
-          <Button type="button" fullWidth size="lg" loading={loading} onClick={handleJoinSigmabit}>
-            הצטרפות לקבוצת סיגמאביט
+          <Button
+            type="button"
+            fullWidth
+            size="lg"
+            loading={loading}
+            onClick={hasGroupMembership ? () => navigate(routePaths.sigmabitGroup) : handleJoinSigmabit}
+          >
+            {hasGroupMembership ? 'כניסה לקבוצה' : 'הצטרפות לקבוצת סיגמאביט'}
           </Button>
         </Card>
       </div>

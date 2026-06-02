@@ -11,6 +11,7 @@ import { LeaderboardPage } from '../pages/LeaderboardPage';
 import { PredictionsPage } from '../pages/PredictionsPage';
 import { ProfileSetupPage } from '../pages/ProfileSetupPage';
 import { RulesPage } from '../pages/RulesPage';
+import { SigmabitGroupPage } from '../pages/SigmabitGroupPage';
 import { SuperAdminPage } from '../pages/SuperAdminPage';
 import { AdminRoute } from './AdminRoute';
 import { ProtectedRoute } from './ProtectedRoute';
@@ -37,15 +38,26 @@ export const AppRoutes: React.FC = () => {
   return (
     <>
       {showShell && <Header />}
-      <main style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+      <main style={{
+        flex: 1,
+        display: 'flex',
+        flexDirection: 'column',
+        paddingBottom: showShell ? 'calc(var(--bottom-nav-height) + env(safe-area-inset-bottom) + var(--space-4))' : undefined,
+      }}>
         <Routes>
           <Route path={routePaths.landing} element={<LandingPage />} />
           <Route path={routePaths.profileSetup} element={<ProfileSetupPage />} />
           <Route path={routePaths.selectGroup} element={withProtectedRoute(<GroupSelectionPage />)} />
+          <Route path={routePaths.groups} element={withProtectedRoute(<GroupSelectionPage />)} />
+          <Route path={routePaths.sigmabitGroup} element={withProtectedRoute(<SigmabitGroupPage />)} />
           <Route path={routePaths.home} element={withProtectedRoute(<HomePage />)} />
           <Route path={routePaths.predictions} element={withProtectedRoute(<PredictionsPage />)} />
           <Route path={routePaths.leaderboard} element={withProtectedRoute(<LeaderboardPage />)} />
           <Route path={routePaths.rules} element={withProtectedRoute(<RulesPage />)} />
+          <Route
+            path={routePaths.sigmabitGroupAdmin}
+            element={withAdminRoute(<GroupAdminPage />, 'GROUP_ADMIN')}
+          />
           <Route
             path={routePaths.groupAdmin}
             element={withAdminRoute(<GroupAdminPage />, 'GROUP_ADMIN')}

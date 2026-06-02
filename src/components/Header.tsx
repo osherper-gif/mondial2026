@@ -82,7 +82,7 @@ export const Header: React.FC<HeaderProps> = ({ title, showBack }) => {
           border: '2px solid var(--color-green-primary)',
           flexShrink: 0,
           cursor: 'pointer',
-        }} onClick={() => navigate('/home')}>
+        }} onClick={() => navigate('/groups/sigmabit')}>
           {currentUser.photoURL
             ? <img src={currentUser.photoURL} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
             : <div style={{
@@ -102,6 +102,10 @@ export const Header: React.FC<HeaderProps> = ({ title, showBack }) => {
 
 function getTitleForPath(path: string): string {
   const map: Record<string, string> = {
+    '/groups': 'קבוצות',
+    '/groups/sigmabit': 'סיגמאביט',
+    '/groups/sigmabit/admin': 'ניהול קבוצה',
+    '/group-admin': 'ניהול קבוצה',
     '/home': 'בית',
     '/predictions': 'ניחושים',
     '/leaderboard': 'דירוג',

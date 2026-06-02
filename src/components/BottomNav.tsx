@@ -1,6 +1,8 @@
 import React from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useApp } from '../app/AppContext';
+import { routePaths } from '../routes/routePaths';
+import { permissionsService } from '../services/permissionsService';
 
 interface NavItem {
   path: string;
@@ -10,22 +12,20 @@ interface NavItem {
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { path: '/home',        icon: '🏠', label: 'בית' },
-  { path: '/predictions', icon: '⚽', label: 'ניחושים' },
-  { path: '/leaderboard', icon: '🏆', label: 'דירוג' },
-  { path: '/rules',       icon: '📋', label: 'חוקים' },
-  { path: '/admin',       icon: '⚙️', label: 'ניהול', adminOnly: true },
+  { path: routePaths.sigmabitGroup, icon: '🏢', label: 'קבוצה' },
+  { path: routePaths.predictions, icon: '⚽', label: 'ניחושים' },
+  { path: routePaths.leaderboard, icon: '🏆', label: 'דירוג' },
+  { path: routePaths.rules, icon: '📋', label: 'חוקים' },
+  { path: routePaths.sigmabitGroupAdmin, icon: '⚙️', label: 'ניהול', adminOnly: true },
 ];
 
 export const BottomNav: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { currentUser } = useApp();
+  const { currentUser, memberships } = useApp();
 
-  const items = NAV_ITEMS.filter(item =>
-    !item.adminOnly ||
-    currentUser?.role === 'group_admin' ||
-    currentUser?.role === 'super_admin'
+  const items = NAV_ITEMS.filter((item) =>
+    !item.adminOnly || permissionsService.canAccessGroupAdmin(currentUser, memberships),
   );
 
   return (
@@ -43,7 +43,7 @@ export const BottomNav: React.FC = () => {
       zIndex: 100,
       paddingBottom: 'env(safe-area-inset-bottom)',
     }}>
-      {items.map(item => {
+      {items.map((item) => {
         const active = location.pathname === item.path;
         return (
           <button
@@ -77,7 +77,7 @@ export const BottomNav: React.FC = () => {
             <span style={{
               fontSize: 'var(--font-size-xs)',
               fontWeight: active ? 'var(--font-weight-semibold)' as any : 'var(--font-weight-normal)' as any,
-              letterSpacing: '0.2px',
+              letterSpacing: 0,
             }}>{item.label}</span>
           </button>
         );
