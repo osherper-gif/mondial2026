@@ -9,7 +9,7 @@ interface AppContextValue {
   isLoggedIn: boolean;
   authLoading: boolean;
   authError: string | null;
-  login: () => Promise<void>;
+  login: () => Promise<boolean>;
   logout: () => Promise<void>;
   setCurrentUser: (u: User) => void;
 }
@@ -64,15 +64,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return unsubscribe;
   }, []);
 
-  const login = async () => {
+  const login = async (): Promise<boolean> => {
     setAuthLoading(true);
     setAuthError(null);
 
     try {
       const session = await authService.signInWithGoogle();
       await hydrateAuthenticatedUser(session.user);
-    } catch {
+      return true;
+    } catch (error) {
+      console.error('Authentication failed', error);
       setAuthError('Authentication failed. Please try again.');
+      return false;
     } finally {
       setAuthLoading(false);
     }

@@ -15,9 +15,11 @@ export const LandingPage: React.FC = () => {
 
   const handleLogin = async () => {
     setLoading(true);
-    await new Promise(r => setTimeout(r, 1200));
-    login();
-    navigate('/profile-setup');
+    const didLogin = await login();
+    if (didLogin) {
+      navigate('/profile-setup');
+    }
+    setLoading(false);
   };
 
   const top3 = MOCK_LEADERBOARD.slice(0, 3);
