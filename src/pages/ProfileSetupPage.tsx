@@ -4,10 +4,14 @@ import { Button } from '../components/Button';
 import { Card } from '../components/Card';
 import { useApp } from '../app/AppContext';
 import { MOCK_CURRENT_USER } from '../mock/data';
+import type { GroupMembership } from '../domain/group';
+import type { UserProfile } from '../domain/user';
+import { DEFAULT_SIGMABIT_GROUP, groupService } from '../services/groupService';
+import { userService } from '../services/userService';
 
 export const ProfileSetupPage: React.FC = () => {
   const navigate = useNavigate();
-  const { setCurrentUser } = useApp();
+  const { currentUser, setCurrentUser } = useApp();
 
   const [form, setForm] = useState({
     firstName: '',
@@ -18,6 +22,7 @@ export const ProfileSetupPage: React.FC = () => {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
+  const displayUser = currentUser ?? MOCK_CURRENT_USER;
 
   const validate = () => {
     const e: Record<string,string> = {};
@@ -33,11 +38,68 @@ export const ProfileSetupPage: React.FC = () => {
     const errs = validate();
     if (Object.keys(errs).length) { setErrors(errs); return; }
     setLoading(true);
-    await new Promise(r => setTimeout(r, 1000));
-    setCurrentUser({ ...MOCK_CURRENT_USER, firstName: form.firstName, lastName: form.lastName, phone: form.phone });
-    setSuccess(true);
-    await new Promise(r => setTimeout(r, 800));
-    navigate('/home');
+
+    const userForProfile = currentUser ?? MOCK_CURRENT_USER;
+    const uid = userForProfile.uid ?? userForProfile.id;
+
+    if (!uid) {
+      setErrors({ form: 'Cannot save profile without an authenticated user.' });
+      setLoading(false);
+      return;
+    }
+
+    const now = new Date().toISOString();
+    const profile: UserProfile = {
+      uid,
+      googleEmail: userForProfile.email,
+      googleDisplayName: `${userForProfile.firstName} ${userForProfile.lastName}`.trim(),
+      googlePhotoUrl: userForProfile.photoURL ?? '',
+      firstName: form.firstName.trim(),
+      lastName: form.lastName.trim(),
+      phone: String(form.phone).trim(),
+      role: 'USER',
+      status: 'ACTIVE',
+      createdAt: now,
+      updatedAt: now,
+      lastLoginAt: now,
+      termsAcceptedAt: now,
+    };
+
+    const membership: GroupMembership = {
+      id: `${DEFAULT_SIGMABIT_GROUP.id}_${uid}`,
+      groupId: DEFAULT_SIGMABIT_GROUP.id,
+      userId: uid,
+      role: 'USER',
+      status: 'ACTIVE',
+      joinedAt: now,
+      approvedBy: 'system',
+    };
+
+    try {
+      await groupService.ensureDefaultSigmabitGroup();
+      await userService.createOrUpdateUserProfile(profile);
+      await groupService.createOrUpdateMembership(membership);
+      setCurrentUser({
+        ...userForProfile,
+        id: uid,
+        uid,
+        firstName: profile.firstName,
+        lastName: profile.lastName,
+        phone: profile.phone,
+        email: profile.googleEmail,
+        photoURL: profile.googlePhotoUrl || undefined,
+        role: 'user',
+        groupId: DEFAULT_SIGMABIT_GROUP.id,
+        approved: true,
+      });
+      setSuccess(true);
+      await new Promise(r => setTimeout(r, 800));
+      navigate('/home');
+    } catch {
+      setErrors({ form: 'Profile save failed. Please try again.' });
+    } finally {
+      setLoading(false);
+    }
   };
 
   const field = (key: keyof typeof form, label: string, type='text', placeholder='') => (
@@ -96,12 +158,12 @@ export const ProfileSetupPage: React.FC = () => {
           </p>
           <div style={{ display:'flex', alignItems:'center', gap:'var(--space-3)' }}>
             <img
-              src={MOCK_CURRENT_USER.photoURL}
+              src={displayUser.photoURL}
               alt=""
               style={{ width:48, height:48, borderRadius:'50%', border:'2px solid var(--color-green-primary)' }}
             />
             <div>
-              <p style={{ fontWeight:600, color:'var(--color-text-primary)' }}>{MOCK_CURRENT_USER.email}</p>
+              <p style={{ fontWeight:600, color:'var(--color-text-primary)' }}>{displayUser.email}</p>
               <Badge>✓ מאומת</Badge>
             </div>
           </div>
@@ -116,6 +178,7 @@ export const ProfileSetupPage: React.FC = () => {
         ) : (
           <Card>
             <form onSubmit={handleSubmit}>
+              {errors.form && <p style={{ color:'var(--color-error)', fontSize:'var(--font-size-xs)', marginBottom:'var(--space-3)' }}>⚠ {errors.form}</p>}
               {field('firstName', 'שם פרטי *', 'text', 'ישראל')}
               {field('lastName',  'שם משפחה *', 'text', 'ישראלי')}
               {field('phone',     'מספר פלאפון *', 'tel', '05X-XXXXXXX')}

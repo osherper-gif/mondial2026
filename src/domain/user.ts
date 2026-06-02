@@ -6,6 +6,7 @@ export type UserStatus = 'ACTIVE' | 'PENDING' | 'BLOCKED';
 
 export interface User {
   id: string;
+  uid?: string;
   firstName: string;
   lastName: string;
   phone: string;
@@ -34,4 +35,5 @@ export interface UserProfile {
   createdAt: string;
   updatedAt: string;
   lastLoginAt: string;
+  termsAcceptedAt?: string;
 }

@@ -1,6 +1,8 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import type { User } from '../types';
 import { authService } from '../services/authService';
+import { isFirebaseConfigured } from '../services/firebase';
+import { mapUserProfileToUser, userService } from '../services/userService';
 
 interface AppContextValue {
   currentUser: User | null;
@@ -20,11 +22,43 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [authLoading, setAuthLoading] = useState(true);
   const [authError, setAuthError] = useState<string | null>(null);
 
+  const hydrateAuthenticatedUser = async (user: User | null): Promise<void> => {
+    if (!user) {
+      setCurrentUser(null);
+      setIsLoggedIn(false);
+      return;
+    }
+
+    if (!isFirebaseConfigured) {
+      setCurrentUser(user);
+      setIsLoggedIn(true);
+      return;
+    }
+
+    const uid = user.uid ?? user.id;
+    const profile = await userService.getUserProfile(uid);
+
+    if (profile && userService.isProfileComplete(profile)) {
+      setCurrentUser(mapUserProfileToUser(profile));
+      setIsLoggedIn(true);
+      return;
+    }
+
+    setCurrentUser(user);
+    setIsLoggedIn(true);
+  };
+
   useEffect(() => {
     const unsubscribe = authService.subscribeToAuthChanges((user) => {
-      setCurrentUser(user);
-      setIsLoggedIn(Boolean(user));
-      setAuthLoading(false);
+      void hydrateAuthenticatedUser(user)
+        .catch(() => {
+          setAuthError('Authentication profile loading failed.');
+          setCurrentUser(user);
+          setIsLoggedIn(Boolean(user));
+        })
+        .finally(() => {
+          setAuthLoading(false);
+        });
     });
 
     return unsubscribe;
@@ -36,8 +70,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     try {
       const session = await authService.signInWithGoogle();
-      setCurrentUser(session.user);
-      setIsLoggedIn(session.isAuthenticated);
+      await hydrateAuthenticatedUser(session.user);
     } catch {
       setAuthError('Authentication failed. Please try again.');
     } finally {

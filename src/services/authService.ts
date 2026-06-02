@@ -35,6 +35,7 @@ const createTemporaryUserProfile = (firebaseUser: FirebaseUser): UserProfile => 
 const mapFirebaseUserToAppUser = (firebaseUser: FirebaseUser): User => {
   return {
     id: firebaseUser.uid,
+    uid: firebaseUser.uid,
     firstName: '',
     lastName: '',
     phone: '',

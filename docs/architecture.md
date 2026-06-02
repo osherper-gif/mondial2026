@@ -178,3 +178,46 @@ Next phase:
 - Add profile persistence for `UserProfile`.
 - Save and load `firstName`, `lastName`, `phone`, role, status, and timestamps.
 - Replace temporary in-memory Firebase user mapping with persisted profile reads.
+
+## Phase 6 Firestore User Profile Persistence
+
+Firestore is connected only for profile and basic Sigmabit group membership persistence.
+
+Prepared collections:
+
+- `users/{uid}`
+- `groups/{groupId}`
+- `groupMemberships/{membershipId}`
+
+Default Sigmabit group:
+
+- `id`: `sigmabit`
+- `name`: `סיגמאביט`
+- `description`: `קבוצת ניחושי מונדיאל 2026 של סיגמאביט`
+- `inviteCode`: `SIGMABIT2026`
+- `status`: `ACTIVE`
+- `createdBy`: `system`
+
+Profile completion flow:
+
+1. Google Auth creates a temporary in-memory user.
+2. App context checks Firestore for `users/{uid}` when Firebase is configured.
+3. If a complete profile exists, it is mapped into the UI-compatible `User` shape.
+4. If the profile is missing or incomplete, `ProtectedRoute` sends the user to `/profile-setup`.
+5. Profile setup validates `firstName`, `lastName`, `phone`, and terms acceptance.
+6. On save, the app ensures the default Sigmabit group exists.
+7. The app writes `users/{uid}` and `groupMemberships/{sigmabit_uid}`.
+8. The user is updated in memory and routed to `/home`.
+
+Mock fallback mode:
+
+- If Firebase is not configured, profile setup remains in-memory.
+- Firestore service methods return safely without crashing.
+- Existing mock data remains available for local UI work.
+
+Remaining debt:
+
+- Firestore Security Rules are still a draft and are not active yet.
+- Match, prediction, score, leaderboard, and admin-management persistence are not connected.
+- Profile writes currently happen directly from the client and must be protected by rules before production use.
+- Existing UI still consumes a compatibility `User` shape while Firestore stores `UserProfile`.

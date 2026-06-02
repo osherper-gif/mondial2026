@@ -1,6 +1,8 @@
 # Phase 5.5 - Security & Hardening Plan
 
-This document is a planning draft only. Firestore is not connected yet, these are not active rules, and no deployment should be performed from this phase.
+This document is a planning draft only. These are not active rules, and no deployment should be performed from this phase.
+
+Phase 6 connects Firestore for user profile and basic group membership persistence only. The rules below remain a draft and have not been written to an active `firestore.rules` file or deployed.
 
 The application is for social predictions only: no money, no payment processing, no cash prizes, no wallets, no KYC, and no gambling-money regulatory workflow. PCI, payment, wallet, KYC, and financial-prize mechanisms are intentionally out of scope.
 
