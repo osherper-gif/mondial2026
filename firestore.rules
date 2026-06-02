@@ -47,16 +47,17 @@ service cloud.firestore {
       return !request.resource.data.diff(resource.data).changedKeys().hasAny(['role', 'status']);
     }
 
-    function validOwnMembershipCreate(membershipId) {
+    function isGroupAdminForGroup(groupId) {
       return signedIn()
-        && membershipId == 'sigmabit_' + request.auth.uid
-        && request.resource.data.id == membershipId
-        && request.resource.data.groupId == 'sigmabit'
-        && request.resource.data.userId == request.auth.uid
-        && request.resource.data.role == 'USER'
-        && request.resource.data.status == 'ACTIVE'
-        && request.resource.data.approvedBy == 'system'
-        && request.resource.data.keys().hasOnly([
+        && exists(/databases/$(database)/documents/groupMemberships/$(groupId + '_' + request.auth.uid))
+        && get(/databases/$(database)/documents/groupMemberships/$(groupId + '_' + request.auth.uid)).data.groupId == groupId
+        && get(/databases/$(database)/documents/groupMemberships/$(groupId + '_' + request.auth.uid)).data.userId == request.auth.uid
+        && get(/databases/$(database)/documents/groupMemberships/$(groupId + '_' + request.auth.uid)).data.role == 'GROUP_ADMIN'
+        && get(/databases/$(database)/documents/groupMemberships/$(groupId + '_' + request.auth.uid)).data.status == 'ACTIVE';
+    }
+
+    function validMembershipShape() {
+      return request.resource.data.keys().hasOnly([
           'id',
           'groupId',
           'userId',
@@ -64,7 +65,36 @@ service cloud.firestore {
           'status',
           'joinedAt',
           'approvedBy'
-        ]);
+        ])
+        && request.resource.data.role in ['USER', 'GROUP_ADMIN']
+        && request.resource.data.status in ['ACTIVE', 'PENDING', 'BLOCKED'];
+    }
+
+    function validOwnMembershipCreate(membershipId) {
+      return signedIn()
+        && membershipId == 'sigmabit_' + request.auth.uid
+        && request.resource.data.id == membershipId
+        && request.resource.data.groupId == 'sigmabit'
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.role == 'USER'
+        && request.resource.data.status == 'PENDING'
+        && (
+          !request.resource.data.keys().hasAny(['approvedBy'])
+          || request.resource.data.approvedBy == null
+          || request.resource.data.approvedBy == 'system-request'
+        )
+        && validMembershipShape();
+    }
+
+    function validMembershipAdminUpdate() {
+      return validMembershipShape()
+        && request.resource.data.id == resource.data.id
+        && request.resource.data.groupId == resource.data.groupId
+        && request.resource.data.userId == resource.data.userId
+        && (
+          isSuperAdmin()
+          || isGroupAdminForGroup(resource.data.groupId)
+        );
     }
 
     match /users/{userId} {
@@ -85,7 +115,8 @@ service cloud.firestore {
       allow read: if isSuperAdmin()
         || (signedIn() && resource.data.userId == request.auth.uid);
       allow create: if isSuperAdmin() || validOwnMembershipCreate(membershipId);
-      allow update, delete: if isSuperAdmin();
+      allow update: if validMembershipAdminUpdate();
+      allow delete: if isSuperAdmin();
     }
 
     match /{document=**} {

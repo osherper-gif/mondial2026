@@ -235,6 +235,17 @@ Future hardening:
 - TODO for Phase 10.4 follow-up: update active rules so users can create their own `groupMemberships/sigmabit_{uid}` document with `status = PENDING`, while only admins can approve it to `ACTIVE`.
 - TODO for future messages persistence: add `groupMessages/{messageId}` rules so only active group members can read/create messages for their group, with moderation/admin update rules separated.
 
+## Phase 10.5 Pending Membership Rules
+
+- Self join creates `PENDING` membership only.
+- A signed-in user can create only `groupMemberships/sigmabit_{uid}` for their own `request.auth.uid`.
+- Self-created membership must use `groupId = sigmabit`, `role = USER`, and `status = PENDING`.
+- Users cannot create `ACTIVE` membership for themselves.
+- Users cannot create `GROUP_ADMIN` or `SUPER_ADMIN` authority for themselves.
+- Admin approval is required to move membership from `PENDING` to `ACTIVE`.
+- `SUPER_ADMIN` can update membership records.
+- `GROUP_ADMIN` support is rule-based through the active group membership document, but future hardening should move admin authority to custom claims or a server-managed admin index.
+
 ## Future Custom Claims Migration
 
 Before production hardening:

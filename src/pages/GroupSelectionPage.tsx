@@ -38,7 +38,7 @@ export const GroupSelectionPage: React.FC = () => {
       role: 'USER',
       status: 'PENDING',
       joinedAt: now,
-      approvedBy: 'system',
+      approvedBy: 'system-request',
     };
 
     try {

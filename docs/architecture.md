@@ -375,3 +375,11 @@ Admin approval flow:
 - Admins can approve pending users, block/remove users, promote to `GROUP_ADMIN`, and demote to `USER` in mock UI.
 - Group Admins cannot assign `SUPER_ADMIN`.
 - The app prevents removing or demoting the last group admin in the mock UI.
+
+## Phase 10.5 Staging Pending Membership Rules
+
+- Staging rules now support self-created membership requests with `status = PENDING`.
+- Users cannot create `ACTIVE` membership for themselves.
+- Users cannot promote themselves to `GROUP_ADMIN` or `SUPER_ADMIN`.
+- Admin approval is required before a user receives active access to predictions, leaderboard, and group messages.
+- `SUPER_ADMIN` can update membership records; `GROUP_ADMIN` approval support is based on an active group admin membership document for the same group.
