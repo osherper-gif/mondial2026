@@ -5,10 +5,9 @@ import { Card } from '../components/Card';
 import { useApp } from '../app/AppContext';
 import { isSuperAdminEmail } from '../config/superAdmin';
 import { MOCK_CURRENT_USER } from '../mock/data';
-import type { GroupMembership } from '../domain/group';
 import type { UserProfile } from '../domain/user';
-import { DEFAULT_SIGMABIT_GROUP, groupService } from '../services/groupService';
 import { userService } from '../services/userService';
+import { routePaths } from '../routes/routePaths';
 
 export const ProfileSetupPage: React.FC = () => {
   const navigate = useNavigate();
@@ -66,20 +65,8 @@ export const ProfileSetupPage: React.FC = () => {
       termsAcceptedAt: now,
     };
 
-    const membership: GroupMembership = {
-      id: `${DEFAULT_SIGMABIT_GROUP.id}_${uid}`,
-      groupId: DEFAULT_SIGMABIT_GROUP.id,
-      userId: uid,
-      role: 'USER',
-      status: 'ACTIVE',
-      joinedAt: now,
-      approvedBy: 'system',
-    };
-
     try {
-      await groupService.ensureDefaultSigmabitGroup();
       await userService.createOrUpdateUserProfile(profile);
-      await groupService.createOrUpdateMembership(membership);
       setCurrentUser({
         ...userForProfile,
         id: uid,
@@ -90,12 +77,12 @@ export const ProfileSetupPage: React.FC = () => {
         email: profile.googleEmail,
         photoURL: profile.googlePhotoUrl || undefined,
         role: isSuperAdminEmail(profile.googleEmail) ? 'super_admin' : 'user',
-        groupId: DEFAULT_SIGMABIT_GROUP.id,
+        groupId: '',
         approved: true,
       });
       setSuccess(true);
       await new Promise(r => setTimeout(r, 800));
-      navigate('/home');
+      navigate(routePaths.selectGroup);
     } catch {
       setErrors({ form: 'Profile save failed. Please try again.' });
     } finally {

@@ -6,6 +6,7 @@ import { Countdown } from '../components/Countdown';
 import { Badge } from '../components/Badge';
 import { MOCK_LEADERBOARD, OPENING_MATCH_DATE } from '../mock/data';
 import { useApp } from '../app/AppContext';
+import { routePaths } from '../routes/routePaths';
 
 export const LandingPage: React.FC = () => {
   const navigate = useNavigate();
@@ -17,7 +18,7 @@ export const LandingPage: React.FC = () => {
     setLoading(true);
     const didLogin = await login();
     if (didLogin) {
-      navigate('/profile-setup');
+      navigate(routePaths.home);
     }
     setLoading(false);
   };
@@ -76,9 +77,6 @@ export const LandingPage: React.FC = () => {
         <div style={{ display:'flex', flexDirection:'column', gap:'var(--space-3)', maxWidth:320, margin:'0 auto var(--space-8)' }}>
           <Button size="lg" fullWidth onClick={handleLogin} loading={loading} icon="🔑">
             כניסה עם Google
-          </Button>
-          <Button size="md" variant="secondary" fullWidth onClick={handleLogin} loading={loading} icon="🏢">
-            כניסה לקבוצת סיגמאביט
           </Button>
         </div>
 

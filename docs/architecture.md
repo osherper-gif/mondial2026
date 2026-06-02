@@ -278,3 +278,29 @@ Security note:
 - This is an MVP temporary client-side/profile-persistence rule.
 - Before production hardening, Super Admin authority should move to Firebase custom claims or another secured admin identity mechanism.
 - Firestore Security Rules must enforce Super Admin access server-side before admin features become write-capable in production.
+
+## Phase 9 Onboarding And Match Planning
+
+The public landing page now exposes only Google Login. Group joining happens after authentication and profile completion.
+
+Onboarding flow:
+
+1. Landing.
+2. Google Login.
+3. Profile Setup if `firstName`, `lastName`, or `phone` is missing.
+4. Group Selection if the user has no active membership.
+5. Home when both profile and membership exist.
+
+Current group selection supports only the default Sigmabit group:
+
+- `groupId`: `sigmabit`
+- `name`: `סיגמאביט`
+- `inviteCode`: `SIGMABIT2026`
+
+Prediction locking and match data update design are documented separately:
+
+- `docs/prediction-locking.md`
+- `docs/match-data-updates.md`
+- `docs/match-preview-spec.md`
+
+No match, prediction, score, leaderboard, or external Sports Data API persistence is connected in this phase.

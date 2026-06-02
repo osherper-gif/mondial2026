@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { useApp } from '../app/AppContext';
 import { routePaths } from './routePaths';
 
@@ -12,7 +12,8 @@ const hasCompleteProfile = (user: NonNullable<ReturnType<typeof useApp>['current
 };
 
 export const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
-  const { authLoading, currentUser, isLoggedIn } = useApp();
+  const { authLoading, currentUser, hasGroupMembership, isLoggedIn } = useApp();
+  const location = useLocation();
 
   if (authLoading) {
     return null;
@@ -24,6 +25,10 @@ export const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
 
   if (!hasCompleteProfile(currentUser)) {
     return <Navigate to={routePaths.profileSetup} replace />;
+  }
+
+  if (!hasGroupMembership && location.pathname !== routePaths.selectGroup) {
+    return <Navigate to={routePaths.selectGroup} replace />;
   }
 
   return children;

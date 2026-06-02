@@ -4,6 +4,7 @@ import { useApp } from '../app/AppContext';
 import { BottomNav } from '../components/BottomNav';
 import { Header } from '../components/Header';
 import { GroupAdminPage } from '../pages/GroupAdminPage';
+import { GroupSelectionPage } from '../pages/GroupSelectionPage';
 import { HomePage } from '../pages/HomePage';
 import { LandingPage } from '../pages/LandingPage';
 import { LeaderboardPage } from '../pages/LeaderboardPage';
@@ -40,6 +41,7 @@ export const AppRoutes: React.FC = () => {
         <Routes>
           <Route path={routePaths.landing} element={<LandingPage />} />
           <Route path={routePaths.profileSetup} element={<ProfileSetupPage />} />
+          <Route path={routePaths.selectGroup} element={withProtectedRoute(<GroupSelectionPage />)} />
           <Route path={routePaths.home} element={withProtectedRoute(<HomePage />)} />
           <Route path={routePaths.predictions} element={withProtectedRoute(<PredictionsPage />)} />
           <Route path={routePaths.leaderboard} element={withProtectedRoute(<LeaderboardPage />)} />

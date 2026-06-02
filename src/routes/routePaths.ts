@@ -1,6 +1,7 @@
 export const routePaths = {
   landing: '/',
   profileSetup: '/profile-setup',
+  selectGroup: '/select-group',
   home: '/home',
   predictions: '/predictions',
   leaderboard: '/leaderboard',
@@ -13,6 +14,7 @@ export type RoutePath = typeof routePaths[keyof typeof routePaths];
 
 export const shellRoutePaths = [
   routePaths.home,
+  routePaths.selectGroup,
   routePaths.predictions,
   routePaths.leaderboard,
   routePaths.rules,

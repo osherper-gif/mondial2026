@@ -109,6 +109,7 @@ function getTitleForPath(path: string): string {
     '/admin': 'ניהול קבוצה',
     '/super-admin': 'מנהל-על',
     '/profile-setup': 'פרופיל',
+    '/select-group': 'בחירת קבוצה',
   };
   return map[path] || '';
 }

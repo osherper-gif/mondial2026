@@ -16,6 +16,7 @@ dist-ssr
 .env.*
 !.env.*.example
 firebase-debug.log
+.firebase/
 
 # Editor directories and files
 .vscode/
