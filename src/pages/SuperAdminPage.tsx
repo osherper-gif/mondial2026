@@ -34,6 +34,7 @@ export const SuperAdminPage: React.FC = () => {
   const [notice, setNotice] = useState<string | null>(null);
   const [importing, setImporting] = useState(false);
   const [simulationBusy, setSimulationBusy] = useState(false);
+  const [maintenanceBusy, setMaintenanceBusy] = useState(false);
   const [simulationSummary, setSimulationSummary] = useState<SimulationSummary | null>(null);
   const [cleanupSummary, setCleanupSummary] = useState<CleanupSummary | null>(null);
 
@@ -170,6 +171,35 @@ export const SuperAdminPage: React.FC = () => {
     }
   };
 
+  const handleRepairLeaderboardNames = async () => {
+    setMaintenanceBusy(true);
+    setNotice(null);
+    try {
+      const result = await scoringService.repairLeaderboardDisplayNames(DEFAULT_SIGMABIT_GROUP.id);
+      setNotice(`שמות הדירוג עודכנו. עודכנו ${result.updated} רשומות.`);
+    } catch (error) {
+      console.error('leaderboard name repair failed', error);
+      setNotice('לא ניתן לתקן את שמות הדירוג כרגע.');
+    } finally {
+      setMaintenanceBusy(false);
+    }
+  };
+
+  const handleCleanupTestScoring = async () => {
+    setMaintenanceBusy(true);
+    setNotice(null);
+    try {
+      const result = await scoringService.cleanupStagingTestScoringArtifacts(DEFAULT_SIGMABIT_GROUP.id, 'M001');
+      await loadMatches();
+      setNotice(`ניקוי בדיקה הושלם. נמחקו ${result.scoresDeleted} scores ו-${result.leaderboardsDeleted} שורות דירוג. M001 ${result.matchReset ? 'אופס' : 'לא נמצא'}.`);
+    } catch (error) {
+      console.error('test scoring cleanup failed', error);
+      setNotice('לא ניתן לנקות תוצאות וניקוד בדיקה כרגע.');
+    } finally {
+      setMaintenanceBusy(false);
+    }
+  };
+
   return (
     <div className="page-wrapper animate-fade-in">
       <div style={{ marginBottom: 'var(--space-5)' }}>
@@ -267,6 +297,29 @@ export const SuperAdminPage: React.FC = () => {
               </p>
             </Card>
           )}
+        </Card>
+      )}
+
+      {canShowStagingSimulation && (
+        <Card style={{ marginBottom: 'var(--space-5)', border: '1px solid rgba(79,195,247,0.28)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--space-3)', alignItems: 'flex-start', flexWrap: 'wrap' }}>
+            <div>
+              <h2 style={{ fontWeight: 800, color: 'var(--color-text-primary)', marginBottom: 4 }}>
+                תחזוקת דירוג — Staging בלבד
+              </h2>
+              <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-sm)', lineHeight: 1.6 }}>
+                פעולות בטוחות לניקוי נתוני בדיקה ותיקון שמות בדירוג לפני Production. לא מוחק משתמשים, קבוצות, memberships או ניחושים.
+              </p>
+            </div>
+            <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
+              <Button loading={maintenanceBusy} onClick={handleRepairLeaderboardNames}>
+                תקן שמות בדירוג
+              </Button>
+              <Button variant="danger" loading={maintenanceBusy} onClick={handleCleanupTestScoring}>
+                נקה תוצאות וניקוד בדיקה
+              </Button>
+            </div>
+          </div>
         </Card>
       )}
 

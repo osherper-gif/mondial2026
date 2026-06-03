@@ -7,14 +7,15 @@ import type { PersistedLeaderboardEntry } from './scoringService';
 const DEFAULT_GROUP_ID = 'sigmabit';
 
 const mapPersistedEntryToLeaderboardEntry = (entry: PersistedLeaderboardEntry): LeaderboardEntry => {
-  const [firstName = entry.userDisplayName || entry.userId.slice(0, 8), ...lastNameParts] = (entry.userDisplayName || '').split(' ').filter(Boolean);
+  const displayName = entry.userDisplayName || entry.userEmail || `משתמש ${entry.userId.slice(0, 8)}`;
+  const [firstName = displayName, ...lastNameParts] = displayName.split(' ').filter(Boolean);
   const user: User = {
     id: entry.userId,
     uid: entry.userId,
     firstName: firstName || entry.userId.slice(0, 8),
     lastName: lastNameParts.join(' '),
     phone: '',
-    email: '',
+    email: entry.userEmail || '',
     photoURL: entry.userPhotoUrl,
     role: 'user',
     groupId: entry.groupId,

@@ -1,8 +1,10 @@
-﻿import {
+import {
   collection,
+  deleteDoc,
   doc,
   getDocs,
   query,
+  setDoc,
   where,
   writeBatch,
 } from 'firebase/firestore';
@@ -32,6 +34,7 @@ export interface PersistedLeaderboardEntry {
   groupId: string;
   userId: string;
   userDisplayName?: string;
+  userEmail?: string;
   userPhotoUrl?: string;
   totalPoints: number;
   exactPredictions: number;
@@ -144,8 +147,6 @@ const saveScores = async (scores: ScoreRecord[]): Promise<void> => {
   }
 
   const db = firebaseDb;
-  if (!db) return;
-
   const batch = writeBatch(db);
   scores.forEach((score) => {
     batch.set(doc(db, 'scores', score.id), withoutUndefined(score as ScoreRecord & Record<string, unknown>), { merge: true });
@@ -165,14 +166,17 @@ const getScoresForGroup = async (groupId: string): Promise<ScoreRecord[]> => {
   return snapshot.docs.map((scoreDoc) => scoreDoc.data() as ScoreRecord);
 };
 
-const getUserDisplayData = async (userId: string): Promise<{ userDisplayName: string; userPhotoUrl?: string }> => {
+const getUserDisplayData = async (userId: string): Promise<{ userDisplayName: string; userEmail?: string; userPhotoUrl?: string }> => {
   const profile = await userService.getUserProfile(userId).catch(() => null);
+  const fallbackName = `\u05de\u05e9\u05ea\u05de\u05e9 ${userId.slice(0, 8)}`;
   if (!profile) {
-    return { userDisplayName: userId.slice(0, 8) };
+    return { userDisplayName: fallbackName };
   }
 
+  const fullName = `${profile.firstName} ${profile.lastName}`.trim();
   return {
-    userDisplayName: `${profile.firstName} ${profile.lastName}`.trim() || profile.googleDisplayName || profile.googleEmail,
+    userDisplayName: fullName || profile.googleEmail || profile.googleDisplayName || fallbackName,
+    userEmail: profile.googleEmail || undefined,
     userPhotoUrl: profile.googlePhotoUrl || undefined,
   };
 };
@@ -235,8 +239,6 @@ export const scoringService = {
     }
 
     const db = firebaseDb;
-    if (!db) return leaderboard;
-
     const batch = writeBatch(db);
     leaderboard.forEach((entry) => {
       batch.set(doc(db, 'leaderboards', entry.id), withoutUndefined(entry as PersistedLeaderboardEntry & Record<string, unknown>), { merge: true });
@@ -247,6 +249,79 @@ export const scoringService = {
       documentIds: leaderboard.map((entry) => entry.id),
     });
     return leaderboard;
+  },
+
+  async repairLeaderboardDisplayNames(groupId = DEFAULT_GROUP_ID): Promise<{ updated: number; documentIds: string[] }> {
+    if (!firebaseDb) return { updated: 0, documentIds: [] };
+
+    const leaderboardQuery = query(collection(firebaseDb, 'leaderboards'), where('groupId', '==', groupId));
+    const snapshot = await getDocs(leaderboardQuery);
+    const batch = writeBatch(firebaseDb);
+    const documentIds: string[] = [];
+
+    for (const leaderboardDoc of snapshot.docs) {
+      const entry = leaderboardDoc.data() as PersistedLeaderboardEntry;
+      const displayData = await getUserDisplayData(entry.userId);
+      batch.set(doc(firebaseDb, 'leaderboards', leaderboardDoc.id), withoutUndefined({
+        ...entry,
+        ...displayData,
+        updatedAt: new Date().toISOString(),
+      } as PersistedLeaderboardEntry & Record<string, unknown>), { merge: true });
+      documentIds.push(leaderboardDoc.id);
+    }
+
+    if (documentIds.length > 0) {
+      await batch.commit();
+    }
+
+    return { updated: documentIds.length, documentIds };
+  },
+
+  async cleanupStagingTestScoringArtifacts(groupId = DEFAULT_GROUP_ID, testMatchId = 'M001'): Promise<{
+    scoresDeleted: number;
+    leaderboardsDeleted: number;
+    matchReset: boolean;
+    scoreDocumentIds: string[];
+    leaderboardDocumentIds: string[];
+  }> {
+    if (!firebaseDb) {
+      return { scoresDeleted: 0, leaderboardsDeleted: 0, matchReset: false, scoreDocumentIds: [], leaderboardDocumentIds: [] };
+    }
+
+    const scoresSnapshot = await getDocs(query(collection(firebaseDb, 'scores'), where('groupId', '==', groupId)));
+    const leaderboardSnapshot = await getDocs(query(collection(firebaseDb, 'leaderboards'), where('groupId', '==', groupId)));
+    const scoreDocumentIds = scoresSnapshot.docs.map((scoreDoc) => scoreDoc.id);
+    const leaderboardDocumentIds = leaderboardSnapshot.docs.map((leaderboardDoc) => leaderboardDoc.id);
+
+    await Promise.all([
+      ...scoresSnapshot.docs.map((scoreDoc) => deleteDoc(scoreDoc.ref)),
+      ...leaderboardSnapshot.docs.map((leaderboardDoc) => deleteDoc(leaderboardDoc.ref)),
+    ]);
+
+    const match = await matchService.getMatch(testMatchId);
+    if (match) {
+      await setDoc(doc(firebaseDb, 'matches', testMatchId), withoutUndefined({
+        ...match,
+        matchId: testMatchId,
+        status: 'SCHEDULED',
+        homeScore: null,
+        awayScore: null,
+        scoreA: null,
+        scoreB: null,
+        winnerTeamId: null,
+        qualifiedTeamId: null,
+        sourceUpdatedAt: new Date().toISOString(),
+        dataSource: 'manual',
+      } as unknown as Record<string, unknown>), { merge: true });
+    }
+
+    return {
+      scoresDeleted: scoreDocumentIds.length,
+      leaderboardsDeleted: leaderboardDocumentIds.length,
+      matchReset: Boolean(match),
+      scoreDocumentIds,
+      leaderboardDocumentIds,
+    };
   },
 
   async recalculateScoresForMatch(match: Match, groupId = DEFAULT_GROUP_ID): Promise<ScoreRecord[]> {
@@ -313,5 +388,3 @@ export const scoringService = {
     }
   },
 };
-
-

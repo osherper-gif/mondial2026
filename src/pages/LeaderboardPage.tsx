@@ -26,7 +26,7 @@ export const LeaderboardPage: React.FC = () => {
         if (!active) return;
         setEntries(nextEntries);
         if (nextEntries.length === 0) {
-          setNotice('הדירוג יופיע לאחר שמירת תוצאות למשחקים עם ניחושים.');
+          setNotice('הדירוג יופיע אחרי שמנהל המערכת יזין תוצאות משחקים.');
         }
       } catch {
         if (active) setNotice('לא ניתן לטעון את הדירוג כרגע.');

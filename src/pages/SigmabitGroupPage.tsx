@@ -132,7 +132,7 @@ export const SigmabitGroupPage: React.FC = () => {
               <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-sm)' }}>טוען דירוג...</p>
             ) : top3.length === 0 ? (
               <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-sm)' }}>
-                הדירוג יופיע אחרי חישוב הניקוד הראשון.
+                הדירוג יופיע אחרי שמנהל המערכת יזין תוצאות משחקים.
               </p>
             ) : top3.map((entry, index) => (
               <div key={entry.user.id} style={{

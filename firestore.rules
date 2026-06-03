@@ -217,6 +217,7 @@ service cloud.firestore {
           'groupId',
           'userId',
           'userDisplayName',
+          'userEmail',
           'userPhotoUrl',
           'totalPoints',
           'exactPredictions',
@@ -319,14 +320,14 @@ service cloud.firestore {
         || (signedIn() && resource.data.userId == request.auth.uid)
         || isActiveMemberForGroup(resource.data.groupId);
       allow create, update: if isSuperAdmin() && validScoreShape(scoreId);
-      allow delete: if isSimulationDoc();
+      allow delete: if isSuperAdmin() || isSimulationDoc();
     }
 
     match /leaderboards/{leaderboardId} {
       allow read: if isSuperAdmin()
         || isActiveMemberForGroup(resource.data.groupId);
       allow create, update: if isSuperAdmin() && validLeaderboardShape(leaderboardId);
-      allow delete: if isSimulationDoc();
+      allow delete: if isSuperAdmin() || isSimulationDoc();
     }
 
     match /crowdPredictions/{matchId} {
