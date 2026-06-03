@@ -126,8 +126,10 @@ export const SuperAdminPage: React.FC = () => {
       const result = await scoringService.updateMatchResult(nextMatch, DEFAULT_SIGMABIT_GROUP.id);
       setMatches((current) => current.map((item) => item.id === match.id ? nextMatch : item));
       setNotice(`התוצאה נשמרה, הניקוד והדירוג עודכנו. חושבו ${result.scoresCalculated} רשומות ניקוד ועודכנו ${result.leaderboardRows} שורות דירוג.`);
-    } catch {
-      setNotice('לא ניתן לשמור תוצאה או לחשב ניקוד כרגע.');
+    } catch (error) {
+      console.error('score engine failed', error);
+      const message = error instanceof Error ? error.message : 'שגיאה לא ידועה';
+      setNotice(`לא ניתן לשמור תוצאה או לחשב ניקוד כרגע. ${message}`);
     } finally {
       setBusyMatchId(null);
     }

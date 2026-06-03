@@ -46,6 +46,10 @@ const DEFAULT_GROUP_ID = 'sigmabit';
 const getScoreId = (userId: string, matchId: string) => `${userId}_${matchId}`;
 const getLeaderboardId = (groupId: string, userId: string) => `${groupId}_${userId}`;
 
+const withoutUndefined = <T extends Record<string, unknown>>(value: T): T => (
+  Object.fromEntries(Object.entries(value).filter(([, nestedValue]) => nestedValue !== undefined)) as T
+);
+
 const isFiniteScore = (value: unknown): value is number => (
   typeof value === 'number' && Number.isFinite(value) && Number.isInteger(value) && value >= 0
 );
@@ -134,16 +138,23 @@ const getPredictionsForMatch = async (matchId: string): Promise<Prediction[]> =>
 };
 
 const saveScores = async (scores: ScoreRecord[]): Promise<void> => {
-  if (!firebaseDb || scores.length === 0) return;
+  if (!firebaseDb || scores.length === 0) {
+    console.log('score documents created', { count: 0, documentIds: [] });
+    return;
+  }
 
   const db = firebaseDb;
   if (!db) return;
 
   const batch = writeBatch(db);
   scores.forEach((score) => {
-    batch.set(doc(db, 'scores', score.id), score, { merge: true });
+    batch.set(doc(db, 'scores', score.id), withoutUndefined(score as ScoreRecord & Record<string, unknown>), { merge: true });
   });
   await batch.commit();
+  console.log('score documents created', {
+    count: scores.length,
+    documentIds: scores.map((score) => score.id),
+  });
 };
 
 const getScoresForGroup = async (groupId: string): Promise<ScoreRecord[]> => {
@@ -218,23 +229,46 @@ export const scoringService = {
 
   async recalculateGroupLeaderboard(groupId = DEFAULT_GROUP_ID): Promise<PersistedLeaderboardEntry[]> {
     const leaderboard = await this.calculateLeaderboard(groupId);
-    if (!firebaseDb || leaderboard.length === 0) return leaderboard;
+    if (!firebaseDb || leaderboard.length === 0) {
+      console.log('leaderboard updated', { count: leaderboard.length, documentIds: [] });
+      return leaderboard;
+    }
 
     const db = firebaseDb;
     if (!db) return leaderboard;
 
     const batch = writeBatch(db);
     leaderboard.forEach((entry) => {
-      batch.set(doc(db, 'leaderboards', entry.id), entry, { merge: true });
+      batch.set(doc(db, 'leaderboards', entry.id), withoutUndefined(entry as PersistedLeaderboardEntry & Record<string, unknown>), { merge: true });
     });
     await batch.commit();
+    console.log('leaderboard updated', {
+      count: leaderboard.length,
+      documentIds: leaderboard.map((entry) => entry.id),
+    });
     return leaderboard;
   },
 
   async recalculateScoresForMatch(match: Match, groupId = DEFAULT_GROUP_ID): Promise<ScoreRecord[]> {
-    if (!hasResult(match)) return [];
+    console.log('score calculation started', {
+      groupId,
+      matchId: match.id,
+      status: match.status,
+      homeScore: match.homeScore ?? match.scoreA,
+      awayScore: match.awayScore ?? match.scoreB,
+    });
+
+    if (!hasResult(match)) {
+      console.log('score documents created', { count: 0, documentIds: [], reason: 'match-result-missing' });
+      return [];
+    }
 
     const predictions = await getPredictionsForMatch(match.id);
+    console.log('score calculation started', {
+      groupId,
+      matchId: match.id,
+      predictionsFound: predictions.length,
+    });
     const scores = predictions
       .filter((prediction) => (prediction.groupId || groupId) === groupId)
       .map((prediction) => calculateMatchScore(match, prediction, groupId));
@@ -260,13 +294,23 @@ export const scoringService = {
   },
 
   async updateMatchResult(match: Match, groupId = DEFAULT_GROUP_ID): Promise<{ scoresCalculated: number; leaderboardRows: number }> {
-    await matchService.updateMatch(match);
-    const scores = await this.recalculateScoresForMatch(match, groupId);
-    const leaderboard = await this.recalculateGroupLeaderboard(groupId);
-    return {
-      scoresCalculated: scores.length,
-      leaderboardRows: leaderboard.length,
-    };
+    try {
+      console.log('score calculation started', {
+        action: 'updateMatchResult',
+        groupId,
+        matchId: match.id,
+      });
+      await matchService.updateMatch(match);
+      const scores = await this.recalculateScoresForMatch(match, groupId);
+      const leaderboard = await this.recalculateGroupLeaderboard(groupId);
+      return {
+        scoresCalculated: scores.length,
+        leaderboardRows: leaderboard.length,
+      };
+    } catch (error) {
+      console.error('score engine failed', error);
+      throw error;
+    }
   },
 };
 
