@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
@@ -34,7 +34,7 @@ export const GroupAdminPage: React.FC = () => {
       const nextMemberships = await groupService.listMembershipsByGroup(DEFAULT_SIGMABIT_GROUP.id);
       setMemberships(nextMemberships);
     } catch {
-      setNotice('׳׳ ׳ ׳™׳×׳ ׳׳˜׳¢׳•׳ ׳׳× ׳¨׳©׳™׳׳× ׳”׳—׳‘׳¨׳™׳ ׳›׳¨׳’׳¢.');
+      setNotice('לא ניתן לטעון את רשימת החברים כרגע.');
     } finally {
       setLoading(false);
     }
@@ -53,7 +53,7 @@ export const GroupAdminPage: React.FC = () => {
       && (nextMembership.status !== 'ACTIVE' || nextMembership.role !== 'GROUP_ADMIN')
       && activeAdminCount <= 1
     ) {
-      setNotice('׳׳™ ׳׳₪׳©׳¨ ׳׳”׳¡׳™׳¨ ׳׳• ׳׳”׳•׳¨׳™׳“ ׳”׳¨׳©׳׳” ׳׳”׳׳“׳׳™׳ ׳”׳׳—׳¨׳•׳ ׳©׳ ׳”׳§׳‘׳•׳¦׳”.');
+      setNotice('אי אפשר להסיר או להוריד הרשאה מהאדמין האחרון של הקבוצה.');
       return;
     }
 
@@ -65,7 +65,7 @@ export const GroupAdminPage: React.FC = () => {
       setMemberships((current) => current.map((item) => item.id === membership.id ? nextMembership : item));
       setNotice(successMessage);
     } catch {
-      setNotice('׳”׳₪׳¢׳•׳׳” ׳׳ ׳”׳•׳©׳׳׳”. ׳™׳™׳×׳›׳ ׳©׳׳™׳ ׳”׳¨׳©׳׳” ׳׳×׳׳™׳׳” ׳׳• ׳©׳”׳—׳™׳‘׳•׳¨ ׳׳™׳ ׳• ׳–׳׳™׳.');
+      setNotice('הפעולה לא הושלמה. ייתכן שאין הרשאה מתאימה או שהחיבור אינו זמין.');
     } finally {
       setBusyMembershipId(null);
     }
@@ -82,7 +82,7 @@ export const GroupAdminPage: React.FC = () => {
             <p style={{ fontWeight: 800, color: 'var(--color-text-primary)' }}>{getMemberName(membership)}</p>
             <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-xs)', marginTop: 2 }}>{getMemberEmail(membership)}</p>
             <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-xs)', marginTop: 2 }}>
-              ׳”׳¦׳˜׳¨׳£: {new Date(membership.joinedAt).toLocaleDateString('he-IL')}
+              הצטרף: {new Date(membership.joinedAt).toLocaleDateString('he-IL')}
             </p>
           </div>
           <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
@@ -100,28 +100,28 @@ export const GroupAdminPage: React.FC = () => {
           marginTop: 'var(--space-4)',
         }}>
           {membership.status === 'PENDING' && (
-            <Button size="sm" loading={busy} onClick={() => updateMembership(membership, { status: 'ACTIVE', approvedBy: 'group-admin' }, '׳”׳׳©׳×׳׳© ׳׳•׳©׳¨.')}>
-              ׳׳©׳¨ ׳”׳¦׳˜׳¨׳₪׳•׳×
+            <Button size="sm" loading={busy} onClick={() => updateMembership(membership, { status: 'ACTIVE', approvedBy: 'group-admin' }, 'המשתמש אושר.')}>
+              אשר הצטרפות
             </Button>
           )}
           {membership.status !== 'BLOCKED' && (
-            <Button size="sm" variant="danger" loading={busy} onClick={() => updateMembership(membership, { status: 'BLOCKED' }, '׳”׳׳©׳×׳׳© ׳ ׳—׳¡׳ ׳׳”׳§׳‘׳•׳¦׳”.')}>
-              ׳—׳¡׳•׳ ׳׳©׳×׳׳©
+            <Button size="sm" variant="danger" loading={busy} onClick={() => updateMembership(membership, { status: 'BLOCKED' }, 'המשתמש נחסם מהקבוצה.')}>
+              חסום משתמש
             </Button>
           )}
           {membership.status !== 'PENDING' && (
-            <Button size="sm" variant="secondary" loading={busy} onClick={() => updateMembership(membership, { status: 'PENDING' }, '׳”׳׳©׳×׳׳© ׳”׳•׳—׳–׳¨ ׳׳׳¦׳‘ ׳”׳׳×׳ ׳”.')}>
-              ׳”׳¡׳¨ ׳׳”׳§׳‘׳•׳¦׳”
+            <Button size="sm" variant="secondary" loading={busy} onClick={() => updateMembership(membership, { status: 'PENDING' }, 'המשתמש הוחזר למצב המתנה.')}>
+              הסר משתמש
             </Button>
           )}
           {membership.status === 'ACTIVE' && !isAdmin && (
-            <Button size="sm" variant="secondary" loading={busy} onClick={() => updateMembership(membership, { role: 'GROUP_ADMIN' }, '׳”׳׳©׳×׳׳© ׳”׳•׳’׳“׳¨ ׳›׳׳ ׳”׳ ׳§׳‘׳•׳¦׳”.')}>
-              ׳”׳₪׳•׳ ׳׳׳“׳׳™׳ ׳§׳‘׳•׳¦׳”
+            <Button size="sm" variant="secondary" loading={busy} onClick={() => updateMembership(membership, { role: 'GROUP_ADMIN' }, 'המשתמש הוגדר כמנהל קבוצה.')}>
+              הפוך לאדמין קבוצה
             </Button>
           )}
           {membership.status === 'ACTIVE' && isAdmin && (
-            <Button size="sm" variant="secondary" loading={busy} onClick={() => updateMembership(membership, { role: 'USER' }, '׳”׳¨׳©׳׳× ׳”׳ ׳™׳”׳•׳ ׳”׳•׳¡׳¨׳”.')}>
-              ׳”׳•׳¨׳“ ׳-USER
+            <Button size="sm" variant="secondary" loading={busy} onClick={() => updateMembership(membership, { role: 'USER' }, 'הרשאת הניהול הוסרה.')}>
+              הורד למשתמש רגיל
             </Button>
           )}
         </div>
@@ -133,10 +133,10 @@ export const GroupAdminPage: React.FC = () => {
     <div className="page-wrapper animate-fade-in">
       <div style={{ marginBottom: 'var(--space-5)' }}>
         <h1 style={{ fontWeight: 800, fontSize: 'var(--font-size-xl)', marginBottom: 'var(--space-2)' }}>
-          ׳ ׳™׳”׳•׳ ׳§׳‘׳•׳¦׳× {DEFAULT_SIGMABIT_GROUP.name}
+          ניהול קבוצת {DEFAULT_SIGMABIT_GROUP.name}
         </h1>
         <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-sm)' }}>
-          ׳¨׳§ Super Admin ׳׳• Group Admin ׳™׳›׳•׳׳™׳ ׳׳ ׳”׳ ׳§׳‘׳•׳¦׳” ׳–׳•.
+          רק Super Admin או Group Admin יכולים לנהל קבוצה זו.
         </p>
       </div>
 
@@ -149,42 +149,42 @@ export const GroupAdminPage: React.FC = () => {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 'var(--space-3)', marginBottom: 'var(--space-5)' }}>
         <Card style={{ textAlign: 'center', padding: 'var(--space-3)' }}>
           <strong style={{ color: 'var(--color-green-primary)', fontSize: 'var(--font-size-xl)' }}>{activeMembers.length}</strong>
-          <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-xs)' }}>׳—׳‘׳¨׳™׳ ׳₪׳¢׳™׳׳™׳</p>
+          <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-xs)' }}>חברים פעילים</p>
         </Card>
         <Card style={{ textAlign: 'center', padding: 'var(--space-3)' }}>
           <strong style={{ color: 'var(--color-warning)', fontSize: 'var(--font-size-xl)' }}>{pendingMembers.length}</strong>
-          <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-xs)' }}>׳‘׳§׳©׳•׳× ׳׳׳×׳™׳ ׳•׳×</p>
+          <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-xs)' }}>בקשות ממתינות</p>
         </Card>
         <Card style={{ textAlign: 'center', padding: 'var(--space-3)' }}>
           <strong style={{ color: 'var(--color-text-primary)', fontSize: 'var(--font-size-xl)' }}>{activeAdminCount}</strong>
-          <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-xs)' }}>׳׳“׳׳™׳ ׳™׳ ׳₪׳¢׳™׳׳™׳</p>
+          <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-xs)' }}>אדמינים פעילים</p>
         </Card>
       </div>
 
       {loading ? (
         <Card>
-          <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-sm)' }}>׳˜׳•׳¢׳ ׳—׳‘׳¨׳™׳...</p>
+          <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-sm)' }}>טוען חברים...</p>
         </Card>
       ) : (
         <div style={{ display: 'grid', gap: 'var(--space-6)' }}>
           <section>
             <h2 style={{ fontWeight: 800, fontSize: 'var(--font-size-md)', marginBottom: 'var(--space-3)' }}>
-              ׳‘׳§׳©׳•׳× ׳׳׳×׳™׳ ׳•׳×
+              בקשות ממתינות
             </h2>
             <div style={{ display: 'grid', gap: 'var(--space-3)' }}>
               {pendingMembers.length ? pendingMembers.map(renderMembershipCard) : (
-                <Card><p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-sm)' }}>׳׳™׳ ׳‘׳§׳©׳•׳× ׳׳׳×׳™׳ ׳•׳×.</p></Card>
+                <Card><p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-sm)' }}>אין בקשות ממתינות.</p></Card>
               )}
             </div>
           </section>
 
           <section>
             <h2 style={{ fontWeight: 800, fontSize: 'var(--font-size-md)', marginBottom: 'var(--space-3)' }}>
-              ׳—׳‘׳¨׳™׳ ׳₪׳¢׳™׳׳™׳
+              חברים פעילים
             </h2>
             <div style={{ display: 'grid', gap: 'var(--space-3)' }}>
               {activeMembers.length ? activeMembers.map(renderMembershipCard) : (
-                <Card><p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-sm)' }}>׳׳™׳ ׳—׳‘׳¨׳™׳ ׳₪׳¢׳™׳׳™׳ ׳׳”׳¦׳’׳”.</p></Card>
+                <Card><p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-sm)' }}>אין חברים פעילים להצגה.</p></Card>
               )}
             </div>
           </section>
@@ -192,7 +192,7 @@ export const GroupAdminPage: React.FC = () => {
           {blockedMembers.length > 0 && (
             <section>
               <h2 style={{ fontWeight: 800, fontSize: 'var(--font-size-md)', marginBottom: 'var(--space-3)' }}>
-                ׳׳©׳×׳׳©׳™׳ ׳—׳¡׳•׳׳™׳
+                משתמשים חסומים
               </h2>
               <div style={{ display: 'grid', gap: 'var(--space-3)' }}>
                 {blockedMembers.map(renderMembershipCard)}
@@ -204,4 +204,3 @@ export const GroupAdminPage: React.FC = () => {
     </div>
   );
 };
-
