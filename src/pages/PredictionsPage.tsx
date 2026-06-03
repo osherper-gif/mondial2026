@@ -26,7 +26,7 @@ const GROUP_LABELS = GROUP_KEYS.map((groupKey) => `בית ${groupKey}`);
 const FILTER_OPTIONS = [
   { value: 'all', label: 'הכל' },
   { value: 'open', label: 'פתוחים' },
-  { value: 'upcoming', label: 'בקרוב' },
+  { value: 'upcoming', label: 'עתידיים' },
   ...GROUP_KEYS.map((groupKey) => ({ value: `group-${groupKey}`, label: `בית ${groupKey}` })),
   { value: 'knockout', label: 'נוקאאוט' },
 ] as const;
@@ -78,7 +78,7 @@ const formatDate = (iso: string) => new Date(iso).toLocaleDateString('he-IL', {
 
 const getTeamLabel = (team: Team) => /^Winner |^Loser |^TBD$/.test(team.name)
   ? 'זהות הנבחרת תיקבע בהמשך'
-  : (team.displayNameHe || team.name || 'נתון זה אינו זמין כרגע');
+  : (team.displayNameHe || team.name || 'מידע מקומי מוגבל');
 
 const getMatchGroupLabel = (match: Match): string | null => match.group?.replace('Group ', 'בית ') || null;
 
@@ -271,7 +271,7 @@ export const PredictionsPage: React.FC = () => {
     const locked = isLockedByDeadline(match, now);
     if (locked || match.status === 'LOCKED') return { value: 'locked' as const, label: 'נעול', variant: 'muted' as const, disabled: true };
     if (match.status === 'upcoming') {
-      return { value: 'upcoming' as const, label: 'בקרוב', variant: 'warning' as const, disabled: true };
+      return { value: 'upcoming' as const, label: 'עתידיים', variant: 'warning' as const, disabled: true };
     }
     return { value: 'open' as const, label: 'פתוח לניחוש', variant: 'success' as const, disabled: false };
   };
@@ -618,11 +618,11 @@ const TeamIntelligenceBlock: React.FC<{
         </p>
       ) : (
         <div style={{ display: 'grid', gap: 'var(--space-2)' }}>
-          <InfoRow label="FIFA ranking" value={intelligence.fifaRanking ? `מקום ${intelligence.fifaRanking}` : 'נתון זה אינו זמין כרגע'} />
+          <InfoRow label="FIFA ranking" value={intelligence.fifaRanking ? `מקום ${intelligence.fifaRanking}` : 'מידע מקומי מוגבל'} />
           <FormVisual lastFive={intelligence.lastFive} teamName={team.name} />
           <KeyPlayersBlock teamName={team.name} />
-          <InfoRow label="שערי זכות" value={intelligence.goalsFor !== null ? String(intelligence.goalsFor) : 'נתון זה אינו זמין כרגע'} />
-          <InfoRow label="שערי חובה" value={intelligence.goalsAgainst !== null ? String(intelligence.goalsAgainst) : 'נתון זה אינו זמין כרגע'} />
+          <InfoRow label="שערי זכות" value={intelligence.goalsFor !== null ? String(intelligence.goalsFor) : 'מידע מקומי מוגבל'} />
+          <InfoRow label="שערי חובה" value={intelligence.goalsAgainst !== null ? String(intelligence.goalsAgainst) : 'מידע מקומי מוגבל'} />
         </div>
       )}
     </div>
@@ -655,7 +655,7 @@ const FormVisual: React.FC<{ lastFive: string[]; teamName: string }> = ({ lastFi
           <span style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-xs)' }}>ירוק ניצחון · לבן תיקו · אדום הפסד</span>
         </div>
       ) : (
-        <p style={{ color: 'var(--color-text-primary)', fontSize: 'var(--font-size-sm)' }}>נתון זה אינו זמין כרגע</p>
+        <p style={{ color: 'var(--color-text-primary)', fontSize: 'var(--font-size-sm)' }}>מידע מקומי מוגבל</p>
       )}
     </div>
   );
@@ -674,7 +674,7 @@ const KeyPlayersBlock: React.FC<{ teamName: string }> = ({ teamName }) => {
           <p style={{ color: 'var(--color-text-primary)', fontSize: 'var(--font-size-sm)' }}>שחקן בולט: {players.standout}</p>
         </div>
       ) : (
-        <p style={{ color: 'var(--color-text-primary)', fontSize: 'var(--font-size-sm)' }}>נתון זה אינו זמין כרגע</p>
+        <p style={{ color: 'var(--color-text-primary)', fontSize: 'var(--font-size-sm)' }}>מידע מקומי מוגבל</p>
       )}
     </div>
   );
@@ -734,3 +734,4 @@ const InfoRow: React.FC<{ label: string; value: string }> = ({ label, value }) =
     <p style={{ color: 'var(--color-text-primary)', fontSize: 'var(--font-size-sm)', lineHeight: 1.5 }}>{value}</p>
   </div>
 );
+

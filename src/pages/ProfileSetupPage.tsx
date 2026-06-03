@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
 import { useApp } from '../app/AppContext';
 import { isSuperAdminEmail } from '../config/superAdmin';
-import { MOCK_CURRENT_USER } from '../mock/data';
 import type { UserProfile } from '../domain/user';
 import { userService } from '../services/userService';
 import { routePaths } from '../routes/routePaths';
@@ -22,7 +21,7 @@ export const ProfileSetupPage: React.FC = () => {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
-  const displayUser = currentUser ?? MOCK_CURRENT_USER;
+  const displayUser = currentUser;
 
   const validate = () => {
     const e: Record<string,string> = {};
@@ -39,7 +38,11 @@ export const ProfileSetupPage: React.FC = () => {
     if (Object.keys(errs).length) { setErrors(errs); return; }
     setLoading(true);
 
-    const userForProfile = currentUser ?? MOCK_CURRENT_USER;
+    const userForProfile = currentUser;
+    if (!userForProfile) {
+      navigate(routePaths.landing, { replace: true });
+      return;
+    }
     const uid = userForProfile.uid ?? userForProfile.id;
 
     if (!uid) {
@@ -89,6 +92,10 @@ export const ProfileSetupPage: React.FC = () => {
       setLoading(false);
     }
   };
+
+  if (!displayUser) {
+    return <Navigate to={routePaths.landing} replace />;
+  }
 
   const field = (key: keyof typeof form, label: string, type='text', placeholder='') => (
     <div style={{ marginBottom: 'var(--space-4)' }}>

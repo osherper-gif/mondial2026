@@ -1,12 +1,14 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
 import { Countdown } from '../components/Countdown';
 import { Badge } from '../components/Badge';
-import { OPENING_MATCH_DATE } from '../mock/data';
+import { WORLD_CUP_2026_MATCHES } from '../data/tournament2026';
 import { useApp } from '../app/AppContext';
 import { routePaths } from '../routes/routePaths';
+
+const OPENING_MATCH_DATE = new Date(WORLD_CUP_2026_MATCHES[0].kickoffAt || WORLD_CUP_2026_MATCHES[0].dateTime);
 
 export const LandingPage: React.FC = () => {
   const navigate = useNavigate();
@@ -45,7 +47,7 @@ export const LandingPage: React.FC = () => {
           pointerEvents:'none' }} />
 
         <div style={{ marginBottom: 'var(--space-4)', animation: 'fadeIn 0.5s ease' }}>
-          <span style={{ fontSize: 72, display: 'block', marginBottom: 'var(--space-2)' }}>⚽</span>
+          <span style={{ fontSize: 72, display: 'block', marginBottom: 'var(--space-2)' }}>ג½</span>
           <h1 style={{
             fontSize: 'var(--font-size-4xl)',
             fontWeight: 800,
@@ -55,37 +57,37 @@ export const LandingPage: React.FC = () => {
             letterSpacing: '-1px',
             lineHeight: 1.1,
             marginBottom: 'var(--space-2)',
-          }}>מונדיאל 2026</h1>
+          }}>׳׳•׳ ׳“׳™׳׳ 2026</h1>
           <div style={{ display:'flex', gap:'var(--space-2)', justifyContent:'center', flexWrap:'wrap', marginBottom:'var(--space-4)' }}>
-            <Badge variant="success">🇺🇸 ארה"ב</Badge>
-            <Badge variant="success">🇨🇦 קנדה</Badge>
-            <Badge variant="success">🇲🇽 מקסיקו</Badge>
+            <Badge variant="success">נ‡÷נ‡¸ ׳׳¨׳”"׳‘</Badge>
+            <Badge variant="success">נ‡¨נ‡¦ ׳§׳ ׳“׳”</Badge>
+            <Badge variant="success">נ‡²נ‡½ ׳׳§׳¡׳™׳§׳•</Badge>
           </div>
           <p style={{
             fontSize: 'var(--font-size-lg)',
             color: 'var(--color-text-secondary)',
             fontWeight: 500,
             lineHeight: 1.5,
-          }}>ניחושים. כיף קבוצתי. ללא כסף.</p>
+          }}>׳ ׳™׳—׳•׳©׳™׳. ׳›׳™׳£ ׳§׳‘׳•׳¦׳×׳™. ׳׳׳ ׳›׳¡׳£.</p>
         </div>
 
         {/* CTA */}
         <div style={{ display:'flex', flexDirection:'column', gap:'var(--space-3)', maxWidth:320, margin:'0 auto var(--space-8)' }}>
-          <Button size="lg" fullWidth onClick={handleLogin} loading={loading} icon="🔑">
-            כניסה עם Google
+          <Button size="lg" fullWidth onClick={handleLogin} loading={loading} icon="נ”‘">
+            ׳›׳ ׳™׳¡׳” ׳¢׳ Google
           </Button>
         </div>
 
         {/* How it works */}
         <Card style={{ maxWidth: 400, margin: '0 auto var(--space-6)', textAlign: 'right' }}>
           <h3 style={{ color:'var(--color-green-primary)', fontWeight:700, marginBottom:'var(--space-4)', fontSize:'var(--font-size-lg)' }}>
-            🎯 איך משתתפים?
+            נ¯ ׳׳™׳ ׳׳©׳×׳×׳₪׳™׳?
           </h3>
           {[
-            { icon:'1️⃣', text:'נכנסים עם חשבון Google' },
-            { icon:'2️⃣', text:'מצטרפים לקבוצת סיגמאביט' },
-            { icon:'3️⃣', text:'מנחשים תוצאות לפני המשחקים' },
-            { icon:'4️⃣', text:'נכנסים לאזור הקבוצה אחרי ההצטרפות' },
+            { icon:'1ן¸גƒ£', text:'׳ ׳›׳ ׳¡׳™׳ ׳¢׳ ׳—׳©׳‘׳•׳ Google' },
+            { icon:'2ן¸גƒ£', text:'׳׳¦׳˜׳¨׳₪׳™׳ ׳׳§׳‘׳•׳¦׳× ׳¡׳™׳’׳׳׳‘׳™׳˜' },
+            { icon:'3ן¸גƒ£', text:'׳׳ ׳—׳©׳™׳ ׳×׳•׳¦׳׳•׳× ׳׳₪׳ ׳™ ׳”׳׳©׳—׳§׳™׳' },
+            { icon:'4ן¸גƒ£', text:'׳ ׳›׳ ׳¡׳™׳ ׳׳׳–׳•׳¨ ׳”׳§׳‘׳•׳¦׳” ׳׳—׳¨׳™ ׳”׳”׳¦׳˜׳¨׳₪׳•׳×' },
           ].map(({ icon, text }) => (
             <div key={text} style={{ display:'flex', gap:'var(--space-3)', alignItems:'center', marginBottom:'var(--space-3)' }}>
               <span style={{ fontSize:20 }}>{icon}</span>
@@ -98,10 +100,10 @@ export const LandingPage: React.FC = () => {
       {/* Countdown */}
       <section style={{ padding: '0 var(--space-6) var(--space-8)', textAlign:'center' }}>
         <h2 style={{ color:'var(--color-text-secondary)', fontWeight:600, marginBottom:'var(--space-4)', fontSize:'var(--font-size-md)', textTransform:'uppercase', letterSpacing:1 }}>
-          ⏱ עד משחק הפתיחה
+          ג± ׳¢׳“ ׳׳©׳—׳§ ׳”׳₪׳×׳™׳—׳”
         </h2>
         <p style={{ color:'var(--color-text-muted)', fontSize:'var(--font-size-sm)', marginBottom:'var(--space-4)' }}>
-          מקסיקו 🇲🇽 נגד ארה"ב 🇺🇸 — 11 ביוני 2026
+          ׳׳§׳¡׳™׳§׳• נ‡²נ‡½ ׳ ׳’׳“ ׳׳¨׳”"׳‘ נ‡÷נ‡¸ ג€” 11 ׳‘׳™׳•׳ ׳™ 2026
         </p>
         <Countdown targetDate={OPENING_MATCH_DATE} />
       </section>
@@ -109,20 +111,20 @@ export const LandingPage: React.FC = () => {
       {/* Public match teaser */}
       <section style={{ padding: '0 var(--space-6) var(--space-8)' }}>
         <h2 style={{ color:'var(--color-text-secondary)', fontWeight:600, marginBottom:'var(--space-4)', fontSize:'var(--font-size-md)', textTransform:'uppercase', letterSpacing:1, textAlign:'center' }}>
-          🔥 משחקים מאתגרים לניחוש
+          נ”¥ ׳׳©׳—׳§׳™׳ ׳׳׳×׳’׳¨׳™׳ ׳׳ ׳™׳—׳•׳©
         </h2>
         <Card style={{ maxWidth:400, margin:'0 auto' }}>
           {[
-            'משחק פתיחה: מקסיקו נגד דרום קוריאה',
-            'משחק עם פוטנציאל להפתעה',
-            'ניחוש השבוע ייפתח בקרוב',
+            '׳׳©׳—׳§ ׳₪׳×׳™׳—׳”: ׳׳§׳¡׳™׳§׳• ׳ ׳’׳“ ׳“׳¨׳•׳ ׳§׳•׳¨׳™׳׳”',
+            '׳׳©׳—׳§ ׳¢׳ ׳₪׳•׳˜׳ ׳¦׳™׳׳ ׳׳”׳₪׳×׳¢׳”',
+            '׳ ׳™׳—׳•׳© ׳”׳©׳‘׳•׳¢ ׳™׳™׳₪׳×׳— ׳‘׳§׳¨׳•׳‘',
           ].map((text, i) => (
             <div key={text} style={{
               display:'flex', alignItems:'center', gap:'var(--space-3)',
               padding:'var(--space-3) 0',
               borderBottom: i < 2 ? '1px solid var(--color-border)' : 'none',
             }}>
-              <span style={{ fontSize:22 }}>{i === 0 ? '⚽' : i === 1 ? '✨' : '⏳'}</span>
+              <span style={{ fontSize:22 }}>{i === 0 ? 'ג½' : i === 1 ? 'ג¨' : 'ג³'}</span>
               <div style={{ flex:1 }}>
                 <div style={{ fontWeight:600, color:'var(--color-text-primary)' }}>
                   {text}
@@ -131,7 +133,7 @@ export const LandingPage: React.FC = () => {
             </div>
           ))}
           <p style={{ textAlign:'center', color:'var(--color-text-muted)', fontSize:'var(--font-size-sm)', marginTop:'var(--space-3)' }}>
-            אזור הקבוצה יוצג לאחר התחברות והצטרפות לקבוצה
+            ׳׳–׳•׳¨ ׳”׳§׳‘׳•׳¦׳” ׳™׳•׳¦׳’ ׳׳׳—׳¨ ׳”׳×׳—׳‘׳¨׳•׳× ׳•׳”׳¦׳˜׳¨׳₪׳•׳× ׳׳§׳‘׳•׳¦׳”
           </p>
         </Card>
       </section>
@@ -144,18 +146,18 @@ export const LandingPage: React.FC = () => {
             background:'none', color:'var(--color-text-muted)',
             fontSize:'var(--font-size-sm)', textDecoration:'underline', cursor:'pointer',
           }}>
-          📜 תקנון ותנאי שימוש {termsOpen ? '▲' : '▼'}
+          נ“ ׳×׳§׳ ׳•׳ ׳•׳×׳ ׳׳™ ׳©׳™׳׳•׳© {termsOpen ? 'ג–²' : 'ג–¼'}
         </button>
         {termsOpen && (
           <Card style={{ maxWidth:400, margin:'var(--space-4) auto 0', textAlign:'right' }}>
-            <h4 style={{ color:'var(--color-green-primary)', marginBottom:'var(--space-3)', fontWeight:700 }}>תקנון קצר</h4>
+            <h4 style={{ color:'var(--color-green-primary)', marginBottom:'var(--space-3)', fontWeight:700 }}>׳×׳§׳ ׳•׳ ׳§׳¦׳¨</h4>
             {[
-              '✅ האפליקציה היא לשם כיף חברתי בלבד',
-              '🚫 אין הימורים בכסף ואין פרסים כספיים',
-              '🚫 אין עסקאות פיננסיות מכל סוג',
-              '✅ ניחושים הם חופשיים לחלוטין',
-              '✅ ההשתתפות היא חברתית בלבד וללא תמורה',
-              '✅ המשתתפים הסכימו לתנאי השימוש',
+              'ג… ׳”׳׳₪׳׳™׳§׳¦׳™׳” ׳”׳™׳ ׳׳©׳ ׳›׳™׳£ ׳—׳‘׳¨׳×׳™ ׳‘׳׳‘׳“',
+              'נ« ׳׳™׳ ׳”׳™׳׳•׳¨׳™׳ ׳‘׳›׳¡׳£ ׳•׳׳™׳ ׳₪׳¨׳¡׳™׳ ׳›׳¡׳₪׳™׳™׳',
+              'נ« ׳׳™׳ ׳¢׳¡׳§׳׳•׳× ׳₪׳™׳ ׳ ׳¡׳™׳•׳× ׳׳›׳ ׳¡׳•׳’',
+              'ג… ׳ ׳™׳—׳•׳©׳™׳ ׳”׳ ׳—׳•׳₪׳©׳™׳™׳ ׳׳—׳׳•׳˜׳™׳',
+              'ג… ׳”׳”׳©׳×׳×׳₪׳•׳× ׳”׳™׳ ׳—׳‘׳¨׳×׳™׳× ׳‘׳׳‘׳“ ׳•׳׳׳ ׳×׳׳•׳¨׳”',
+              'ג… ׳”׳׳©׳×׳×׳₪׳™׳ ׳”׳¡׳›׳™׳׳• ׳׳×׳ ׳׳™ ׳”׳©׳™׳׳•׳©',
             ].map(t => (
               <p key={t} style={{ color:'var(--color-text-secondary)', fontSize:'var(--font-size-sm)', marginBottom:'var(--space-2)' }}>{t}</p>
             ))}
@@ -165,3 +167,4 @@ export const LandingPage: React.FC = () => {
     </div>
   );
 };
+

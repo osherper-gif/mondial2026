@@ -1,11 +1,11 @@
 import {
   addDoc,
   collection,
+  doc,
   getDocs,
   query,
   updateDoc,
   where,
-  doc,
 } from 'firebase/firestore';
 import { firebaseDb } from './firebase';
 
@@ -19,83 +19,58 @@ export interface GroupMessage {
   status: 'ACTIVE' | 'DELETED';
 }
 
-let mockMessages: GroupMessage[] = [
-  {
-    id: 'msg-1',
-    groupId: 'sigmabit',
-    userId: 'system',
-    authorName: 'מערכת',
-    message: 'ברוכים הבאים לאזור הודעות הקבוצה. בשלב MVP ההודעות נשמרות בזיכרון בלבד.',
-    createdAt: new Date('2026-06-01T09:00:00.000Z').toISOString(),
-    status: 'ACTIVE',
-  },
-];
+const requireDb = () => {
+  if (!firebaseDb) {
+    throw new Error('Firestore is required for group messages.');
+  }
+
+  return firebaseDb;
+};
 
 export const groupMessagesService = {
   async listMessages(groupId: string): Promise<GroupMessage[]> {
-    if (firebaseDb) {
-      const messagesQuery = query(
-        collection(firebaseDb, 'groupMessages'),
-        where('groupId', '==', groupId),
-        where('status', '==', 'ACTIVE'),
-      );
-      const snapshot = await getDocs(messagesQuery);
-      return snapshot.docs.map((messageDoc) => {
-        const data = messageDoc.data() as Omit<GroupMessage, 'id'> & { createdAt?: unknown };
-        const rawCreatedAt = data.createdAt as { toDate?: () => Date } | string | undefined;
-        const createdAt = typeof rawCreatedAt === 'string'
-          ? rawCreatedAt
-          : rawCreatedAt?.toDate?.().toISOString() || new Date().toISOString();
+    const db = requireDb();
+    const messagesQuery = query(
+      collection(db, 'groupMessages'),
+      where('groupId', '==', groupId),
+      where('status', '==', 'ACTIVE'),
+    );
+    const snapshot = await getDocs(messagesQuery);
 
-        return {
-          ...data,
-          id: messageDoc.id,
-          createdAt,
-        } as GroupMessage;
-      }).sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-    }
+    return snapshot.docs.map((messageDoc) => {
+      const data = messageDoc.data() as Omit<GroupMessage, 'id'> & { createdAt?: unknown };
+      const rawCreatedAt = data.createdAt as { toDate?: () => Date } | string | undefined;
+      const createdAt = typeof rawCreatedAt === 'string'
+        ? rawCreatedAt
+        : rawCreatedAt?.toDate?.().toISOString() || new Date().toISOString();
 
-    return mockMessages
-      .filter((message) => message.groupId === groupId && message.status === 'ACTIVE')
-      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+      return {
+        ...data,
+        id: messageDoc.id,
+        createdAt,
+      } as GroupMessage;
+    }).sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
   },
 
   async createMessage(message: Omit<GroupMessage, 'id' | 'createdAt' | 'status'>): Promise<GroupMessage> {
-    if (firebaseDb) {
-      const createdAt = new Date().toISOString();
-      const docRef = await addDoc(collection(firebaseDb, 'groupMessages'), {
-        ...message,
-        createdAt,
-        status: 'ACTIVE',
-      });
-
-      return {
-        ...message,
-        id: docRef.id,
-        createdAt,
-        status: 'ACTIVE',
-      };
-    }
-
-    const nextMessage: GroupMessage = {
+    const db = requireDb();
+    const createdAt = new Date().toISOString();
+    const docRef = await addDoc(collection(db, 'groupMessages'), {
       ...message,
-      id: `msg-${Date.now()}`,
-      createdAt: new Date().toISOString(),
+      createdAt,
+      status: 'ACTIVE',
+    });
+
+    return {
+      ...message,
+      id: docRef.id,
+      createdAt,
       status: 'ACTIVE',
     };
-
-    mockMessages = [nextMessage, ...mockMessages];
-    return nextMessage;
   },
 
   async deleteMessage(messageId: string): Promise<void> {
-    if (firebaseDb) {
-      await updateDoc(doc(firebaseDb, 'groupMessages', messageId), { status: 'DELETED' });
-      return;
-    }
-
-    mockMessages = mockMessages.map((message) =>
-      message.id === messageId ? { ...message, status: 'DELETED' } : message,
-    );
+    const db = requireDb();
+    await updateDoc(doc(db, 'groupMessages', messageId), { status: 'DELETED' });
   },
 };
