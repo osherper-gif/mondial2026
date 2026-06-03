@@ -46,11 +46,13 @@ export const AppRoutes: React.FC = () => {
     routePaths.sigmabitGroupMessages,
     routePaths.sigmabitGroupPredictions,
     routePaths.sigmabitGroupLeaderboard,
+    routePaths.sigmabitGroupRules,
     routePaths.gniveiHadaatGroup,
     routePaths.gniveiHadaatGroupAdmin,
     routePaths.gniveiHadaatGroupMessages,
     routePaths.gniveiHadaatGroupPredictions,
     routePaths.gniveiHadaatGroupLeaderboard,
+    routePaths.gniveiHadaatGroupRules,
     routePaths.predictions,
     routePaths.leaderboard,
     routePaths.rules,
@@ -80,10 +82,12 @@ export const AppRoutes: React.FC = () => {
           <Route path={routePaths.sigmabitGroupMessages} element={withProtectedRoute(<GroupMessagesPage groupId="sigmabit" />)} />
           <Route path={routePaths.sigmabitGroupPredictions} element={withProtectedRoute(<PredictionsPage groupId="sigmabit" />)} />
           <Route path={routePaths.sigmabitGroupLeaderboard} element={withProtectedRoute(<LeaderboardPage groupId="sigmabit" />)} />
+          <Route path={routePaths.sigmabitGroupRules} element={withProtectedRoute(<RulesPage />)} />
           <Route path={routePaths.gniveiHadaatGroup} element={withProtectedRoute(<SigmabitGroupPage groupId="gnivei-hadaat" />)} />
           <Route path={routePaths.gniveiHadaatGroupMessages} element={withProtectedRoute(<GroupMessagesPage groupId="gnivei-hadaat" />)} />
           <Route path={routePaths.gniveiHadaatGroupPredictions} element={withProtectedRoute(<PredictionsPage groupId="gnivei-hadaat" />)} />
           <Route path={routePaths.gniveiHadaatGroupLeaderboard} element={withProtectedRoute(<LeaderboardPage groupId="gnivei-hadaat" />)} />
+          <Route path={routePaths.gniveiHadaatGroupRules} element={withProtectedRoute(<RulesPage />)} />
           <Route path={routePaths.home} element={withProtectedRoute(<HomePage />)} />
           <Route path={routePaths.predictions} element={withProtectedRoute(<PredictionsPage />)} />
           <Route path={routePaths.leaderboard} element={withProtectedRoute(<LeaderboardPage />)} />

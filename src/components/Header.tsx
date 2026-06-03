@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useApp } from '../app/AppContext';
 import { appEnv, isProduction } from '../config/appEnv';
+import { getCurrentGroupIdFromPath, getGroupRoutes } from '../routes/groupRouteUtils';
 import { routePaths } from '../routes/routePaths';
 
 interface HeaderProps {
@@ -40,6 +41,11 @@ export const Header: React.FC<HeaderProps> = ({ title, showBack }) => {
   };
 
   const userInitial = currentUser?.firstName?.[0] || currentUser?.email?.[0] || '?';
+  const currentGroupId = getCurrentGroupIdFromPath(location.pathname);
+  const currentGroupRoutes = getGroupRoutes(currentGroupId);
+  const currentGroupHomePath = location.pathname.startsWith('/groups/')
+    ? currentGroupRoutes.overview
+    : routePaths.groups;
 
   return (
     <header style={{
@@ -70,7 +76,7 @@ export const Header: React.FC<HeaderProps> = ({ title, showBack }) => {
 
       <button
         type="button"
-        onClick={() => navigate(routePaths.sigmabitGroup)}
+        onClick={() => navigate(currentGroupHomePath)}
         style={{
           flex: 1,
           minWidth: 0,
@@ -194,7 +200,7 @@ export const Header: React.FC<HeaderProps> = ({ title, showBack }) => {
               </div>
 
               <MenuButton label="פרופיל" icon="👤" onClick={() => navigate(routePaths.profileSetup)} />
-              <MenuButton label="הקבוצה שלי" icon="🏢" onClick={() => navigate(routePaths.sigmabitGroup)} />
+              <MenuButton label="הקבוצה שלי" icon="🏢" onClick={() => navigate(currentGroupHomePath)} />
               <MenuButton label="התנתק" icon="🚪" danger onClick={handleLogout} />
             </div>
           )}
@@ -239,6 +245,15 @@ function getTitleForPath(path: string): string {
     '/groups/sigmabit': 'סיגמאביט',
     '/groups/sigmabit/admin': 'ניהול קבוצה',
     '/groups/sigmabit/messages': 'הודעות קבוצה',
+    '/groups/sigmabit/predictions': 'ניחושים',
+    '/groups/sigmabit/leaderboard': 'דירוג',
+    '/groups/sigmabit/rules': 'חוקים',
+    '/groups/gnivei-hadaat': 'גנבי הדעת',
+    '/groups/gnivei-hadaat/admin': 'ניהול קבוצה',
+    '/groups/gnivei-hadaat/messages': 'הודעות קבוצה',
+    '/groups/gnivei-hadaat/predictions': 'ניחושים',
+    '/groups/gnivei-hadaat/leaderboard': 'דירוג',
+    '/groups/gnivei-hadaat/rules': 'חוקים',
     '/group-admin': 'ניהול קבוצה',
     '/home': 'בית',
     '/predictions': 'ניחושים',

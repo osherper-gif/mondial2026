@@ -17,18 +17,20 @@ interface SigmabitGroupPageProps {
   groupId?: string;
 }
 
-const GROUP_ROUTES: Record<string, { messages: string; admin: string; predictions: string; leaderboard: string }> = {
+const GROUP_ROUTES: Record<string, { messages: string; admin: string; predictions: string; leaderboard: string; rules: string }> = {
   sigmabit: {
     messages: routePaths.sigmabitGroupMessages,
     admin: routePaths.sigmabitGroupAdmin,
     predictions: routePaths.sigmabitGroupPredictions,
     leaderboard: routePaths.sigmabitGroupLeaderboard,
+    rules: routePaths.sigmabitGroupRules,
   },
   'gnivei-hadaat': {
     messages: routePaths.gniveiHadaatGroupMessages,
     admin: routePaths.gniveiHadaatGroupAdmin,
     predictions: routePaths.gniveiHadaatGroupPredictions,
     leaderboard: routePaths.gniveiHadaatGroupLeaderboard,
+    rules: routePaths.gniveiHadaatGroupRules,
   },
 };
 
@@ -100,7 +102,7 @@ export const SigmabitGroupPage: React.FC<SigmabitGroupPageProps> = ({ groupId = 
     { label: 'ניחושים', icon: '⚽', path: groupRoutes.predictions },
     { label: 'דירוג', icon: '🏆', path: groupRoutes.leaderboard },
     { label: 'הודעות', icon: '💬', path: groupRoutes.messages },
-    { label: 'חוקים', icon: '📋', path: routePaths.rules },
+    { label: 'חוקים', icon: '📋', path: groupRoutes.rules },
   ];
 
   return (

@@ -1,7 +1,7 @@
 import React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useApp } from '../app/AppContext';
-import { routePaths } from '../routes/routePaths';
+import { getCurrentGroupIdFromPath, getGroupLabel, getGroupRoutes } from '../routes/groupRouteUtils';
 import { permissionsService } from '../services/permissionsService';
 
 interface NavItem {
@@ -11,25 +11,31 @@ interface NavItem {
   adminOnly?: boolean;
 }
 
-const NAV_ITEMS: NavItem[] = [
-  { path: routePaths.sigmabitGroup, icon: '🏢', label: 'קבוצה' },
-  { path: routePaths.predictions, icon: '⚽', label: 'ניחושים' },
-  { path: routePaths.leaderboard, icon: '🏆', label: 'דירוג' },
-  { path: routePaths.sigmabitGroupMessages, icon: '💬', label: 'הודעות' },
-  { path: routePaths.sigmabitGroupAdmin, icon: '⚙️', label: 'ניהול', adminOnly: true },
-];
-
 export const BottomNav: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { currentUser, memberships } = useApp();
+  const groupId = getCurrentGroupIdFromPath(location.pathname);
+  const groupName = getGroupLabel(groupId);
+  const groupRoutes = getGroupRoutes(groupId);
 
-  const items = NAV_ITEMS.filter((item) =>
-    !item.adminOnly || permissionsService.canAccessGroupAdmin(currentUser, memberships),
+  const navItems: NavItem[] = [
+    { path: groupRoutes.overview, icon: '🏢', label: 'קבוצה' },
+    { path: groupRoutes.predictions, icon: '⚽', label: 'ניחושים' },
+    { path: groupRoutes.leaderboard, icon: '🏆', label: 'דירוג' },
+    { path: groupRoutes.messages, icon: '💬', label: 'הודעות' },
+    { path: groupRoutes.admin, icon: '⚙️', label: 'ניהול', adminOnly: true },
+  ];
+
+  const canManage = permissionsService.canManageGroup(
+    currentUser,
+    { id: groupId, adminId: '', memberIds: [], name: groupName },
+    memberships,
   );
+  const items = navItems.filter((item) => !item.adminOnly || canManage);
 
   return (
-    <nav className="bottom-nav" style={{
+    <nav className="bottom-nav" aria-label={`ניווט קבוצת ${groupName}`} style={{
       position: 'fixed',
       bottom: 0,
       left: 0,

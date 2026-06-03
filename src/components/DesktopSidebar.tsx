@@ -1,32 +1,40 @@
 import React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useApp } from '../app/AppContext';
-import { routePaths } from '../routes/routePaths';
+import { getCurrentGroupIdFromPath, getGroupLabel, getGroupRoutes } from '../routes/groupRouteUtils';
 import { permissionsService } from '../services/permissionsService';
-
-const navItems = [
-  { path: routePaths.sigmabitGroup, icon: '🏢', label: 'סקירה' },
-  { path: routePaths.predictions, icon: '⚽', label: 'ניחושים' },
-  { path: routePaths.leaderboard, icon: '🏆', label: 'דירוג' },
-  { path: routePaths.sigmabitGroupMessages, icon: '💬', label: 'הודעות' },
-  { path: routePaths.rules, icon: '📋', label: 'חוקים' },
-];
 
 export const DesktopSidebar: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { currentUser, memberships } = useApp();
-  const canManage = permissionsService.canAccessGroupAdmin(currentUser, memberships);
+  const groupId = getCurrentGroupIdFromPath(location.pathname);
+  const groupName = getGroupLabel(groupId);
+  const groupRoutes = getGroupRoutes(groupId);
+  const canManage = permissionsService.canManageGroup(
+    currentUser,
+    { id: groupId, adminId: '', memberIds: [], name: groupName },
+    memberships,
+  );
+
+  const navItems = [
+    { path: groupRoutes.overview, icon: '🏢', label: 'סקירה' },
+    { path: groupRoutes.predictions, icon: '⚽', label: 'ניחושים' },
+    { path: groupRoutes.leaderboard, icon: '🏆', label: 'דירוג' },
+    { path: groupRoutes.messages, icon: '💬', label: 'הודעות' },
+    { path: groupRoutes.rules, icon: '📋', label: 'חוקים' },
+  ];
+
   const items = canManage
-    ? [...navItems, { path: routePaths.sigmabitGroupAdmin, icon: '⚙️', label: 'ניהול' }]
+    ? [...navItems, { path: groupRoutes.admin, icon: '⚙️', label: 'ניהול' }]
     : navItems;
 
   return (
-    <aside className="desktop-sidebar" aria-label="ניווט קבוצת סיגמאביט">
+    <aside className="desktop-sidebar" aria-label={`ניווט קבוצת ${groupName}`}>
       <div style={{ marginBottom: 'var(--space-5)' }}>
         <div style={{ fontSize: 28, marginBottom: 6 }}>🏢</div>
         <h2 style={{ fontSize: 'var(--font-size-lg)', fontWeight: 800, color: 'var(--color-text-primary)' }}>
-          סיגמאביט
+          {groupName}
         </h2>
         <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-xs)', marginTop: 4 }}>
           אזור הקבוצה
