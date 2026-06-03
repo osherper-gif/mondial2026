@@ -56,6 +56,14 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/groupMemberships/$(groupId + '_' + request.auth.uid)).data.status == 'ACTIVE';
     }
 
+    function isActiveMemberForGroup(groupId) {
+      return signedIn()
+        && exists(/databases/$(database)/documents/groupMemberships/$(groupId + '_' + request.auth.uid))
+        && get(/databases/$(database)/documents/groupMemberships/$(groupId + '_' + request.auth.uid)).data.groupId == groupId
+        && get(/databases/$(database)/documents/groupMemberships/$(groupId + '_' + request.auth.uid)).data.userId == request.auth.uid
+        && get(/databases/$(database)/documents/groupMemberships/$(groupId + '_' + request.auth.uid)).data.status == 'ACTIVE';
+    }
+
     function validMembershipShape() {
       return request.resource.data.keys().hasOnly([
           'id',
@@ -113,10 +121,36 @@ service cloud.firestore {
 
     match /groupMemberships/{membershipId} {
       allow read: if isSuperAdmin()
-        || (signedIn() && resource.data.userId == request.auth.uid);
+        || (signedIn() && resource.data.userId == request.auth.uid)
+        || isGroupAdminForGroup(resource.data.groupId);
       allow create: if isSuperAdmin() || validOwnMembershipCreate(membershipId);
       allow update: if validMembershipAdminUpdate();
       allow delete: if isSuperAdmin();
+    }
+
+    match /groupMessages/{messageId} {
+      allow read: if isSuperAdmin()
+        || isActiveMemberForGroup(resource.data.groupId);
+      allow create: if isActiveMemberForGroup(request.resource.data.groupId)
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.status == 'ACTIVE'
+        && request.resource.data.keys().hasOnly([
+          'groupId',
+          'userId',
+          'authorName',
+          'message',
+          'createdAt',
+          'status'
+        ]);
+      allow update: if resource.data.status == 'ACTIVE'
+        && request.resource.data.status == 'DELETED'
+        && request.resource.data.diff(resource.data).changedKeys().hasOnly(['status'])
+        && (
+          isSuperAdmin()
+          || isGroupAdminForGroup(resource.data.groupId)
+          || resource.data.userId == request.auth.uid
+        );
+      allow delete: if false;
     }
 
     match /{document=**} {

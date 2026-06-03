@@ -12,6 +12,7 @@
     "build:production": "tsc -b && vite build --mode production",
     "build:all": "npm run build:staging && npm run build:production",
     "lint": "eslint .",
+    "test": "node scripts/tournament-logic-tests.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

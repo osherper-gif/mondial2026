@@ -429,6 +429,7 @@ const MatchIntelligenceAccordion: React.FC<{ match: Match }> = ({ match }) => {
       <TeamIntelligenceBlock team={match.teamA} intelligence={homeIntel} />
       <TeamIntelligenceBlock team={match.teamB} intelligence={awayIntel} />
       <InfoRow label="ראש בראש" value={headToHead} />
+      <InfoRow label="מקור מידע" value="מידע זה מבוסס על נתוני רקע מקומיים ויעודכן לפני המשחק." />
     </div>
   );
 };

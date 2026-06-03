@@ -1,144 +1,130 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
-import { MOCK_GROUP, MOCK_LEADERBOARD, MOCK_USERS } from '../mock/data';
-import type { User } from '../types';
+import type { GroupMembership } from '../domain/group';
+import { MOCK_USERS } from '../mock/data';
+import { DEFAULT_SIGMABIT_GROUP, groupService } from '../services/groupService';
 
-const isGroupAdminRole = (role: User['role']) => role === 'group_admin' || role === 'super_admin';
+const getMemberName = (membership: GroupMembership) => {
+  const mockUser = MOCK_USERS.find((user) => user.id === membership.userId || user.uid === membership.userId);
+  if (mockUser) return `${mockUser.firstName} ${mockUser.lastName}`;
+  return `משתמש ${membership.userId.slice(0, 8)}`;
+};
 
-const getUserStatus = (user: User) => user.approved ? 'ACTIVE' : 'PENDING';
+const getMemberEmail = (membership: GroupMembership) => {
+  const mockUser = MOCK_USERS.find((user) => user.id === membership.userId || user.uid === membership.userId);
+  return mockUser?.email || membership.userId;
+};
 
 export const GroupAdminPage: React.FC = () => {
-  const [users, setUsers] = useState<User[]>(MOCK_USERS);
-  const [busyUserId, setBusyUserId] = useState<string | null>(null);
-  const [tab, setTab] = useState<'members' | 'leaderboard'>('members');
+  const [memberships, setMemberships] = useState<GroupMembership[]>([]);
+  const [busyMembershipId, setBusyMembershipId] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
 
-  const pendingUsers = users.filter((user) => !user.approved);
-  const approvedUsers = users.filter((user) => user.approved);
-  const adminCount = useMemo(
-    () => users.filter((user) => user.approved && isGroupAdminRole(user.role)).length,
-    [users],
+  const activeMembers = memberships.filter((membership) => membership.status === 'ACTIVE');
+  const pendingMembers = memberships.filter((membership) => membership.status === 'PENDING');
+  const blockedMembers = memberships.filter((membership) => membership.status === 'BLOCKED');
+  const activeAdminCount = useMemo(
+    () => memberships.filter((membership) => membership.status === 'ACTIVE' && membership.role === 'GROUP_ADMIN').length,
+    [memberships],
   );
 
-  const runMockAction = async (id: string, action: () => void) => {
-    setBusyUserId(id);
+  const loadMemberships = async () => {
+    setLoading(true);
     setNotice(null);
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    action();
-    setBusyUserId(null);
+    try {
+      const nextMemberships = await groupService.listMembershipsByGroup(DEFAULT_SIGMABIT_GROUP.id);
+      setMemberships(nextMemberships);
+    } catch {
+      setNotice('לא ניתן לטעון את רשימת החברים כרגע.');
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleApprove = (id: string) => {
-    void runMockAction(id, () => {
-      setUsers((prev) => prev.map((user) => user.id === id ? { ...user, approved: true } : user));
-    });
-  };
+  useEffect(() => {
+    void loadMemberships();
+  }, []);
 
-  const handleRemove = (user: User) => {
-    if (user.approved && isGroupAdminRole(user.role) && adminCount <= 1) {
-      setNotice('אי אפשר להסיר את האדמין האחרון של הקבוצה.');
+  const updateMembership = async (membership: GroupMembership, patch: Partial<GroupMembership>, successMessage: string) => {
+    const nextMembership = { ...membership, ...patch };
+
+    if (
+      membership.status === 'ACTIVE'
+      && membership.role === 'GROUP_ADMIN'
+      && (nextMembership.status !== 'ACTIVE' || nextMembership.role !== 'GROUP_ADMIN')
+      && activeAdminCount <= 1
+    ) {
+      setNotice('אי אפשר להסיר או להוריד הרשאה מהאדמין האחרון של הקבוצה.');
       return;
     }
 
-    void runMockAction(user.id, () => {
-      setUsers((prev) => prev.filter((item) => item.id !== user.id));
-      setNotice('המשתמש הוסר מרשימת הדמו.');
-    });
-  };
+    setBusyMembershipId(membership.id);
+    setNotice(null);
 
-  const handlePromote = (id: string) => {
-    void runMockAction(id, () => {
-      setUsers((prev) => prev.map((user) => user.id === id ? { ...user, role: 'group_admin' } : user));
-      setNotice('המשתמש הוגדר כ-GROUP_ADMIN בדמו.');
-    });
-  };
-
-  const handleDemote = (user: User) => {
-    if (isGroupAdminRole(user.role) && adminCount <= 1) {
-      setNotice('אי אפשר להוריד הרשאה מהאדמין האחרון של הקבוצה.');
-      return;
+    try {
+      await groupService.updateMembership(nextMembership);
+      setMemberships((current) => current.map((item) => item.id === membership.id ? nextMembership : item));
+      setNotice(successMessage);
+    } catch {
+      setNotice('הפעולה לא הושלמה. ייתכן שאין הרשאה מתאימה או שהחיבור אינו זמין.');
+    } finally {
+      setBusyMembershipId(null);
     }
-
-    void runMockAction(user.id, () => {
-      setUsers((prev) => prev.map((item) => item.id === user.id ? { ...item, role: 'user' } : item));
-      setNotice('המשתמש הורד לתפקיד USER בדמו.');
-    });
   };
 
-  const exportCSV = () => {
-    const rows = [
-      ['מקום', 'שם', 'ניקוד', 'מדויקים', 'נכונים'],
-      ...MOCK_LEADERBOARD.map((entry, index) => [
-        index + 1,
-        `${entry.user.firstName} ${entry.user.lastName}`,
-        entry.score,
-        entry.exactPredictions,
-        entry.correctWinner,
-      ]),
-    ];
-    const csv = rows.map((row) => row.join(',')).join('\n');
-    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'sigmabit-leaderboard.csv';
-    link.click();
-  };
-
-  const renderMemberCard = (user: User) => {
-    const status = getUserStatus(user);
-    const isAdmin = isGroupAdminRole(user.role);
-    const busy = busyUserId === user.id;
+  const renderMembershipCard = (membership: GroupMembership) => {
+    const busy = busyMembershipId === membership.id;
+    const isAdmin = membership.role === 'GROUP_ADMIN';
 
     return (
-      <Card key={user.id} style={{ border: status === 'PENDING' ? '1px solid rgba(255,170,0,0.3)' : undefined }}>
-        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 'var(--space-3)' }}>
-          <img
-            src={user.photoURL}
-            alt=""
-            style={{
-              width: 42,
-              height: 42,
-              borderRadius: '50%',
-              border: '2px solid var(--color-border)',
-              flexShrink: 0,
-            }}
-          />
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <p style={{ fontWeight: 700, color: 'var(--color-text-primary)' }}>{user.firstName} {user.lastName}</p>
-            <p style={{
-              fontSize: 'var(--font-size-xs)',
-              color: 'var(--color-text-muted)',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap',
-            }}>{user.email}</p>
-            <p style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-muted)', marginTop: 2 }}>📱 {user.phone}</p>
-            <div style={{ display: 'flex', gap: 'var(--space-2)', marginTop: 'var(--space-2)', flexWrap: 'wrap' }}>
-              <Badge variant={status === 'ACTIVE' ? 'success' : 'warning'}>{status}</Badge>
-              <Badge variant={isAdmin ? 'warning' : 'muted'}>{isAdmin ? 'GROUP_ADMIN' : 'USER'}</Badge>
-              <Badge variant="info">{user.score} נק'</Badge>
-            </div>
+      <Card key={membership.id} style={{ border: membership.status === 'PENDING' ? '1px solid rgba(255,170,0,0.3)' : undefined }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--space-3)', alignItems: 'flex-start', flexWrap: 'wrap' }}>
+          <div style={{ minWidth: 0 }}>
+            <p style={{ fontWeight: 800, color: 'var(--color-text-primary)' }}>{getMemberName(membership)}</p>
+            <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-xs)', marginTop: 2 }}>{getMemberEmail(membership)}</p>
+            <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-xs)', marginTop: 2 }}>
+              הצטרף: {new Date(membership.joinedAt).toLocaleDateString('he-IL')}
+            </p>
+          </div>
+          <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
+            <Badge variant={membership.status === 'ACTIVE' ? 'success' : membership.status === 'PENDING' ? 'warning' : 'error'}>
+              {membership.status}
+            </Badge>
+            <Badge variant={isAdmin ? 'warning' : 'muted'}>{membership.role}</Badge>
           </div>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-2)', marginTop: 'var(--space-4)' }}>
-          {status === 'PENDING' && (
-            <Button size="sm" onClick={() => handleApprove(user.id)} loading={busy}>
-              אישור משתמש
+        <div style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
+          gap: 'var(--space-2)',
+          marginTop: 'var(--space-4)',
+        }}>
+          {membership.status === 'PENDING' && (
+            <Button size="sm" loading={busy} onClick={() => updateMembership(membership, { status: 'ACTIVE', approvedBy: 'group-admin' }, 'המשתמש אושר.')}>
+              אשר הצטרפות
             </Button>
           )}
-          <Button size="sm" variant="danger" onClick={() => handleRemove(user)} loading={busy}>
-            הסרת משתמש
-          </Button>
-          {!isAdmin ? (
-            <Button size="sm" variant="secondary" onClick={() => handlePromote(user.id)} loading={busy}>
-              הפוך ל-GROUP_ADMIN
+          {membership.status !== 'BLOCKED' && (
+            <Button size="sm" variant="danger" loading={busy} onClick={() => updateMembership(membership, { status: 'BLOCKED' }, 'המשתמש נחסם מהקבוצה.')}>
+              חסום משתמש
             </Button>
-          ) : (
-            <Button size="sm" variant="secondary" onClick={() => handleDemote(user)} loading={busy}>
+          )}
+          {membership.status !== 'PENDING' && (
+            <Button size="sm" variant="secondary" loading={busy} onClick={() => updateMembership(membership, { status: 'PENDING' }, 'המשתמש הוחזר למצב המתנה.')}>
+              הסר מהקבוצה
+            </Button>
+          )}
+          {membership.status === 'ACTIVE' && !isAdmin && (
+            <Button size="sm" variant="secondary" loading={busy} onClick={() => updateMembership(membership, { role: 'GROUP_ADMIN' }, 'המשתמש הוגדר כמנהל קבוצה.')}>
+              הפוך לאדמין קבוצה
+            </Button>
+          )}
+          {membership.status === 'ACTIVE' && isAdmin && (
+            <Button size="sm" variant="secondary" loading={busy} onClick={() => updateMembership(membership, { role: 'USER' }, 'הרשאת הניהול הוסרה.')}>
               הורד ל-USER
             </Button>
           )}
@@ -149,24 +135,14 @@ export const GroupAdminPage: React.FC = () => {
 
   return (
     <div className="page-wrapper animate-fade-in">
-      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', marginBottom: 'var(--space-3)' }}>
-        <span style={{ fontSize: 32 }}>⚙️</span>
-        <div>
-          <h1 style={{ fontWeight: 800, fontSize: 'var(--font-size-xl)' }}>ניהול קבוצת {MOCK_GROUP.name}</h1>
-          <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-sm)' }}>
-            רק Super Admin או Group Admin יכולים לנהל קבוצה זו
-          </p>
-        </div>
+      <div style={{ marginBottom: 'var(--space-5)' }}>
+        <h1 style={{ fontWeight: 800, fontSize: 'var(--font-size-xl)', marginBottom: 'var(--space-2)' }}>
+          ניהול קבוצת {DEFAULT_SIGMABIT_GROUP.name}
+        </h1>
+        <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-sm)' }}>
+          רק Super Admin או Group Admin יכולים לנהל קבוצה זו.
+        </p>
       </div>
-
-      <Card style={{ marginBottom: 'var(--space-5)', background: 'rgba(255,170,0,0.08)' }}>
-        <p style={{ color: 'var(--color-text-secondary)', fontSize: 'var(--font-size-sm)', lineHeight: 1.6 }}>
-          פעולות הניהול בשלב זה הן Mock UI בלבד. חיבור ניהול הרשאות אמיתי ל-Firestore יתבצע בשלב נפרד.
-        </p>
-        <p style={{ color: 'var(--color-warning)', fontSize: 'var(--font-size-xs)', marginTop: 'var(--space-2)' }}>
-          אי אפשר להסיר או להוריד הרשאה מהאדמין האחרון של הקבוצה.
-        </p>
-      </Card>
 
       {notice && (
         <Card style={{ marginBottom: 'var(--space-4)', background: 'rgba(79,195,247,0.08)' }}>
@@ -174,102 +150,59 @@ export const GroupAdminPage: React.FC = () => {
         </Card>
       )}
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 'var(--space-3)', margin: 'var(--space-5) 0' }}>
-        {[
-          { icon: '👥', val: approvedUsers.length, label: 'חברים' },
-          { icon: '⏳', val: pendingUsers.length, label: 'ממתינים', alert: pendingUsers.length > 0 },
-          { icon: '⚙️', val: adminCount, label: 'אדמינים' },
-        ].map(({ icon, val, label, alert }) => (
-          <Card key={label} style={{ textAlign: 'center', padding: 'var(--space-3)' }}>
-            <span style={{ fontSize: 22 }}>{icon}</span>
-            <div style={{
-              fontWeight: 800,
-              fontSize: 'var(--font-size-xl)',
-              color: alert ? 'var(--color-warning)' : 'var(--color-text-primary)',
-              marginTop: 4,
-            }}>{val}</div>
-            <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-muted)' }}>{label}</div>
-          </Card>
-        ))}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 'var(--space-3)', marginBottom: 'var(--space-5)' }}>
+        <Card style={{ textAlign: 'center', padding: 'var(--space-3)' }}>
+          <strong style={{ color: 'var(--color-green-primary)', fontSize: 'var(--font-size-xl)' }}>{activeMembers.length}</strong>
+          <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-xs)' }}>חברים פעילים</p>
+        </Card>
+        <Card style={{ textAlign: 'center', padding: 'var(--space-3)' }}>
+          <strong style={{ color: 'var(--color-warning)', fontSize: 'var(--font-size-xl)' }}>{pendingMembers.length}</strong>
+          <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-xs)' }}>בקשות ממתינות</p>
+        </Card>
+        <Card style={{ textAlign: 'center', padding: 'var(--space-3)' }}>
+          <strong style={{ color: 'var(--color-text-primary)', fontSize: 'var(--font-size-xl)' }}>{activeAdminCount}</strong>
+          <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-xs)' }}>אדמינים פעילים</p>
+        </Card>
       </div>
 
-      <div style={{
-        display: 'flex',
-        gap: 'var(--space-2)',
-        marginBottom: 'var(--space-5)',
-        background: 'var(--color-surface)',
-        borderRadius: 'var(--radius-lg)',
-        padding: 'var(--space-1)',
-      }}>
-        {([
-          ['members', 'חברים'],
-          ['leaderboard', 'דירוג'],
-        ] as const).map(([val, label]) => (
-          <button key={val} onClick={() => setTab(val)} style={{
-            flex: 1,
-            padding: '10px',
-            borderRadius: 'var(--radius-md)',
-            background: tab === val ? 'var(--gradient-button)' : 'transparent',
-            color: tab === val ? 'var(--color-text-inverse)' : 'var(--color-text-muted)',
-            fontWeight: tab === val ? 700 : 500,
-            fontSize: 'var(--font-size-sm)',
-            border: 'none',
-            cursor: 'pointer',
-          }}>{label}</button>
-        ))}
-      </div>
-
-      {tab === 'members' ? (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
-          {users.map(renderMemberCard)}
-        </div>
+      {loading ? (
+        <Card>
+          <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-sm)' }}>טוען חברים...</p>
+        </Card>
       ) : (
-        <div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-4)' }}>
-            <h2 style={{ fontWeight: 700, color: 'var(--color-text-primary)', fontSize: 'var(--font-size-md)' }}>דירוג קבוצה</h2>
-            <Button size="sm" variant="secondary" onClick={exportCSV} icon="📥">ייצא CSV</Button>
-          </div>
-          <Card style={{ overflow: 'hidden', padding: 0 }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'var(--font-size-sm)', direction: 'rtl' }}>
-              <thead>
-                <tr style={{ background: 'var(--color-surface)', borderBottom: '1px solid var(--color-border)' }}>
-                  {['מקום', 'שם', 'ניקוד', 'מדויקים', 'נכונים'].map((heading) => (
-                    <th key={heading} style={{
-                      padding: '12px 8px',
-                      textAlign: 'center',
-                      fontWeight: 700,
-                      color: 'var(--color-text-muted)',
-                      fontSize: 'var(--font-size-xs)',
-                    }}>{heading}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {MOCK_LEADERBOARD.map((entry, index) => (
-                  <tr key={entry.user.id} style={{
-                    borderBottom: '1px solid var(--color-border)',
-                    background: index % 2 === 0 ? 'transparent' : 'rgba(0,200,81,0.02)',
-                  }}>
-                    <td style={{ padding: '12px 8px', textAlign: 'center', fontWeight: 700 }}>
-                      {index < 3 ? ['🥇', '🥈', '🥉'][index] : `#${index + 1}`}
-                    </td>
-                    <td style={{ padding: '12px 8px', textAlign: 'center', color: 'var(--color-text-primary)', fontWeight: 600 }}>
-                      {entry.user.firstName} {entry.user.lastName}
-                    </td>
-                    <td style={{ padding: '12px 8px', textAlign: 'center', fontWeight: 800, color: 'var(--color-green-primary)' }}>
-                      {entry.score}
-                    </td>
-                    <td style={{ padding: '12px 8px', textAlign: 'center', color: 'var(--color-text-secondary)' }}>
-                      {entry.exactPredictions}
-                    </td>
-                    <td style={{ padding: '12px 8px', textAlign: 'center', color: 'var(--color-text-secondary)' }}>
-                      {entry.correctWinner}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </Card>
+        <div style={{ display: 'grid', gap: 'var(--space-6)' }}>
+          <section>
+            <h2 style={{ fontWeight: 800, fontSize: 'var(--font-size-md)', marginBottom: 'var(--space-3)' }}>
+              בקשות ממתינות
+            </h2>
+            <div style={{ display: 'grid', gap: 'var(--space-3)' }}>
+              {pendingMembers.length ? pendingMembers.map(renderMembershipCard) : (
+                <Card><p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-sm)' }}>אין בקשות ממתינות.</p></Card>
+              )}
+            </div>
+          </section>
+
+          <section>
+            <h2 style={{ fontWeight: 800, fontSize: 'var(--font-size-md)', marginBottom: 'var(--space-3)' }}>
+              חברים פעילים
+            </h2>
+            <div style={{ display: 'grid', gap: 'var(--space-3)' }}>
+              {activeMembers.length ? activeMembers.map(renderMembershipCard) : (
+                <Card><p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-sm)' }}>אין חברים פעילים להצגה.</p></Card>
+              )}
+            </div>
+          </section>
+
+          {blockedMembers.length > 0 && (
+            <section>
+              <h2 style={{ fontWeight: 800, fontSize: 'var(--font-size-md)', marginBottom: 'var(--space-3)' }}>
+                משתמשים חסומים
+              </h2>
+              <div style={{ display: 'grid', gap: 'var(--space-3)' }}>
+                {blockedMembers.map(renderMembershipCard)}
+              </div>
+            </section>
+          )}
         </div>
       )}
     </div>

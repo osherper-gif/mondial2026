@@ -1,4 +1,4 @@
-import { doc, getDoc, getDocs, query, setDoc, where, collection } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, query, setDoc, updateDoc, where } from 'firebase/firestore';
 import { MOCK_GROUP, MOCK_USERS } from '../mock/data';
 import type { Group, GroupMembership, ManagedGroup } from '../domain/group';
 import { firebaseDb } from './firebase';
@@ -37,6 +37,15 @@ export const groupService = {
   },
 
   async listMembershipsByGroup(groupId: string): Promise<GroupMembership[]> {
+    if (firebaseDb) {
+      const membershipsQuery = query(
+        collection(firebaseDb, 'groupMemberships'),
+        where('groupId', '==', groupId),
+      );
+      const snapshot = await getDocs(membershipsQuery);
+      return snapshot.docs.map((membershipDoc) => membershipDoc.data() as GroupMembership);
+    }
+
     return MOCK_MEMBERSHIPS.filter((membership) => membership.groupId === groupId);
   },
 
@@ -62,6 +71,18 @@ export const groupService = {
     }
 
     await setDoc(doc(firebaseDb, 'groupMemberships', membership.id), membership, { merge: true });
+  },
+
+  async updateMembership(membership: GroupMembership): Promise<void> {
+    if (!firebaseDb) {
+      const index = MOCK_MEMBERSHIPS.findIndex((item) => item.id === membership.id);
+      if (index >= 0) {
+        MOCK_MEMBERSHIPS[index] = membership;
+      }
+      return;
+    }
+
+    await updateDoc(doc(firebaseDb, 'groupMemberships', membership.id), { ...membership });
   },
 
   async getUserMemberships(uid: string): Promise<GroupMembership[]> {

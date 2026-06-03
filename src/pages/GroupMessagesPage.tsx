@@ -3,6 +3,7 @@ import { useApp } from '../app/AppContext';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
 import { groupMessagesService, type GroupMessage } from '../services/groupMessagesService';
+import { permissionsService } from '../services/permissionsService';
 
 const formatDate = (iso: string) => new Date(iso).toLocaleDateString('he-IL', {
   day: 'numeric',
@@ -12,14 +13,33 @@ const formatDate = (iso: string) => new Date(iso).toLocaleDateString('he-IL', {
 });
 
 export const GroupMessagesPage: React.FC = () => {
-  const { currentUser, hasGroupMembership } = useApp();
+  const { currentUser, hasGroupMembership, memberships } = useApp();
   const [messages, setMessages] = useState<GroupMessage[]>([]);
   const [message, setMessage] = useState('');
   const [posting, setPosting] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const canManageMessages = permissionsService.canAccessSuperAdmin(currentUser)
+    || permissionsService.canAccessGroupAdmin(currentUser, memberships);
+
   useEffect(() => {
-    void groupMessagesService.listMessages('sigmabit').then(setMessages);
+    let mounted = true;
+    setLoading(true);
+    groupMessagesService.listMessages('sigmabit')
+      .then((nextMessages) => {
+        if (mounted) setMessages(nextMessages);
+      })
+      .catch(() => {
+        if (mounted) setError('לא ניתן לטעון הודעות כרגע.');
+      })
+      .finally(() => {
+        if (mounted) setLoading(false);
+      });
+
+    return () => {
+      mounted = false;
+    };
   }, []);
 
   if (!currentUser) return null;
@@ -39,16 +59,33 @@ export const GroupMessagesPage: React.FC = () => {
     setPosting(true);
     setError(null);
 
-    const nextMessage = await groupMessagesService.createMessage({
-      groupId: 'sigmabit',
-      userId: currentUser.uid ?? currentUser.id,
-      authorName: `${currentUser.firstName} ${currentUser.lastName}`,
-      message: trimmed,
-    });
+    try {
+      const nextMessage = await groupMessagesService.createMessage({
+        groupId: 'sigmabit',
+        userId: currentUser.uid ?? currentUser.id,
+        authorName: `${currentUser.firstName} ${currentUser.lastName}`.trim(),
+        message: trimmed,
+      });
 
-    setMessages((current) => [nextMessage, ...current]);
-    setMessage('');
-    setPosting(false);
+      setMessages((current) => [nextMessage, ...current]);
+      setMessage('');
+    } catch {
+      setError('לא ניתן לפרסם הודעה כרגע.');
+    } finally {
+      setPosting(false);
+    }
+  };
+
+  const handleDelete = async (item: GroupMessage) => {
+    const userId = currentUser.uid ?? currentUser.id;
+    if (!canManageMessages && item.userId !== userId) {
+      setError('ניתן להסיר רק הודעות שכתבת.');
+      return;
+    }
+
+    setError(null);
+    await groupMessagesService.deleteMessage(item.id);
+    setMessages((current) => current.filter((messageItem) => messageItem.id !== item.id));
   };
 
   return (
@@ -56,10 +93,10 @@ export const GroupMessagesPage: React.FC = () => {
       <div className="desktop-content-grid">
         <section>
           <h1 style={{ fontWeight: 800, fontSize: 'var(--font-size-2xl)', marginBottom: 'var(--space-2)' }}>
-            הודעות קבוצה 💬
+            הודעות קבוצה
           </h1>
           <p style={{ color: 'var(--color-text-muted)', marginBottom: 'var(--space-5)', fontSize: 'var(--font-size-sm)' }}>
-            הודעות פנימיות לחברי קבוצת סיגמאביט. בשלב MVP הנתונים נשמרים בזיכרון בלבד.
+            הודעות פנימיות לחברי קבוצת סיגמאביט.
           </p>
 
           <Card style={{ marginBottom: 'var(--space-5)' }}>
@@ -95,19 +132,38 @@ export const GroupMessagesPage: React.FC = () => {
             </Button>
           </Card>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
-            {messages.map((item) => (
-              <Card key={item.id}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--space-3)', marginBottom: 'var(--space-2)' }}>
-                  <strong style={{ color: 'var(--color-text-primary)' }}>{item.authorName}</strong>
-                  <span style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-xs)' }}>{formatDate(item.createdAt)}</span>
-                </div>
-                <p style={{ color: 'var(--color-text-secondary)', fontSize: 'var(--font-size-sm)', lineHeight: 1.7 }}>
-                  {item.message}
-                </p>
-              </Card>
-            ))}
-          </div>
+          {loading ? (
+            <Card>
+              <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-sm)' }}>טוען הודעות...</p>
+            </Card>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
+              {messages.length === 0 && (
+                <Card>
+                  <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-sm)' }}>אין הודעות להצגה כרגע.</p>
+                </Card>
+              )}
+              {messages.map((item) => {
+                const isOwnMessage = item.userId === (currentUser.uid ?? currentUser.id);
+                return (
+                  <Card key={item.id}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--space-3)', marginBottom: 'var(--space-2)' }}>
+                      <strong style={{ color: 'var(--color-text-primary)' }}>{item.authorName || 'חבר קבוצה'}</strong>
+                      <span style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-xs)' }}>{formatDate(item.createdAt)}</span>
+                    </div>
+                    <p style={{ color: 'var(--color-text-secondary)', fontSize: 'var(--font-size-sm)', lineHeight: 1.7 }}>
+                      {item.message}
+                    </p>
+                    {(isOwnMessage || canManageMessages) && (
+                      <Button size="sm" variant="ghost" onClick={() => handleDelete(item)} style={{ marginTop: 'var(--space-3)' }}>
+                        הסר הודעה
+                      </Button>
+                    )}
+                  </Card>
+                );
+              })}
+            </div>
+          )}
         </section>
 
         <aside className="desktop-side-panel">
@@ -116,7 +172,7 @@ export const GroupMessagesPage: React.FC = () => {
               מי יכול לפרסם?
             </h2>
             <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-sm)', lineHeight: 1.6 }}>
-              רק משתמשים עם membership פעיל בקבוצת סיגמאביט. משתמשים שממתינים לאישור יראו מסך המתנה ולא יוכלו לפרסם.
+              משתמשים פעילים בקבוצת סיגמאביט יכולים לקרוא ולפרסם הודעות. משתמשים שממתינים לאישור לא יכולים לפרסם.
             </p>
           </Card>
         </aside>

@@ -4,8 +4,9 @@ import { useApp } from '../app/AppContext';
 import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
-import { MOCK_GROUP, MOCK_LEADERBOARD, MOCK_MATCHES } from '../mock/data';
+import { MOCK_LEADERBOARD, MOCK_MATCHES } from '../mock/data';
 import { routePaths } from '../routes/routePaths';
+import { DEFAULT_SIGMABIT_GROUP } from '../services/groupService';
 import { permissionsService } from '../services/permissionsService';
 
 export const SigmabitGroupPage: React.FC = () => {
@@ -17,7 +18,7 @@ export const SigmabitGroupPage: React.FC = () => {
   const userRank = MOCK_LEADERBOARD.findIndex((entry) => entry.user.id === currentUser.id) + 1;
   const top3 = MOCK_LEADERBOARD.slice(0, 3);
   const openMatchesCount = MOCK_MATCHES.filter((match) => match.status === 'open').length;
-  const canManageGroup = permissionsService.canManageGroup(currentUser, MOCK_GROUP, memberships);
+  const canManageGroup = permissionsService.canManageGroup(currentUser, { id: DEFAULT_SIGMABIT_GROUP.id, adminId: '', memberIds: [], name: DEFAULT_SIGMABIT_GROUP.name }, memberships);
   const rankMedals = ['🥇', '🥈', '🥉'];
 
   const quickActions = [
@@ -34,10 +35,10 @@ export const SigmabitGroupPage: React.FC = () => {
           <span style={{ fontSize: 38 }}>🏢</span>
           <div>
             <h1 style={{ fontWeight: 800, fontSize: 'var(--font-size-2xl)', color: 'var(--color-text-primary)' }}>
-              {MOCK_GROUP.name}
+              {DEFAULT_SIGMABIT_GROUP.name}
             </h1>
             <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-sm)' }}>
-              קבוצת ניחושי מונדיאל 2026 של סיגמאביט
+              {DEFAULT_SIGMABIT_GROUP.description}
             </p>
           </div>
         </div>
@@ -83,7 +84,7 @@ export const SigmabitGroupPage: React.FC = () => {
         <Card variant="elevated" style={{ textAlign: 'center', padding: 'var(--space-4)' }}>
           <div style={{ fontSize: 28, marginBottom: 4 }}>💬</div>
           <div style={{ fontSize: 'var(--font-size-lg)', fontWeight: 800, color: 'var(--color-green-primary)' }}>
-            חדש
+            פעיל
           </div>
           <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-muted)' }}>הודעות קבוצה</div>
         </Card>
@@ -92,7 +93,7 @@ export const SigmabitGroupPage: React.FC = () => {
       <div className="desktop-content-grid" style={{ marginBottom: 'var(--space-6)' }}>
         <section>
           <h2 style={{ fontWeight: 700, fontSize: 'var(--font-size-lg)', color: 'var(--color-text-primary)', marginBottom: 'var(--space-4)' }}>
-            🏆 דירוג top 3
+            דירוג סיגמאביט top 3
           </h2>
           <Card>
             {top3.map((entry, index) => (
@@ -113,7 +114,7 @@ export const SigmabitGroupPage: React.FC = () => {
                   </div>
                 </div>
                 <Badge variant={index === 0 ? 'gold' : index === 1 ? 'silver' : 'bronze'}>
-                  {entry.score} נק'
+                  {entry.score} נקודות
                 </Badge>
               </div>
             ))}
@@ -129,7 +130,7 @@ export const SigmabitGroupPage: React.FC = () => {
               הודעות קבוצה
             </h2>
             <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-sm)', lineHeight: 1.6, marginBottom: 'var(--space-3)' }}>
-              חברי קבוצה פעילים יכולים לפרסם הודעות פנימיות. בשלב MVP ההודעות נשמרות בזיכרון בלבד.
+              חברי קבוצה פעילים יכולים לפרסם הודעות פנימיות ולראות עדכונים של הקבוצה.
             </p>
             <Button variant="secondary" size="sm" fullWidth onClick={() => navigate(routePaths.sigmabitGroupMessages)}>
               מעבר להודעות
