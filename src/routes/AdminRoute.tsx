@@ -8,9 +8,10 @@ import { routePaths } from './routePaths';
 interface AdminRouteProps {
   children: ReactNode;
   requiredRole: Extract<UserProfileRole, 'SUPER_ADMIN' | 'GROUP_ADMIN'>;
+  groupId?: string;
 }
 
-export const AdminRoute = ({ children, requiredRole }: AdminRouteProps) => {
+export const AdminRoute = ({ children, requiredRole, groupId }: AdminRouteProps) => {
   const { currentUser, memberships } = useApp();
 
   if (!currentUser) {
@@ -21,7 +22,19 @@ export const AdminRoute = ({ children, requiredRole }: AdminRouteProps) => {
     return children;
   }
 
-  if (requiredRole === 'GROUP_ADMIN' && permissionsService.canAccessGroupAdmin(currentUser, memberships)) {
+  if (requiredRole === 'GROUP_ADMIN' && groupId) {
+    const canManageThisGroup = permissionsService.canManageGroup(
+      currentUser,
+      { id: groupId, adminId: '', memberIds: [], name: groupId },
+      memberships,
+    );
+
+    if (canManageThisGroup) {
+      return children;
+    }
+  }
+
+  if (requiredRole === 'GROUP_ADMIN' && !groupId && permissionsService.canAccessGroupAdmin(currentUser, memberships)) {
     return children;
   }
 

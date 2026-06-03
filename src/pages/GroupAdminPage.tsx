@@ -3,7 +3,7 @@ import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
 import type { GroupMembership } from '../domain/group';
-import { DEFAULT_SIGMABIT_GROUP, groupService } from '../services/groupService';
+import { DEFAULT_SIGMABIT_GROUP, getAvailableGroupById, groupService } from '../services/groupService';
 
 const getMemberName = (membership: GroupMembership) => {
   const fullName = [membership.userFirstName, membership.userLastName].filter(Boolean).join(' ').trim();
@@ -11,16 +11,21 @@ const getMemberName = (membership: GroupMembership) => {
 };
 
 const getMemberEmail = (membership: GroupMembership) => {
-  return membership.userEmail || membership.userId;
+  return membership.userEmail || membership.userId.slice(0, 12);
 };
 
-export const GroupAdminPage: React.FC = () => {
+interface GroupAdminPageProps {
+  groupId?: string;
+}
+
+export const GroupAdminPage: React.FC<GroupAdminPageProps> = ({ groupId = DEFAULT_SIGMABIT_GROUP.id }) => {
+  const group = getAvailableGroupById(groupId) || DEFAULT_SIGMABIT_GROUP;
   const [memberships, setMemberships] = useState<GroupMembership[]>([]);
   const [busyMembershipId, setBusyMembershipId] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const groupMemberships = memberships.filter((membership) => membership.groupId === DEFAULT_SIGMABIT_GROUP.id);
+  const groupMemberships = memberships.filter((membership) => membership.groupId === group.id);
   const activeMembers = groupMemberships.filter((membership) => membership.status === 'ACTIVE');
   const pendingMembers = groupMemberships.filter((membership) => membership.status === 'PENDING');
   const blockedMembers = groupMemberships.filter((membership) => membership.status === 'BLOCKED');
@@ -33,7 +38,7 @@ export const GroupAdminPage: React.FC = () => {
     setLoading(true);
     setNotice(null);
     try {
-      const nextMemberships = await groupService.listMembershipsByGroup(DEFAULT_SIGMABIT_GROUP.id);
+      const nextMemberships = await groupService.listMembershipsByGroup(group.id);
       setMemberships(nextMemberships);
     } catch {
       setNotice('לא ניתן לטעון את רשימת החברים כרגע.');
@@ -44,7 +49,7 @@ export const GroupAdminPage: React.FC = () => {
 
   useEffect(() => {
     void loadMemberships();
-  }, []);
+  }, [group.id]);
 
   const updateMembership = async (membership: GroupMembership, patch: Partial<GroupMembership>, successMessage: string) => {
     const nextMembership = { ...membership, ...patch };
@@ -135,10 +140,10 @@ export const GroupAdminPage: React.FC = () => {
     <div className="page-wrapper animate-fade-in">
       <div style={{ marginBottom: 'var(--space-5)' }}>
         <h1 style={{ fontWeight: 800, fontSize: 'var(--font-size-xl)', marginBottom: 'var(--space-2)' }}>
-          ניהול קבוצת {DEFAULT_SIGMABIT_GROUP.name}
+          ניהול קבוצת {group.name}
         </h1>
         <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-sm)' }}>
-          רק Super Admin או Group Admin יכולים לנהל קבוצה זו.
+          רק Super Admin או Group Admin של קבוצה זו יכולים לנהל אותה.
         </p>
       </div>
 

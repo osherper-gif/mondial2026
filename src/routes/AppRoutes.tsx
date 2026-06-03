@@ -29,9 +29,10 @@ const withProtectedRoute = (children: React.ReactNode) => (
 const withAdminRoute = (
   children: React.ReactNode,
   requiredRole: 'SUPER_ADMIN' | 'GROUP_ADMIN',
+  groupId?: string,
 ) => (
   <ProtectedRoute>
-    <AdminRoute requiredRole={requiredRole}>{children}</AdminRoute>
+    <AdminRoute requiredRole={requiredRole} groupId={groupId}>{children}</AdminRoute>
   </ProtectedRoute>
 );
 
@@ -43,6 +44,13 @@ export const AppRoutes: React.FC = () => {
     routePaths.sigmabitGroup,
     routePaths.sigmabitGroupAdmin,
     routePaths.sigmabitGroupMessages,
+    routePaths.sigmabitGroupPredictions,
+    routePaths.sigmabitGroupLeaderboard,
+    routePaths.gniveiHadaatGroup,
+    routePaths.gniveiHadaatGroupAdmin,
+    routePaths.gniveiHadaatGroupMessages,
+    routePaths.gniveiHadaatGroupPredictions,
+    routePaths.gniveiHadaatGroupLeaderboard,
     routePaths.predictions,
     routePaths.leaderboard,
     routePaths.rules,
@@ -68,19 +76,29 @@ export const AppRoutes: React.FC = () => {
           <Route path={routePaths.profileSetup} element={<ProfileSetupPage />} />
           <Route path={routePaths.selectGroup} element={withProtectedRoute(<GroupSelectionPage />)} />
           <Route path={routePaths.groups} element={withProtectedRoute(<GroupSelectionPage />)} />
-          <Route path={routePaths.sigmabitGroup} element={withProtectedRoute(<SigmabitGroupPage />)} />
-          <Route path={routePaths.sigmabitGroupMessages} element={withProtectedRoute(<GroupMessagesPage />)} />
+          <Route path={routePaths.sigmabitGroup} element={withProtectedRoute(<SigmabitGroupPage groupId="sigmabit" />)} />
+          <Route path={routePaths.sigmabitGroupMessages} element={withProtectedRoute(<GroupMessagesPage groupId="sigmabit" />)} />
+          <Route path={routePaths.sigmabitGroupPredictions} element={withProtectedRoute(<PredictionsPage groupId="sigmabit" />)} />
+          <Route path={routePaths.sigmabitGroupLeaderboard} element={withProtectedRoute(<LeaderboardPage groupId="sigmabit" />)} />
+          <Route path={routePaths.gniveiHadaatGroup} element={withProtectedRoute(<SigmabitGroupPage groupId="gnivei-hadaat" />)} />
+          <Route path={routePaths.gniveiHadaatGroupMessages} element={withProtectedRoute(<GroupMessagesPage groupId="gnivei-hadaat" />)} />
+          <Route path={routePaths.gniveiHadaatGroupPredictions} element={withProtectedRoute(<PredictionsPage groupId="gnivei-hadaat" />)} />
+          <Route path={routePaths.gniveiHadaatGroupLeaderboard} element={withProtectedRoute(<LeaderboardPage groupId="gnivei-hadaat" />)} />
           <Route path={routePaths.home} element={withProtectedRoute(<HomePage />)} />
           <Route path={routePaths.predictions} element={withProtectedRoute(<PredictionsPage />)} />
           <Route path={routePaths.leaderboard} element={withProtectedRoute(<LeaderboardPage />)} />
           <Route path={routePaths.rules} element={withProtectedRoute(<RulesPage />)} />
           <Route
             path={routePaths.sigmabitGroupAdmin}
-            element={withAdminRoute(<GroupAdminPage />, 'GROUP_ADMIN')}
+            element={withAdminRoute(<GroupAdminPage groupId="sigmabit" />, 'GROUP_ADMIN', 'sigmabit')}
+          />
+          <Route
+            path={routePaths.gniveiHadaatGroupAdmin}
+            element={withAdminRoute(<GroupAdminPage groupId="gnivei-hadaat" />, 'GROUP_ADMIN', 'gnivei-hadaat')}
           />
           <Route
             path={routePaths.groupAdmin}
-            element={withAdminRoute(<GroupAdminPage />, 'GROUP_ADMIN')}
+            element={withAdminRoute(<GroupAdminPage groupId="sigmabit" />, 'GROUP_ADMIN', 'sigmabit')}
           />
           <Route
             path={routePaths.superAdmin}

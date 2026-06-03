@@ -1,6 +1,6 @@
 import { collection, doc, getDoc, getDocs, query, setDoc, updateDoc, where } from 'firebase/firestore';
 import { MOCK_GROUP, MOCK_USERS } from '../mock/data';
-import type { Group, GroupMembership, ManagedGroup } from '../domain/group';
+import type { GroupMembership, ManagedGroup } from '../domain/group';
 import type { UserProfile } from '../domain/user';
 import { firebaseDb } from './firebase';
 
@@ -13,6 +13,25 @@ export const DEFAULT_SIGMABIT_GROUP: ManagedGroup = {
   createdAt: '2026-01-01T00:00:00.000Z',
   createdBy: 'system',
 };
+
+export const GNIVEI_HADAAT_GROUP: ManagedGroup = {
+  id: 'gnivei-hadaat',
+  name: 'גנבי הדעת',
+  description: 'קבוצת ניחושי מונדיאל 2026 של גנבי הדעת',
+  inviteCode: 'GNIVEI2026',
+  status: 'ACTIVE',
+  createdAt: '2026-01-01T00:00:00.000Z',
+  createdBy: 'system',
+};
+
+export const AVAILABLE_GROUPS = [
+  DEFAULT_SIGMABIT_GROUP,
+  GNIVEI_HADAAT_GROUP,
+] as const;
+
+export const getAvailableGroupById = (groupId: string): ManagedGroup | undefined => (
+  AVAILABLE_GROUPS.find((group) => group.id === groupId)
+);
 
 const MOCK_MEMBERSHIPS: GroupMembership[] = MOCK_USERS.map((user) => ({
   id: `${MOCK_GROUP.id}-${user.id}`,
@@ -78,12 +97,32 @@ const enrichMembershipsWithProfiles = async (memberships: GroupMembership[]): Pr
 };
 
 export const groupService = {
-  async listGroups(): Promise<Group[]> {
-    return [{ ...MOCK_GROUP }];
+  async listGroups(): Promise<ManagedGroup[]> {
+    if (!firebaseDb) {
+      return AVAILABLE_GROUPS.map((group) => ({ ...group }));
+    }
+
+    const snapshot = await getDocs(collection(firebaseDb, 'groups'));
+    const persistedGroups = snapshot.docs.map((groupDoc) => groupDoc.data() as ManagedGroup);
+    const byId = new Map(persistedGroups.map((group) => [group.id, group]));
+    AVAILABLE_GROUPS.forEach((group) => {
+      if (!byId.has(group.id)) {
+        byId.set(group.id, group);
+      }
+    });
+
+    return [...byId.values()].filter((group) => group.status === 'ACTIVE');
   },
 
-  async getGroupById(groupId: string): Promise<Group | null> {
-    return MOCK_GROUP.id === groupId ? { ...MOCK_GROUP } : null;
+  async getGroupById(groupId: string): Promise<ManagedGroup | null> {
+    if (!firebaseDb) {
+      return getAvailableGroupById(groupId) ?? null;
+    }
+
+    const snapshot = await getDoc(doc(firebaseDb, 'groups', groupId));
+    return snapshot.exists()
+      ? snapshot.data() as ManagedGroup
+      : getAvailableGroupById(groupId) ?? null;
   },
 
   async listMembershipsByUser(userId: string): Promise<GroupMembership[]> {
@@ -105,19 +144,27 @@ export const groupService = {
   },
 
   async ensureDefaultSigmabitGroup(): Promise<ManagedGroup> {
+    return this.ensureGroup(DEFAULT_SIGMABIT_GROUP);
+  },
+
+  async ensureGroup(group: ManagedGroup): Promise<ManagedGroup> {
     if (!firebaseDb) {
-      return DEFAULT_SIGMABIT_GROUP;
+      return group;
     }
 
-    const groupRef = doc(firebaseDb, 'groups', DEFAULT_SIGMABIT_GROUP.id);
+    const groupRef = doc(firebaseDb, 'groups', group.id);
     const snapshot = await getDoc(groupRef);
 
     if (!snapshot.exists()) {
-      await setDoc(groupRef, DEFAULT_SIGMABIT_GROUP);
-      return DEFAULT_SIGMABIT_GROUP;
+      await setDoc(groupRef, group);
+      return group;
     }
 
     return snapshot.data() as ManagedGroup;
+  },
+
+  async ensureAvailableGroups(): Promise<ManagedGroup[]> {
+    return Promise.all(AVAILABLE_GROUPS.map((group) => this.ensureGroup(group)));
   },
 
   async createOrUpdateMembership(membership: GroupMembership): Promise<void> {

@@ -6,7 +6,9 @@ import { ScoreInput } from '../components/ScoreInput';
 import { getHeadToHeadSummary, getTeamIntelligence } from '../data/tournament2026';
 import { useApp } from '../app/AppContext';
 import { crowdPredictionService, type CrowdPredictionInsight } from '../services/crowdPredictionService';
+import { DEFAULT_SIGMABIT_GROUP, getAvailableGroupById } from '../services/groupService';
 import { matchService } from '../services/matchService';
+import { permissionsService } from '../services/permissionsService';
 import { PredictionSaveError, predictionService } from '../services/predictionService';
 import type { Match, Prediction, Team } from '../types';
 
@@ -149,13 +151,23 @@ const getMatchImportance = (match: Match): string => {
   return 'ניצחון יכול לבנות יתרון בבית, הפסד עלול לסבך את תמונת העלייה.';
 };
 
-export const PredictionsPage: React.FC = () => {
+interface PredictionsPageProps {
+  groupId?: string;
+}
+
+export const PredictionsPage: React.FC<PredictionsPageProps> = ({ groupId = DEFAULT_SIGMABIT_GROUP.id }) => {
   const {
     currentUser,
-    hasGroupMembership,
-    hasPendingGroupMembership,
+    memberships,
     refreshMemberships,
   } = useApp();
+  const group = getAvailableGroupById(groupId) || DEFAULT_SIGMABIT_GROUP;
+  const hasGroupMembership = memberships.some((membership) => (
+    membership.groupId === group.id && membership.status === 'ACTIVE'
+  ));
+  const hasPendingGroupMembership = memberships.some((membership) => (
+    membership.groupId === group.id && membership.status === 'PENDING'
+  ));
   const [matches, setMatches] = useState<Match[]>([]);
   const [predictions, setPredictions] = useState<Prediction[]>([]);
   const [loading, setLoading] = useState(true);
@@ -166,6 +178,7 @@ export const PredictionsPage: React.FC = () => {
   const [expandedMatchId, setExpandedMatchId] = useState<string | null>(null);
   const [now, setNow] = useState(() => new Date());
   const matchCardRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const canViewGroupContent = permissionsService.canAccessSuperAdmin(currentUser) || hasGroupMembership;
 
   useEffect(() => {
     const intervalId = window.setInterval(() => setNow(new Date()), 60000);
@@ -203,7 +216,7 @@ export const PredictionsPage: React.FC = () => {
     return () => {
       mounted = false;
     };
-  }, [currentUser]);
+  }, [currentUser, group.id]);
 
   const getPrediction = (matchId: string) =>
     predictions.find((prediction) => prediction.matchId === matchId) || {
@@ -232,10 +245,10 @@ export const PredictionsPage: React.FC = () => {
 
     const latestMemberships = await refreshMemberships();
     const activeMembership = latestMemberships.find((membership) => (
-      membership.groupId === 'sigmabit' && membership.status === 'ACTIVE'
+      membership.groupId === group.id && membership.status === 'ACTIVE'
     ));
     const pendingMembership = latestMemberships.find((membership) => (
-      membership.groupId === 'sigmabit' && membership.status === 'PENDING'
+      membership.groupId === group.id && membership.status === 'PENDING'
     ));
     const membershipStatus = activeMembership?.status || pendingMembership?.status || 'NONE';
 
@@ -265,7 +278,7 @@ export const PredictionsPage: React.FC = () => {
     try {
       const savedPrediction = await predictionService.savePrediction({
         userId: currentUser.uid ?? currentUser.id,
-        groupId: 'sigmabit',
+        groupId: group.id,
         match,
         homeScorePrediction: prediction.scoreA,
         awayScorePrediction: prediction.scoreB,
@@ -429,7 +442,7 @@ export const PredictionsPage: React.FC = () => {
         משחקי מונדיאל 2026
       </h1>
       <p style={{ color: 'var(--color-text-muted)', marginBottom: 'var(--space-3)', fontSize: 'var(--font-size-sm)' }}>
-        104 משחקים, נעילת ניחוש לפי מועד פתיחת המשחק, ומידע רקע מקומי ללא חיבור API חיצוני.
+        קבוצת {group.name} · 104 משחקים, נעילת ניחוש לפי מועד פתיחת המשחק, ומידע רקע מקומי ללא חיבור API חיצוני.
       </p>
 
       <Card style={{ marginBottom: 'var(--space-5)', background: 'rgba(0,200,81,0.06)' }}>
@@ -456,13 +469,21 @@ export const PredictionsPage: React.FC = () => {
         ))}
       </div>
 
+      {!canViewGroupContent && (
+        <Card style={{ marginBottom: 'var(--space-4)', background: 'rgba(255,170,0,0.08)' }}>
+          <p style={{ color: 'var(--color-text-secondary)', fontSize: 'var(--font-size-sm)' }}>
+            רק חברים פעילים בקבוצת {group.name} יכולים לצפות בניחושים של הקבוצה.
+          </p>
+        </Card>
+      )}
+
       {loadError && (
         <Card style={{ marginBottom: 'var(--space-4)', background: 'rgba(255,170,0,0.08)' }}>
           <p style={{ color: 'var(--color-text-secondary)', fontSize: 'var(--font-size-sm)' }}>{loadError}</p>
         </Card>
       )}
 
-      {loading ? (
+      {!canViewGroupContent ? null : loading ? (
         <Card style={{ textAlign: 'center', padding: 'var(--space-8)' }}>
           <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-sm)' }}>טוען משחקים וניחושים...</p>
         </Card>

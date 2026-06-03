@@ -3,7 +3,9 @@ import { MOCK_PREDICTIONS } from '../mock/data';
 import type { Match, Prediction } from '../types';
 import { firebaseDb } from './firebase';
 
-const getPredictionId = (userId: string, matchId: string) => `${userId}_${matchId}`;
+const getPredictionId = (userId: string, matchId: string, groupId = 'sigmabit') => (
+  groupId === 'sigmabit' ? `${userId}_${matchId}` : `${groupId}_${userId}_${matchId}`
+);
 
 export class PredictionSaveError extends Error {
   code: string;
@@ -83,7 +85,7 @@ export const predictionService = {
     awayScorePrediction: number;
     membershipStatus?: string;
   }): Promise<Prediction> {
-    const predictionId = getPredictionId(params.userId, params.match.id);
+    const predictionId = getPredictionId(params.userId, params.match.id, params.groupId);
     const now = new Date().toISOString();
     const isEditable = canEditPrediction(params.match);
 

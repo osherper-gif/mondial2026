@@ -5,7 +5,7 @@ import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
 import { routePaths } from '../routes/routePaths';
-import { DEFAULT_SIGMABIT_GROUP } from '../services/groupService';
+import { DEFAULT_SIGMABIT_GROUP, getAvailableGroupById } from '../services/groupService';
 import { leaderboardService } from '../services/leaderboardService';
 import { matchService } from '../services/matchService';
 import { permissionsService } from '../services/permissionsService';
@@ -13,9 +13,30 @@ import type { LeaderboardEntry } from '../types';
 
 const rankMedals = ['🥇', '🥈', '🥉'];
 
-export const SigmabitGroupPage: React.FC = () => {
+interface SigmabitGroupPageProps {
+  groupId?: string;
+}
+
+const GROUP_ROUTES: Record<string, { messages: string; admin: string; predictions: string; leaderboard: string }> = {
+  sigmabit: {
+    messages: routePaths.sigmabitGroupMessages,
+    admin: routePaths.sigmabitGroupAdmin,
+    predictions: routePaths.sigmabitGroupPredictions,
+    leaderboard: routePaths.sigmabitGroupLeaderboard,
+  },
+  'gnivei-hadaat': {
+    messages: routePaths.gniveiHadaatGroupMessages,
+    admin: routePaths.gniveiHadaatGroupAdmin,
+    predictions: routePaths.gniveiHadaatGroupPredictions,
+    leaderboard: routePaths.gniveiHadaatGroupLeaderboard,
+  },
+};
+
+export const SigmabitGroupPage: React.FC<SigmabitGroupPageProps> = ({ groupId = DEFAULT_SIGMABIT_GROUP.id }) => {
   const navigate = useNavigate();
   const { currentUser, memberships } = useApp();
+  const group = getAvailableGroupById(groupId) || DEFAULT_SIGMABIT_GROUP;
+  const groupRoutes = GROUP_ROUTES[group.id] || GROUP_ROUTES.sigmabit;
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
   const [openMatchesCount, setOpenMatchesCount] = useState(0);
   const [loadingLeaderboard, setLoadingLeaderboard] = useState(true);
@@ -27,7 +48,7 @@ export const SigmabitGroupPage: React.FC = () => {
       setLoadingLeaderboard(true);
       try {
         const [entries, upcomingMatches] = await Promise.all([
-          leaderboardService.getLeaderboard(DEFAULT_SIGMABIT_GROUP.id),
+          leaderboardService.getLeaderboard(group.id),
           matchService.getUpcomingMatches(),
         ]);
 
@@ -41,22 +62,44 @@ export const SigmabitGroupPage: React.FC = () => {
 
     void loadGroupData();
     return () => { active = false; };
-  }, []);
+  }, [group.id]);
 
   if (!currentUser) return null;
 
   const myEntry = leaderboard.find((entry) => entry.user.id === currentUser.id);
   const top3 = leaderboard.slice(0, 3);
+  const isSuperAdmin = permissionsService.canAccessSuperAdmin(currentUser);
+  const isActiveMemberInGroup = memberships.some((membership) => (
+    membership.groupId === group.id && membership.status === 'ACTIVE'
+  ));
   const canManageGroup = permissionsService.canManageGroup(
     currentUser,
-    { id: DEFAULT_SIGMABIT_GROUP.id, adminId: '', memberIds: [], name: DEFAULT_SIGMABIT_GROUP.name },
+    { id: group.id, adminId: '', memberIds: [], name: group.name },
     memberships,
   );
 
+  if (!isSuperAdmin && !isActiveMemberInGroup) {
+    return (
+      <div className="page-wrapper animate-fade-in">
+        <Card>
+          <h1 style={{ fontWeight: 800, fontSize: 'var(--font-size-xl)', marginBottom: 'var(--space-2)' }}>
+            {group.name}
+          </h1>
+          <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-sm)', lineHeight: 1.6 }}>
+            רק חברים פעילים בקבוצה יכולים לצפות בתוכן הקבוצה.
+          </p>
+          <Button variant="secondary" size="sm" onClick={() => navigate(routePaths.groups)} style={{ marginTop: 'var(--space-4)' }}>
+            חזרה לריכוז קבוצות
+          </Button>
+        </Card>
+      </div>
+    );
+  }
+
   const quickActions = [
-    { label: 'ניחושים', icon: '⚽', path: routePaths.predictions },
-    { label: 'דירוג', icon: '🏆', path: routePaths.leaderboard },
-    { label: 'הודעות', icon: '💬', path: routePaths.sigmabitGroupMessages },
+    { label: 'ניחושים', icon: '⚽', path: groupRoutes.predictions },
+    { label: 'דירוג', icon: '🏆', path: groupRoutes.leaderboard },
+    { label: 'הודעות', icon: '💬', path: groupRoutes.messages },
     { label: 'חוקים', icon: '📋', path: routePaths.rules },
   ];
 
@@ -67,10 +110,10 @@ export const SigmabitGroupPage: React.FC = () => {
           <span style={{ fontSize: 38 }}>🏢</span>
           <div>
             <h1 style={{ fontWeight: 800, fontSize: 'var(--font-size-2xl)', color: 'var(--color-text-primary)' }}>
-              {DEFAULT_SIGMABIT_GROUP.name}
+              {group.name}
             </h1>
             <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-sm)' }}>
-              {DEFAULT_SIGMABIT_GROUP.description}
+              {group.description}
             </p>
           </div>
         </div>
@@ -83,7 +126,7 @@ export const SigmabitGroupPage: React.FC = () => {
             </Button>
           ))}
           {canManageGroup && (
-            <Button variant="secondary" size="sm" onClick={() => navigate(routePaths.sigmabitGroupAdmin)}>
+            <Button variant="secondary" size="sm" onClick={() => navigate(groupRoutes.admin)}>
               <span style={{ display: 'block', fontSize: 18 }}>⚙️</span>
               ניהול
             </Button>
@@ -125,7 +168,7 @@ export const SigmabitGroupPage: React.FC = () => {
       <div className="desktop-content-grid" style={{ marginBottom: 'var(--space-6)' }}>
         <section>
           <h2 style={{ fontWeight: 700, fontSize: 'var(--font-size-lg)', color: 'var(--color-text-primary)', marginBottom: 'var(--space-4)' }}>
-            דירוג סיגמאביט top 3
+            דירוג {group.name} top 3
           </h2>
           <Card>
             {loadingLeaderboard ? (
@@ -156,7 +199,7 @@ export const SigmabitGroupPage: React.FC = () => {
                 </Badge>
               </div>
             ))}
-            <Button variant="ghost" size="sm" fullWidth onClick={() => navigate(routePaths.leaderboard)} style={{ marginTop: 'var(--space-3)' }}>
+            <Button variant="ghost" size="sm" fullWidth onClick={() => navigate(groupRoutes.leaderboard)} style={{ marginTop: 'var(--space-3)' }}>
               הצג דירוג מלא
             </Button>
           </Card>
@@ -170,7 +213,7 @@ export const SigmabitGroupPage: React.FC = () => {
             <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-sm)', lineHeight: 1.6, marginBottom: 'var(--space-3)' }}>
               חברי קבוצה פעילים יכולים לפרסם הודעות פנימיות ולראות עדכונים של הקבוצה.
             </p>
-            <Button variant="secondary" size="sm" fullWidth onClick={() => navigate(routePaths.sigmabitGroupMessages)}>
+            <Button variant="secondary" size="sm" fullWidth onClick={() => navigate(groupRoutes.messages)}>
               מעבר להודעות
             </Button>
           </Card>

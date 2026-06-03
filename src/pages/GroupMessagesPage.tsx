@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useApp } from '../app/AppContext';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
+import { DEFAULT_SIGMABIT_GROUP, getAvailableGroupById } from '../services/groupService';
 import { groupMessagesService, type GroupMessage } from '../services/groupMessagesService';
 import { permissionsService } from '../services/permissionsService';
 
@@ -12,26 +13,46 @@ const formatDate = (iso: string) => new Date(iso).toLocaleDateString('he-IL', {
   minute: '2-digit',
 });
 
-export const GroupMessagesPage: React.FC = () => {
-  const { currentUser, hasGroupMembership, memberships } = useApp();
+interface GroupMessagesPageProps {
+  groupId?: string;
+}
+
+export const GroupMessagesPage: React.FC<GroupMessagesPageProps> = ({ groupId = DEFAULT_SIGMABIT_GROUP.id }) => {
+  const { currentUser, memberships } = useApp();
+  const group = getAvailableGroupById(groupId) || DEFAULT_SIGMABIT_GROUP;
   const [messages, setMessages] = useState<GroupMessage[]>([]);
   const [message, setMessage] = useState('');
   const [posting, setPosting] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const hasActiveMembershipInGroup = memberships.some((membership) => (
+    membership.groupId === group.id && membership.status === 'ACTIVE'
+  ));
   const canManageMessages = permissionsService.canAccessSuperAdmin(currentUser)
-    || permissionsService.canAccessGroupAdmin(currentUser, memberships);
+    || permissionsService.canManageGroup(
+      currentUser,
+      { id: group.id, adminId: '', memberIds: [], name: group.name },
+      memberships,
+    );
 
   useEffect(() => {
     let mounted = true;
+    if (!hasActiveMembershipInGroup && !canManageMessages) {
+      setMessages([]);
+      setLoading(false);
+      return () => {
+        mounted = false;
+      };
+    }
+
     setLoading(true);
-    groupMessagesService.listMessages('sigmabit')
+    groupMessagesService.listMessages(group.id)
       .then((nextMessages) => {
         if (mounted) setMessages(nextMessages);
       })
       .catch(() => {
-        if (mounted) setError('לא ניתן לטעון הודעות כרגע.');
+        if (mounted) setError('לא ניתן לטעון את ההודעות כרגע.');
       })
       .finally(() => {
         if (mounted) setLoading(false);
@@ -40,12 +61,12 @@ export const GroupMessagesPage: React.FC = () => {
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [group.id, hasActiveMembershipInGroup, canManageMessages]);
 
   if (!currentUser) return null;
 
   const handleSubmit = async () => {
-    if (!hasGroupMembership) {
+    if (!hasActiveMembershipInGroup) {
       setError('רק חברים פעילים בקבוצה יכולים לפרסם הודעה.');
       return;
     }
@@ -61,7 +82,7 @@ export const GroupMessagesPage: React.FC = () => {
 
     try {
       const nextMessage = await groupMessagesService.createMessage({
-        groupId: 'sigmabit',
+        groupId: group.id,
         userId: currentUser.uid ?? currentUser.id,
         authorName: `${currentUser.firstName} ${currentUser.lastName}`.trim(),
         message: trimmed,
@@ -70,7 +91,7 @@ export const GroupMessagesPage: React.FC = () => {
       setMessages((current) => [nextMessage, ...current]);
       setMessage('');
     } catch {
-      setError('לא ניתן לפרסם הודעה כרגע.');
+      setError('לא ניתן לפרסם את ההודעה כרגע.');
     } finally {
       setPosting(false);
     }
@@ -93,13 +114,21 @@ export const GroupMessagesPage: React.FC = () => {
       <div className="desktop-content-grid">
         <section>
           <h1 style={{ fontWeight: 800, fontSize: 'var(--font-size-2xl)', marginBottom: 'var(--space-2)' }}>
-            הודעות קבוצה
+            הודעות {group.name}
           </h1>
           <p style={{ color: 'var(--color-text-muted)', marginBottom: 'var(--space-5)', fontSize: 'var(--font-size-sm)' }}>
-            הודעות פנימיות לחברי קבוצת סיגמאביט.
+            הודעות פנימיות לחברי קבוצת {group.name}.
           </p>
 
-          <Card style={{ marginBottom: 'var(--space-5)' }}>
+          {!hasActiveMembershipInGroup && !canManageMessages && (
+            <Card style={{ marginBottom: 'var(--space-5)', background: 'rgba(255,170,0,0.08)' }}>
+              <p style={{ color: 'var(--color-text-secondary)', fontSize: 'var(--font-size-sm)' }}>
+                רק חברים פעילים בקבוצת {group.name} יכולים לצפות בהודעות הקבוצה.
+              </p>
+            </Card>
+          )}
+
+          {(hasActiveMembershipInGroup || canManageMessages) && <Card style={{ marginBottom: 'var(--space-5)' }}>
             <label style={{ display: 'block', color: 'var(--color-text-secondary)', fontWeight: 700, marginBottom: 'var(--space-2)' }}>
               כתיבת הודעה
             </label>
@@ -108,7 +137,7 @@ export const GroupMessagesPage: React.FC = () => {
               onChange={(event) => setMessage(event.target.value)}
               rows={4}
               placeholder="כתבו הודעה לחברי הקבוצה..."
-              disabled={!hasGroupMembership || posting}
+              disabled={!hasActiveMembershipInGroup || posting}
               style={{
                 width: '100%',
                 resize: 'vertical',
@@ -127,10 +156,10 @@ export const GroupMessagesPage: React.FC = () => {
                 {error}
               </p>
             )}
-            <Button fullWidth size="md" loading={posting} disabled={!hasGroupMembership} onClick={handleSubmit}>
+            <Button fullWidth size="md" loading={posting} disabled={!hasActiveMembershipInGroup} onClick={handleSubmit}>
               פרסם
             </Button>
-          </Card>
+          </Card>}
 
           {loading ? (
             <Card>
@@ -172,7 +201,7 @@ export const GroupMessagesPage: React.FC = () => {
               מי יכול לפרסם?
             </h2>
             <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-sm)', lineHeight: 1.6 }}>
-              משתמשים פעילים בקבוצת סיגמאביט יכולים לקרוא ולפרסם הודעות. משתמשים שממתינים לאישור לא יכולים לפרסם.
+              משתמשים פעילים בקבוצת {group.name} יכולים לקרוא ולפרסם הודעות. משתמשים שממתינים לאישור לא יכולים לפרסם.
             </p>
           </Card>
         </aside>

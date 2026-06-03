@@ -1,19 +1,24 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '../app/AppContext';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
-import type { GroupMembership } from '../domain/group';
+import type { GroupMembership, ManagedGroup } from '../domain/group';
 import { routePaths } from '../routes/routePaths';
-import { DEFAULT_SIGMABIT_GROUP, groupService } from '../services/groupService';
+import { AVAILABLE_GROUPS, groupService } from '../services/groupService';
+
+const GROUP_ROUTES: Record<string, string> = {
+  sigmabit: routePaths.sigmabitGroup,
+  'gnivei-hadaat': routePaths.gniveiHadaatGroup,
+};
 
 const getJoinStatusLabel = (
-  hasActiveMembership: boolean,
-  hasPendingMembership: boolean,
-  requestSent: boolean,
+  activeMembership?: GroupMembership,
+  pendingMembership?: GroupMembership,
+  requestSent?: boolean,
 ) => {
-  if (hasActiveMembership) return 'פעיל';
-  if (hasPendingMembership || requestSent) return 'ממתין לאישור';
+  if (activeMembership) return 'פעיל';
+  if (pendingMembership || requestSent) return 'ממתין לאישור';
   return 'לא הצטרפתי';
 };
 
@@ -21,32 +26,44 @@ export const GroupSelectionPage: React.FC = () => {
   const navigate = useNavigate();
   const {
     currentUser,
-    hasGroupMembership,
-    hasPendingGroupMembership,
+    memberships,
     refreshMemberships,
     setCurrentUser,
   } = useApp();
-  const [loading, setLoading] = useState(false);
+  const [groups, setGroups] = useState<ManagedGroup[]>(AVAILABLE_GROUPS.map((group) => ({ ...group })));
+  const [joiningGroupId, setJoiningGroupId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [requestSent, setRequestSent] = useState(false);
+  const [sentRequests, setSentRequests] = useState<Record<string, boolean>>({});
 
-  const showPendingState = hasPendingGroupMembership || requestSent;
-  const statusLabel = getJoinStatusLabel(hasGroupMembership, hasPendingGroupMembership, requestSent);
+  useEffect(() => {
+    let mounted = true;
+    groupService.listGroups()
+      .then((nextGroups) => {
+        if (mounted) setGroups(nextGroups);
+      })
+      .catch(() => {
+        if (mounted) setGroups(AVAILABLE_GROUPS.map((group) => ({ ...group })));
+      });
 
-  const handleJoinSigmabit = async () => {
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const handleJoinGroup = async (group: ManagedGroup) => {
     if (!currentUser) {
       setError('לא נמצא משתמש מחובר.');
       return;
     }
 
-    setLoading(true);
+    setJoiningGroupId(group.id);
     setError(null);
 
     const uid = currentUser.uid ?? currentUser.id;
     const now = new Date().toISOString();
     const membership: GroupMembership = {
-      id: `${DEFAULT_SIGMABIT_GROUP.id}_${uid}`,
-      groupId: DEFAULT_SIGMABIT_GROUP.id,
+      id: `${group.id}_${uid}`,
+      groupId: group.id,
       userId: uid,
       role: 'USER',
       status: 'PENDING',
@@ -55,31 +72,107 @@ export const GroupSelectionPage: React.FC = () => {
     };
 
     try {
-      await groupService.ensureDefaultSigmabitGroup();
+      await groupService.ensureGroup(group);
       await groupService.createOrUpdateMembership(membership);
       await refreshMemberships();
       setCurrentUser({
         ...currentUser,
-        groupId: DEFAULT_SIGMABIT_GROUP.id,
+        groupId: group.id,
         approved: false,
       });
-      setRequestSent(true);
+      setSentRequests((current) => ({ ...current, [group.id]: true }));
     } catch {
       setError('לא ניתן לשלוח את בקשת ההצטרפות כרגע. נסה שוב מאוחר יותר.');
     } finally {
-      setLoading(false);
+      setJoiningGroupId(null);
     }
   };
 
-  const buttonLabel = hasGroupMembership
-    ? 'כניסה לקבוצה'
-    : showPendingState
-      ? 'ממתין לאישור'
-      : 'הצטרפות';
+  const renderGroupCard = (group: ManagedGroup) => {
+    const activeMembership = memberships.find((membership) => (
+      membership.groupId === group.id && membership.status === 'ACTIVE'
+    ));
+    const pendingMembership = memberships.find((membership) => (
+      membership.groupId === group.id && membership.status === 'PENDING'
+    ));
+    const requestSent = sentRequests[group.id];
+    const showPendingState = Boolean(pendingMembership || requestSent);
+    const statusLabel = getJoinStatusLabel(activeMembership, pendingMembership, requestSent);
+    const groupRoute = GROUP_ROUTES[group.id] || routePaths.groups;
+    const buttonLabel = activeMembership
+      ? 'כניסה לקבוצה'
+      : showPendingState
+        ? 'ממתין לאישור'
+        : 'הצטרפות';
+
+    return (
+      <Card key={group.id} variant="elevated" style={{ marginBottom: 'var(--space-5)' }}>
+        <div style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          gap: 'var(--space-4)',
+          alignItems: 'flex-start',
+          flexWrap: 'wrap',
+          marginBottom: 'var(--space-4)',
+        }}>
+          <div>
+            <h2 style={{ color: 'var(--color-green-primary)', fontWeight: 800, fontSize: 'var(--font-size-xl)' }}>
+              {group.name}
+            </h2>
+            <p style={{ color: 'var(--color-text-secondary)', fontSize: 'var(--font-size-md)', lineHeight: 1.6, marginTop: 'var(--space-2)' }}>
+              {group.description}
+            </p>
+          </div>
+          <span style={{
+            color: activeMembership ? 'var(--color-green-primary)' : showPendingState ? 'var(--color-warning)' : 'var(--color-text-muted)',
+            background: 'rgba(255,255,255,0.06)',
+            border: '1px solid var(--color-border)',
+            borderRadius: 'var(--radius-full)',
+            padding: '6px 12px',
+            fontWeight: 700,
+            fontSize: 'var(--font-size-xs)',
+          }}>
+            סטטוס שלי: {statusLabel}
+          </span>
+        </div>
+
+        <div style={{ display: 'grid', gap: 'var(--space-2)', marginBottom: 'var(--space-4)' }}>
+          <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-sm)' }}>
+            מספר משתתפים: מוצג לאחר אישור ההצטרפות.
+          </p>
+          <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-sm)' }}>
+            ההצטרפות כפופה לאישור מנהל הקבוצה.
+          </p>
+          <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-sm)' }}>
+            לאחר האישור ניתן יהיה לנחש, לצפות בדירוג ולהשתתף בהודעות הקבוצה.
+          </p>
+        </div>
+
+        {showPendingState && (
+          <Card style={{ marginBottom: 'var(--space-4)', background: 'rgba(255,170,0,0.08)' }}>
+            <p style={{ color: 'var(--color-text-secondary)', fontSize: 'var(--font-size-sm)', lineHeight: 1.6 }}>
+              בקשתך להצטרף לקבוצת {group.name} נשלחה לאישור מנהל הקבוצה.
+            </p>
+          </Card>
+        )}
+
+        <Button
+          type="button"
+          fullWidth
+          size="lg"
+          loading={joiningGroupId === group.id}
+          disabled={showPendingState}
+          onClick={activeMembership ? () => navigate(groupRoute) : () => handleJoinGroup(group)}
+        >
+          {buttonLabel}
+        </Button>
+      </Card>
+    );
+  };
 
   return (
     <div className="page-wrapper animate-fade-in groups-hub-page">
-      <div style={{ width: '100%', maxWidth: 860, margin: '0 auto' }}>
+      <div style={{ width: '100%', maxWidth: 920, margin: '0 auto' }}>
         <div style={{ marginBottom: 'var(--space-6)' }}>
           <h1 style={{ fontWeight: 800, fontSize: 'var(--font-size-2xl)', marginBottom: 'var(--space-2)' }}>
             ריכוז קבוצות
@@ -89,75 +182,17 @@ export const GroupSelectionPage: React.FC = () => {
           </p>
         </div>
 
-        <Card variant="elevated" style={{ marginBottom: 'var(--space-5)' }}>
-          <div style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            gap: 'var(--space-4)',
-            alignItems: 'flex-start',
-            flexWrap: 'wrap',
-            marginBottom: 'var(--space-4)',
-          }}>
-            <div>
-              <h2 style={{ color: 'var(--color-green-primary)', fontWeight: 800, fontSize: 'var(--font-size-xl)' }}>
-                {DEFAULT_SIGMABIT_GROUP.name}
-              </h2>
-              <p style={{ color: 'var(--color-text-secondary)', fontSize: 'var(--font-size-md)', lineHeight: 1.6, marginTop: 'var(--space-2)' }}>
-                קבוצת ניחושי מונדיאל 2026 של סיגמאביט
-              </p>
-            </div>
-            <span style={{
-              color: hasGroupMembership ? 'var(--color-green-primary)' : showPendingState ? 'var(--color-warning)' : 'var(--color-text-muted)',
-              background: 'rgba(255,255,255,0.06)',
-              border: '1px solid var(--color-border)',
-              borderRadius: 'var(--radius-full)',
-              padding: '6px 12px',
-              fontWeight: 700,
-              fontSize: 'var(--font-size-xs)',
-            }}>
-              סטטוס שלי: {statusLabel}
-            </span>
-          </div>
+        {error && (
+          <Card style={{ marginBottom: 'var(--space-4)', background: 'rgba(255,0,0,0.08)' }}>
+            <p style={{ color: 'var(--color-error)', fontSize: 'var(--font-size-sm)' }}>{error}</p>
+          </Card>
+        )}
 
-          <div style={{ display: 'grid', gap: 'var(--space-2)', marginBottom: 'var(--space-4)' }}>
-            <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-sm)' }}>
-              מספר משתתפים צפוי: כ-70
-            </p>
-            <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-sm)' }}>
-              ההצטרפות כפופה לאישור מנהל הקבוצה.
-            </p>
-            <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-sm)' }}>
-              לאחר האישור ניתן יהיה לנחש, לצפות בדירוג ולהשתתף בהודעות הקבוצה.
-            </p>
-          </div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 'var(--space-4)' }}>
+          {groups.map(renderGroupCard)}
+        </div>
 
-          {showPendingState && (
-            <Card style={{ marginBottom: 'var(--space-4)', background: 'rgba(255,170,0,0.08)' }}>
-              <p style={{ color: 'var(--color-text-secondary)', fontSize: 'var(--font-size-sm)', lineHeight: 1.6 }}>
-                בקשתך להצטרף לקבוצת סיגמאביט נשלחה לאישור מנהל הקבוצה.
-              </p>
-            </Card>
-          )}
-
-          {error && (
-            <p style={{ color: 'var(--color-error)', fontSize: 'var(--font-size-xs)', marginBottom: 'var(--space-3)' }}>
-              {error}
-            </p>
-          )}
-
-          <Button
-            type="button"
-            fullWidth
-            size="lg"
-            loading={loading}
-            disabled={showPendingState}
-            onClick={hasGroupMembership ? () => navigate(routePaths.sigmabitGroup) : handleJoinSigmabit}
-          >
-            {buttonLabel}
-          </Button>
-        </Card>
-
-        <Card>
+        <Card style={{ marginTop: 'var(--space-5)' }}>
           <h2 style={{ fontWeight: 800, fontSize: 'var(--font-size-lg)', marginBottom: 'var(--space-3)', color: 'var(--color-text-primary)' }}>
             חוקים כלליים
           </h2>

@@ -120,12 +120,14 @@ service cloud.firestore {
 
     function validOwnMembershipCreate(membershipId) {
       return signedIn()
-        && membershipId == 'sigmabit_' + request.auth.uid
+        && request.resource.data.groupId is string
+        && membershipId == request.resource.data.groupId + '_' + request.auth.uid
         && request.resource.data.id == membershipId
-        && request.resource.data.groupId == 'sigmabit'
         && request.resource.data.userId == request.auth.uid
         && request.resource.data.role == 'USER'
         && request.resource.data.status == 'PENDING'
+        && exists(/databases/$(database)/documents/groups/$(request.resource.data.groupId))
+        && get(/databases/$(database)/documents/groups/$(request.resource.data.groupId)).data.status == 'ACTIVE'
         && (
           !request.resource.data.keys().hasAny(['approvedBy'])
           || request.resource.data.approvedBy == null
@@ -177,7 +179,7 @@ service cloud.firestore {
         ])
         && request.resource.data.id == predictionId
         && (request.resource.data.userId == request.auth.uid || isSimulationWrite())
-        && request.resource.data.groupId == 'sigmabit'
+        && request.resource.data.groupId is string
         && request.resource.data.status in ['ACTIVE', 'LOCKED']
         && request.resource.data.homeScorePrediction is int
         && request.resource.data.awayScorePrediction is int
@@ -202,7 +204,7 @@ service cloud.firestore {
           'simulationRunId'
         ])
         && request.resource.data.id == scoreId
-        && request.resource.data.groupId == 'sigmabit'
+        && request.resource.data.groupId is string
         && request.resource.data.winnerPoints is int
         && request.resource.data.drawPoints is int
         && request.resource.data.goalDifferencePoints is int
@@ -229,7 +231,7 @@ service cloud.firestore {
           'simulationRunId'
         ])
         && request.resource.data.id == leaderboardId
-        && request.resource.data.groupId == 'sigmabit'
+        && request.resource.data.groupId is string
         && request.resource.data.totalPoints is int
         && request.resource.data.exactPredictions is int
         && request.resource.data.correctWinners is int
@@ -297,7 +299,13 @@ service cloud.firestore {
       allow create: if signedIn()
         && (
           validPredictionShape(predictionId)
-          && predictionId == request.auth.uid + '_' + request.resource.data.matchId
+          && (
+            predictionId == request.resource.data.groupId + '_' + request.auth.uid + '_' + request.resource.data.matchId
+            || (
+              request.resource.data.groupId == 'sigmabit'
+              && predictionId == request.auth.uid + '_' + request.resource.data.matchId
+            )
+          )
           && isActiveMemberForGroup(request.resource.data.groupId)
           && matchIsOpenForPrediction(request.resource.data.matchId)
         )

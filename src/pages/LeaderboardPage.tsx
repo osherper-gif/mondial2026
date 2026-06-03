@@ -2,14 +2,20 @@
 import { useApp } from '../app/AppContext';
 import { Badge } from '../components/Badge';
 import { Card } from '../components/Card';
-import { DEFAULT_SIGMABIT_GROUP } from '../services/groupService';
+import { DEFAULT_SIGMABIT_GROUP, getAvailableGroupById } from '../services/groupService';
 import { leaderboardService } from '../services/leaderboardService';
+import { permissionsService } from '../services/permissionsService';
 import type { LeaderboardEntry } from '../types';
 
 const rankMedals = ['🥇', '🥈', '🥉'];
 
-export const LeaderboardPage: React.FC = () => {
-  const { currentUser } = useApp();
+interface LeaderboardPageProps {
+  groupId?: string;
+}
+
+export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({ groupId = DEFAULT_SIGMABIT_GROUP.id }) => {
+  const { currentUser, memberships } = useApp();
+  const group = getAvailableGroupById(groupId) || DEFAULT_SIGMABIT_GROUP;
   const [tab, setTab] = useState<'group' | 'stats'>('group');
   const [entries, setEntries] = useState<LeaderboardEntry[]>([]);
   const [loading, setLoading] = useState(true);
@@ -22,7 +28,7 @@ export const LeaderboardPage: React.FC = () => {
       setLoading(true);
       setNotice(null);
       try {
-        const nextEntries = await leaderboardService.getLeaderboard(DEFAULT_SIGMABIT_GROUP.id);
+        const nextEntries = await leaderboardService.getLeaderboard(group.id);
         if (!active) return;
         setEntries(nextEntries);
         if (nextEntries.length === 0) {
@@ -37,16 +43,18 @@ export const LeaderboardPage: React.FC = () => {
 
     void loadLeaderboard();
     return () => { active = false; };
-  }, []);
+  }, [group.id]);
 
   const groupPoints = entries.reduce((sum, entry) => sum + entry.score, 0);
   const leaderName = entries[0] ? `${entries[0].user.firstName} ${entries[0].user.lastName}`.trim() : '-';
+  const canViewGroupContent = permissionsService.canAccessSuperAdmin(currentUser)
+    || memberships.some((membership) => membership.groupId === group.id && membership.status === 'ACTIVE');
 
   return (
     <div className="page-wrapper animate-fade-in">
       <h1 style={{ fontWeight: 800, fontSize: 'var(--font-size-2xl)', marginBottom: 4 }}>טבלת דירוג</h1>
       <p style={{ color: 'var(--color-text-muted)', marginBottom: 'var(--space-5)', fontSize: 'var(--font-size-sm)' }}>
-        קבוצת {DEFAULT_SIGMABIT_GROUP.name} · {entries.length} משתתפים בדירוג
+        קבוצת {group.name} · {entries.length} משתתפים בדירוג
       </p>
 
       <div style={{ display: 'flex', gap: 'var(--space-2)', marginBottom: 'var(--space-5)', background: 'var(--color-surface)', borderRadius: 'var(--radius-lg)', padding: 'var(--space-1)' }}>
@@ -74,7 +82,13 @@ export const LeaderboardPage: React.FC = () => {
         ))}
       </div>
 
-      {loading ? (
+      {!canViewGroupContent ? (
+        <Card>
+          <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-sm)' }}>
+            רק חברים פעילים בקבוצת {group.name} יכולים לצפות בדירוג הקבוצה.
+          </p>
+        </Card>
+      ) : loading ? (
         <Card>
           <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-sm)' }}>טוען דירוג...</p>
         </Card>
