@@ -6,6 +6,7 @@ import { Card } from '../components/Card';
 import type { GroupMembership, ManagedGroup } from '../domain/group';
 import { routePaths } from '../routes/routePaths';
 import { AVAILABLE_GROUPS, groupService } from '../services/groupService';
+import { permissionsService } from '../services/permissionsService';
 
 const GROUP_ROUTES: Record<string, string> = {
   sigmabit: routePaths.sigmabitGroup,
@@ -16,8 +17,9 @@ const getJoinStatusLabel = (
   activeMembership?: GroupMembership,
   pendingMembership?: GroupMembership,
   requestSent?: boolean,
+  isSuperAdmin?: boolean,
 ) => {
-  if (activeMembership) return 'פעיל';
+  if (isSuperAdmin || activeMembership) return 'פעיל';
   if (pendingMembership || requestSent) return 'ממתין לאישור';
   return 'לא הצטרפתי';
 };
@@ -56,6 +58,12 @@ export const GroupSelectionPage: React.FC = () => {
       return;
     }
 
+    const groupRoute = GROUP_ROUTES[group.id] || routePaths.groups;
+    if (permissionsService.canAccessSuperAdmin(currentUser)) {
+      navigate(groupRoute);
+      return;
+    }
+
     setJoiningGroupId(group.id);
     setError(null);
 
@@ -89,6 +97,7 @@ export const GroupSelectionPage: React.FC = () => {
   };
 
   const renderGroupCard = (group: ManagedGroup) => {
+    const isSuperAdmin = permissionsService.canAccessSuperAdmin(currentUser);
     const activeMembership = memberships.find((membership) => (
       membership.groupId === group.id && membership.status === 'ACTIVE'
     ));
@@ -96,10 +105,11 @@ export const GroupSelectionPage: React.FC = () => {
       membership.groupId === group.id && membership.status === 'PENDING'
     ));
     const requestSent = sentRequests[group.id];
-    const showPendingState = Boolean(pendingMembership || requestSent);
-    const statusLabel = getJoinStatusLabel(activeMembership, pendingMembership, requestSent);
+    const canEnterGroup = Boolean(isSuperAdmin || activeMembership);
+    const showPendingState = !isSuperAdmin && Boolean(pendingMembership || requestSent);
+    const statusLabel = getJoinStatusLabel(activeMembership, pendingMembership, requestSent, isSuperAdmin);
     const groupRoute = GROUP_ROUTES[group.id] || routePaths.groups;
-    const buttonLabel = activeMembership
+    const buttonLabel = canEnterGroup
       ? 'כניסה לקבוצה'
       : showPendingState
         ? 'ממתין לאישור'
@@ -124,7 +134,7 @@ export const GroupSelectionPage: React.FC = () => {
             </p>
           </div>
           <span style={{
-            color: activeMembership ? 'var(--color-green-primary)' : showPendingState ? 'var(--color-warning)' : 'var(--color-text-muted)',
+            color: canEnterGroup ? 'var(--color-green-primary)' : showPendingState ? 'var(--color-warning)' : 'var(--color-text-muted)',
             background: 'rgba(255,255,255,0.06)',
             border: '1px solid var(--color-border)',
             borderRadius: 'var(--radius-full)',
@@ -162,7 +172,7 @@ export const GroupSelectionPage: React.FC = () => {
           size="lg"
           loading={joiningGroupId === group.id}
           disabled={showPendingState}
-          onClick={activeMembership ? () => navigate(groupRoute) : () => handleJoinGroup(group)}
+          onClick={canEnterGroup ? () => navigate(groupRoute) : () => handleJoinGroup(group)}
         >
           {buttonLabel}
         </Button>
