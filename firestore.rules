@@ -137,6 +137,52 @@ service cloud.firestore {
         && request.resource.data.scoreB is int;
     }
 
+    function validScoreShape(scoreId) {
+      return request.resource.data.keys().hasOnly([
+          'id',
+          'userId',
+          'groupId',
+          'matchId',
+          'winnerPoints',
+          'drawPoints',
+          'goalDifferencePoints',
+          'exactScorePoints',
+          'advancementPoints',
+          'totalPoints',
+          'calculatedAt'
+        ])
+        && request.resource.data.id == scoreId
+        && request.resource.data.groupId == 'sigmabit'
+        && request.resource.data.winnerPoints is int
+        && request.resource.data.drawPoints is int
+        && request.resource.data.goalDifferencePoints is int
+        && request.resource.data.exactScorePoints is int
+        && request.resource.data.advancementPoints is int
+        && request.resource.data.totalPoints is int;
+    }
+
+    function validLeaderboardShape(leaderboardId) {
+      return request.resource.data.keys().hasOnly([
+          'id',
+          'groupId',
+          'userId',
+          'userDisplayName',
+          'userPhotoUrl',
+          'totalPoints',
+          'exactPredictions',
+          'correctWinners',
+          'correctDraws',
+          'rank',
+          'updatedAt'
+        ])
+        && request.resource.data.id == leaderboardId
+        && request.resource.data.groupId == 'sigmabit'
+        && request.resource.data.totalPoints is int
+        && request.resource.data.exactPredictions is int
+        && request.resource.data.correctWinners is int
+        && request.resource.data.correctDraws is int
+        && request.resource.data.rank is int;
+    }
     match /users/{userId} {
       allow read: if isSelf(userId) || isSuperAdmin();
       allow create: if isSelf(userId) && validUserProfileShape(userId);
@@ -211,8 +257,23 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    match /scores/{scoreId} {
+      allow read: if isSuperAdmin()
+        || (signedIn() && resource.data.userId == request.auth.uid)
+        || isActiveMemberForGroup(resource.data.groupId);
+      allow create, update: if isSuperAdmin() && validScoreShape(scoreId);
+      allow delete: if false;
+    }
+
+    match /leaderboards/{leaderboardId} {
+      allow read: if isSuperAdmin()
+        || isActiveMemberForGroup(resource.data.groupId);
+      allow create, update: if isSuperAdmin() && validLeaderboardShape(leaderboardId);
+      allow delete: if false;
+    }
     match /{document=**} {
       allow read, write: if false;
     }
   }
 }
+

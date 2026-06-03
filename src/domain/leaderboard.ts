@@ -1,4 +1,4 @@
-import type { User } from './user';
+﻿import type { User } from './user';
 
 export interface LeaderboardEntry {
   user: User;
@@ -6,5 +6,7 @@ export interface LeaderboardEntry {
   rank: number;
   exactPredictions: number;
   correctWinner: number;
+  correctDraws?: number;
   rankChange: number;
 }
+

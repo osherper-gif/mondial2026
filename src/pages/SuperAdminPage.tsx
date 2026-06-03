@@ -1,10 +1,12 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
 import type { Match, PersistedMatchStatus, Team } from '../domain/match';
 import { WORLD_CUP_2026_MATCHES } from '../data/tournament2026';
+import { DEFAULT_SIGMABIT_GROUP } from '../services/groupService';
 import { matchService } from '../services/matchService';
+import { scoringService } from '../services/scoringService';
 
 const STATUS_OPTIONS: PersistedMatchStatus[] = ['SCHEDULED', 'LOCKED', 'LIVE', 'FINISHED', 'SCORED'];
 
@@ -26,6 +28,7 @@ export const SuperAdminPage: React.FC = () => {
   const [busyMatchId, setBusyMatchId] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [importing, setImporting] = useState(false);
+  const [calculating, setCalculating] = useState(false);
 
   const loadMatches = async () => {
     setLoading(true);
@@ -101,7 +104,7 @@ export const SuperAdminPage: React.FC = () => {
       scoreB: awayScore,
       winnerTeamId,
       qualifiedTeamId: winnerTeamId,
-      status: 'FINISHED',
+      status: 'SCORED',
       dataSource: 'manual',
       sourceUpdatedAt: new Date().toISOString(),
     };
@@ -109,13 +112,39 @@ export const SuperAdminPage: React.FC = () => {
     setBusyMatchId(match.id);
     setNotice(null);
     try {
-      await matchService.updateMatch(nextMatch);
+      const result = await scoringService.updateMatchResult(nextMatch, DEFAULT_SIGMABIT_GROUP.id);
       setMatches((current) => current.map((item) => item.id === match.id ? nextMatch : item));
-      setNotice('תוצאת המשחק נשמרה. חישוב ניקוד יתבצע בשלב הבא.');
+      setNotice(`התוצאה נשמרה. חושבו ${result.scoresCalculated} רשומות ניקוד ועודכנו ${result.leaderboardRows} שורות דירוג.`);
     } catch {
-      setNotice('לא ניתן לשמור תוצאה כרגע.');
+      setNotice('לא ניתן לשמור תוצאה או לחשב ניקוד כרגע.');
     } finally {
       setBusyMatchId(null);
+    }
+  };
+
+  const handleRecalculateScores = async () => {
+    setCalculating(true);
+    setNotice(null);
+    try {
+      const count = await scoringService.recalculateScoresForFinishedMatches(DEFAULT_SIGMABIT_GROUP.id);
+      setNotice(`חישוב הניקוד הסתיים. עודכנו ${count} רשומות ניקוד.`);
+    } catch {
+      setNotice('חישוב הניקוד נכשל. ודא שאתה Super Admin ושקיימות תוצאות משחקים.');
+    } finally {
+      setCalculating(false);
+    }
+  };
+
+  const handleRefreshLeaderboard = async () => {
+    setCalculating(true);
+    setNotice(null);
+    try {
+      const rows = await scoringService.recalculateGroupLeaderboard(DEFAULT_SIGMABIT_GROUP.id);
+      setNotice(`הדירוג רוענן. עודכנו ${rows.length} משתתפים.`);
+    } catch {
+      setNotice('רענון הדירוג נכשל כרגע.');
+    } finally {
+      setCalculating(false);
     }
   };
 
@@ -126,21 +155,23 @@ export const SuperAdminPage: React.FC = () => {
           ניהול מערכת
         </h1>
         <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-sm)' }}>
-          ניהול משחקים ותוצאות בסביבת Staging.
+          ניהול משחקים, תוצאות וניקוד בסביבת Staging.
         </p>
       </div>
 
       <Card style={{ marginBottom: 'var(--space-5)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--space-3)', alignItems: 'center', flexWrap: 'wrap' }}>
           <div>
-            <h2 style={{ fontWeight: 800, color: 'var(--color-text-primary)', marginBottom: 4 }}>סנכרון משחקים</h2>
+            <h2 style={{ fontWeight: 800, color: 'var(--color-text-primary)', marginBottom: 4 }}>סנכרון וחישוב</h2>
             <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-sm)' }}>
-              סנכרון 104 משחקי הטורניר ל-Firestore. אפשר להריץ שוב ללא יצירת כפילויות.
+              סנכרון 104 משחקים, חישוב ניקוד ממשחקים עם תוצאה ורענון דירוג אמיתי.
             </p>
           </div>
-          <Button loading={importing} onClick={handleImportMatches}>
-            סנכרן 104 משחקים
-          </Button>
+          <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
+            <Button loading={importing} onClick={handleImportMatches}>סנכרן 104 משחקים</Button>
+            <Button variant="secondary" loading={calculating} onClick={handleRecalculateScores}>חשב ניקוד</Button>
+            <Button variant="ghost" loading={calculating} onClick={handleRefreshLeaderboard}>רענן דירוג</Button>
+          </div>
         </div>
       </Card>
 
@@ -210,7 +241,7 @@ export const SuperAdminPage: React.FC = () => {
                     style={{ width: 84, padding: 10, borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)', background: 'rgba(255,255,255,0.04)', color: 'var(--color-text-primary)', textAlign: 'center' }}
                   />
                   <Button size="sm" loading={busy} onClick={() => handleSaveResult(match)}>
-                    שמור תוצאה
+                    שמור תוצאה וחשב ניקוד
                   </Button>
                 </div>
               </Card>

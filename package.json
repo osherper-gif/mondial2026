@@ -1,39 +1,39 @@
 {
-  "name": "mondial2026",
-  "private": true,
-  "version": "0.0.0",
-  "type": "module",
-  "scripts": {
-    "dev": "vite",
-    "dev:development": "vite --mode development",
-    "dev:staging": "vite --mode staging",
-    "build": "tsc -b && vite build",
-    "build:staging": "tsc -b && vite build --mode staging",
-    "build:production": "tsc -b && vite build --mode production",
-    "build:all": "npm run build:staging && npm run build:production",
-    "lint": "eslint .",
-    "test": "node scripts/tournament-logic-tests.mjs",
-    "import:tournament:staging": "node scripts/import-tournament-2026.mjs",
-    "preview": "vite preview"
-  },
-  "dependencies": {
-    "firebase": "^12.14.0",
-    "react": "^19.2.6",
-    "react-dom": "^19.2.6",
-    "react-router-dom": "^6.30.4"
-  },
-  "devDependencies": {
-    "@eslint/js": "^10.0.1",
-    "@types/node": "^24.12.3",
-    "@types/react": "^19.2.14",
-    "@types/react-dom": "^19.2.3",
-    "@vitejs/plugin-react": "^6.0.1",
-    "eslint": "^10.3.0",
-    "eslint-plugin-react-hooks": "^7.1.1",
-    "eslint-plugin-react-refresh": "^0.5.2",
-    "globals": "^17.6.0",
-    "typescript": "~6.0.2",
-    "typescript-eslint": "^8.59.2",
-    "vite": "^8.0.12"
-  }
+    "name":  "mondial2026",
+    "private":  true,
+    "version":  "0.0.0",
+    "type":  "module",
+    "scripts":  {
+                    "dev":  "vite",
+                    "dev:development":  "vite --mode development",
+                    "dev:staging":  "vite --mode staging",
+                    "build":  "tsc -b \u0026\u0026 vite build",
+                    "build:staging":  "tsc -b \u0026\u0026 vite build --mode staging",
+                    "build:production":  "tsc -b \u0026\u0026 vite build --mode production",
+                    "build:all":  "npm run build:staging \u0026\u0026 npm run build:production",
+                    "lint":  "eslint .",
+                    "test":  "node scripts/tournament-logic-tests.mjs \u0026\u0026 node tests/scoring/scoring-tests.mjs",
+                    "import:tournament:staging":  "node scripts/import-tournament-2026.mjs",
+                    "preview":  "vite preview"
+                },
+    "dependencies":  {
+                         "firebase":  "^12.14.0",
+                         "react":  "^19.2.6",
+                         "react-dom":  "^19.2.6",
+                         "react-router-dom":  "^6.30.4"
+                     },
+    "devDependencies":  {
+                            "@eslint/js":  "^10.0.1",
+                            "@types/node":  "^24.12.3",
+                            "@types/react":  "^19.2.14",
+                            "@types/react-dom":  "^19.2.3",
+                            "@vitejs/plugin-react":  "^6.0.1",
+                            "eslint":  "^10.3.0",
+                            "eslint-plugin-react-hooks":  "^7.1.1",
+                            "eslint-plugin-react-refresh":  "^0.5.2",
+                            "globals":  "^17.6.0",
+                            "typescript":  "~6.0.2",
+                            "typescript-eslint":  "^8.59.2",
+                            "vite":  "^8.0.12"
+                        }
 }

@@ -1,25 +1,57 @@
-import React from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '../app/AppContext';
 import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
-import { MOCK_LEADERBOARD, MOCK_MATCHES } from '../mock/data';
 import { routePaths } from '../routes/routePaths';
 import { DEFAULT_SIGMABIT_GROUP } from '../services/groupService';
+import { leaderboardService } from '../services/leaderboardService';
+import { matchService } from '../services/matchService';
 import { permissionsService } from '../services/permissionsService';
+import type { LeaderboardEntry } from '../types';
+
+const rankMedals = ['🥇', '🥈', '🥉'];
 
 export const SigmabitGroupPage: React.FC = () => {
   const navigate = useNavigate();
   const { currentUser, memberships } = useApp();
+  const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
+  const [openMatchesCount, setOpenMatchesCount] = useState(0);
+  const [loadingLeaderboard, setLoadingLeaderboard] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+
+    const loadGroupData = async () => {
+      setLoadingLeaderboard(true);
+      try {
+        const [entries, upcomingMatches] = await Promise.all([
+          leaderboardService.getLeaderboard(DEFAULT_SIGMABIT_GROUP.id),
+          matchService.getUpcomingMatches(),
+        ]);
+
+        if (!active) return;
+        setLeaderboard(entries);
+        setOpenMatchesCount(upcomingMatches.length);
+      } finally {
+        if (active) setLoadingLeaderboard(false);
+      }
+    };
+
+    void loadGroupData();
+    return () => { active = false; };
+  }, []);
 
   if (!currentUser) return null;
 
-  const userRank = MOCK_LEADERBOARD.findIndex((entry) => entry.user.id === currentUser.id) + 1;
-  const top3 = MOCK_LEADERBOARD.slice(0, 3);
-  const openMatchesCount = MOCK_MATCHES.filter((match) => match.status === 'open').length;
-  const canManageGroup = permissionsService.canManageGroup(currentUser, { id: DEFAULT_SIGMABIT_GROUP.id, adminId: '', memberIds: [], name: DEFAULT_SIGMABIT_GROUP.name }, memberships);
-  const rankMedals = ['🥇', '🥈', '🥉'];
+  const myEntry = leaderboard.find((entry) => entry.user.id === currentUser.id);
+  const top3 = leaderboard.slice(0, 3);
+  const canManageGroup = permissionsService.canManageGroup(
+    currentUser,
+    { id: DEFAULT_SIGMABIT_GROUP.id, adminId: '', memberIds: [], name: DEFAULT_SIGMABIT_GROUP.name },
+    memberships,
+  );
 
   const quickActions = [
     { label: 'ניחושים', icon: '⚽', path: routePaths.predictions },
@@ -63,14 +95,14 @@ export const SigmabitGroupPage: React.FC = () => {
         <Card variant="elevated" style={{ textAlign: 'center', padding: 'var(--space-4)' }}>
           <div style={{ fontSize: 28, marginBottom: 4 }}>🏆</div>
           <div style={{ fontSize: 'var(--font-size-2xl)', fontWeight: 800, color: 'var(--color-green-primary)' }}>
-            {currentUser.score}
+            {myEntry?.score ?? 0}
           </div>
           <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-muted)' }}>הניקוד שלי</div>
         </Card>
         <Card variant="elevated" style={{ textAlign: 'center', padding: 'var(--space-4)' }}>
           <div style={{ fontSize: 28, marginBottom: 4 }}>📊</div>
           <div style={{ fontSize: 'var(--font-size-2xl)', fontWeight: 800, color: 'var(--color-green-primary)' }}>
-            {userRank > 0 ? `#${userRank}` : '-'}
+            {myEntry ? `#${myEntry.rank}` : '-'}
           </div>
           <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-muted)' }}>המקום שלי</div>
         </Card>
@@ -96,7 +128,13 @@ export const SigmabitGroupPage: React.FC = () => {
             דירוג סיגמאביט top 3
           </h2>
           <Card>
-            {top3.map((entry, index) => (
+            {loadingLeaderboard ? (
+              <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-sm)' }}>טוען דירוג...</p>
+            ) : top3.length === 0 ? (
+              <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-sm)' }}>
+                הדירוג יופיע אחרי חישוב הניקוד הראשון.
+              </p>
+            ) : top3.map((entry, index) => (
               <div key={entry.user.id} style={{
                 display: 'flex',
                 alignItems: 'center',
