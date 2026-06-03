@@ -10,6 +10,7 @@ export const routePaths = {
   predictions: '/predictions',
   leaderboard: '/leaderboard',
   rules: '/rules',
+  disclaimer: '/disclaimer',
   groupAdmin: '/group-admin',
   superAdmin: '/super-admin',
 } as const;

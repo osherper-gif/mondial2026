@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Card } from '../components/Card';
 import { Badge } from '../components/Badge';
+import { routePaths } from '../routes/routePaths';
 
 const SCORING = [
   { icon:'🏆', points:5,  bonus:false, title:'מנצחת נכונה',         desc:'ניחשת נכון מי ינצח (כולל תיקו)', example:'ניחשת 2:0 ויצא 3:1 — צרפת ניצחה בשניהם' },
@@ -138,6 +140,18 @@ export const RulesPage: React.FC = () => {
             )}
           </div>
         ))}
+      </Card>
+
+      <Card style={{ marginTop:'var(--space-6)' }}>
+        <h2 style={{ fontWeight:700, color:'var(--color-green-primary)', marginBottom:'var(--space-3)', fontSize:'var(--font-size-lg)' }}>
+          הבהרה ואחריות
+        </h2>
+        <p style={{ color:'var(--color-text-secondary)', fontSize:'var(--font-size-sm)', lineHeight:1.7, marginBottom:'var(--space-3)' }}>
+          האפליקציה מיועדת לניחושים חברתיים בלבד, ללא כסף, ללא סליקה וללא פרסים כספיים. מידע המשחקים והדירוגים עשוי להשתנות ואינו מהווה מקור רשמי.
+        </p>
+        <Link to={routePaths.disclaimer} style={{ fontWeight:700 }}>
+          לקריאת ההבהרה המלאה
+        </Link>
       </Card>
 
       {/* No gambling disclaimer */}

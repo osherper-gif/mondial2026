@@ -390,3 +390,12 @@ Admin approval flow:
 - Regular `USER` accounts still require an `ACTIVE` group membership before accessing group content.
 - `PENDING` users cannot access predictions, leaderboard, messages, or admin routes.
 - `GROUP_ADMIN` access still requires an active membership with `role = GROUP_ADMIN` for the group.
+
+## Phase 15 Groups Hub, Footer, Disclaimer, Accessibility
+
+- `/groups` is a general groups hub only. It shows available groups, the user's join status, and general social-play rules.
+- Internal Sigmabit content such as predictions, leaderboard, messages, rules, and admin controls remains inside the Sigmabit group area.
+- Desktop sidebar navigation is shown only in group/internal app routes, not in the groups hub.
+- The app includes a global footer credit: `פותח על ידי אושר פרץ · 054-4232490`, plus a link to the disclaimer page.
+- The disclaimer page states that the app is for social predictions only, with no money, no payment processing, no cash prizes, and no guarantee of reward or official data accuracy.
+- The accessibility menu is global and stores user preferences in `localStorage`. It supports text size changes, high contrast, link highlighting, reduced motion, and reset.

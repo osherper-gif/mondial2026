@@ -1,9 +1,12 @@
 import React from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useApp } from '../app/AppContext';
+import { AccessibilityMenu } from '../components/AccessibilityMenu';
+import { AppFooter } from '../components/AppFooter';
 import { BottomNav } from '../components/BottomNav';
 import { DesktopSidebar } from '../components/DesktopSidebar';
 import { Header } from '../components/Header';
+import { DisclaimerPage } from '../pages/DisclaimerPage';
 import { GroupAdminPage } from '../pages/GroupAdminPage';
 import { GroupSelectionPage } from '../pages/GroupSelectionPage';
 import { GroupMessagesPage } from '../pages/GroupMessagesPage';
@@ -36,12 +39,24 @@ export const AppRoutes: React.FC = () => {
   const { isLoggedIn } = useApp();
   const location = useLocation();
   const showShell = isShellRoutePath(location.pathname);
+  const groupSidebarPaths: string[] = [
+    routePaths.sigmabitGroup,
+    routePaths.sigmabitGroupAdmin,
+    routePaths.sigmabitGroupMessages,
+    routePaths.predictions,
+    routePaths.leaderboard,
+    routePaths.rules,
+    routePaths.groupAdmin,
+    routePaths.superAdmin,
+  ];
+  const showGroupSidebar = isLoggedIn && groupSidebarPaths.includes(location.pathname);
 
   return (
     <>
+      <AccessibilityMenu />
       {showShell && <Header />}
-      {showShell && isLoggedIn && <DesktopSidebar />}
-      <main style={{
+      {showShell && showGroupSidebar && <DesktopSidebar />}
+      <main className={showGroupSidebar ? 'app-main app-main--with-sidebar' : 'app-main'} style={{
         flex: 1,
         display: 'flex',
         flexDirection: 'column',
@@ -49,6 +64,7 @@ export const AppRoutes: React.FC = () => {
       }}>
         <Routes>
           <Route path={routePaths.landing} element={<LandingPage />} />
+          <Route path={routePaths.disclaimer} element={<DisclaimerPage />} />
           <Route path={routePaths.profileSetup} element={<ProfileSetupPage />} />
           <Route path={routePaths.selectGroup} element={withProtectedRoute(<GroupSelectionPage />)} />
           <Route path={routePaths.groups} element={withProtectedRoute(<GroupSelectionPage />)} />
@@ -72,6 +88,7 @@ export const AppRoutes: React.FC = () => {
           />
           <Route path="*" element={<Navigate to={routePaths.landing} replace />} />
         </Routes>
+        <AppFooter />
       </main>
       {showShell && isLoggedIn && <BottomNav />}
     </>
