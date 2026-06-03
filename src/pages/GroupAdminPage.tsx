@@ -19,12 +19,13 @@ export const GroupAdminPage: React.FC = () => {
   const [notice, setNotice] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const activeMembers = memberships.filter((membership) => membership.status === 'ACTIVE');
-  const pendingMembers = memberships.filter((membership) => membership.status === 'PENDING');
-  const blockedMembers = memberships.filter((membership) => membership.status === 'BLOCKED');
+  const groupMemberships = memberships.filter((membership) => membership.groupId === DEFAULT_SIGMABIT_GROUP.id);
+  const activeMembers = groupMemberships.filter((membership) => membership.status === 'ACTIVE');
+  const pendingMembers = groupMemberships.filter((membership) => membership.status === 'PENDING');
+  const blockedMembers = groupMemberships.filter((membership) => membership.status === 'BLOCKED');
   const activeAdminCount = useMemo(
-    () => memberships.filter((membership) => membership.status === 'ACTIVE' && membership.role === 'GROUP_ADMIN').length,
-    [memberships],
+    () => groupMemberships.filter((membership) => membership.status === 'ACTIVE' && membership.role === 'GROUP_ADMIN').length,
+    [groupMemberships],
   );
 
   const loadMemberships = async () => {

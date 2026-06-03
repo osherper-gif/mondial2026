@@ -28,7 +28,6 @@ export const SuperAdminPage: React.FC = () => {
   const [busyMatchId, setBusyMatchId] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [importing, setImporting] = useState(false);
-  const [calculating, setCalculating] = useState(false);
 
   const loadMatches = async () => {
     setLoading(true);
@@ -114,37 +113,11 @@ export const SuperAdminPage: React.FC = () => {
     try {
       const result = await scoringService.updateMatchResult(nextMatch, DEFAULT_SIGMABIT_GROUP.id);
       setMatches((current) => current.map((item) => item.id === match.id ? nextMatch : item));
-      setNotice(`התוצאה נשמרה. חושבו ${result.scoresCalculated} רשומות ניקוד ועודכנו ${result.leaderboardRows} שורות דירוג.`);
+      setNotice(`התוצאה נשמרה, הניקוד והדירוג עודכנו. חושבו ${result.scoresCalculated} רשומות ניקוד ועודכנו ${result.leaderboardRows} שורות דירוג.`);
     } catch {
       setNotice('לא ניתן לשמור תוצאה או לחשב ניקוד כרגע.');
     } finally {
       setBusyMatchId(null);
-    }
-  };
-
-  const handleRecalculateScores = async () => {
-    setCalculating(true);
-    setNotice(null);
-    try {
-      const count = await scoringService.recalculateScoresForFinishedMatches(DEFAULT_SIGMABIT_GROUP.id);
-      setNotice(`חישוב הניקוד הסתיים. עודכנו ${count} רשומות ניקוד.`);
-    } catch {
-      setNotice('חישוב הניקוד נכשל. ודא שאתה Super Admin ושקיימות תוצאות משחקים.');
-    } finally {
-      setCalculating(false);
-    }
-  };
-
-  const handleRefreshLeaderboard = async () => {
-    setCalculating(true);
-    setNotice(null);
-    try {
-      const rows = await scoringService.recalculateGroupLeaderboard(DEFAULT_SIGMABIT_GROUP.id);
-      setNotice(`הדירוג רוענן. עודכנו ${rows.length} משתתפים.`);
-    } catch {
-      setNotice('רענון הדירוג נכשל כרגע.');
-    } finally {
-      setCalculating(false);
     }
   };
 
@@ -162,15 +135,13 @@ export const SuperAdminPage: React.FC = () => {
       <Card style={{ marginBottom: 'var(--space-5)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--space-3)', alignItems: 'center', flexWrap: 'wrap' }}>
           <div>
-            <h2 style={{ fontWeight: 800, color: 'var(--color-text-primary)', marginBottom: 4 }}>סנכרון וחישוב</h2>
+            <h2 style={{ fontWeight: 800, color: 'var(--color-text-primary)', marginBottom: 4 }}>סנכרון משחקים</h2>
             <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-sm)' }}>
-              סנכרון 104 משחקים, חישוב ניקוד ממשחקים עם תוצאה ורענון דירוג אמיתי.
+              סנכרון 104 משחקי הטורניר. לאחר שמירת תוצאה, הניקוד והדירוג מתעדכנים אוטומטית.
             </p>
           </div>
           <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
             <Button loading={importing} onClick={handleImportMatches}>סנכרן 104 משחקים</Button>
-            <Button variant="secondary" loading={calculating} onClick={handleRecalculateScores}>חשב ניקוד</Button>
-            <Button variant="ghost" loading={calculating} onClick={handleRefreshLeaderboard}>רענן דירוג</Button>
           </div>
         </div>
       </Card>
@@ -241,7 +212,7 @@ export const SuperAdminPage: React.FC = () => {
                     style={{ width: 84, padding: 10, borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)', background: 'rgba(255,255,255,0.04)', color: 'var(--color-text-primary)', textAlign: 'center' }}
                   />
                   <Button size="sm" loading={busy} onClick={() => handleSaveResult(match)}>
-                    שמור תוצאה וחשב ניקוד
+                    שמור תוצאה
                   </Button>
                 </div>
               </Card>

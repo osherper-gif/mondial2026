@@ -23,6 +23,15 @@ const MOCK_MEMBERSHIPS: GroupMembership[] = MOCK_USERS.map((user) => ({
   approvedBy: user.approved ? MOCK_GROUP.adminId : undefined,
 }));
 
+const sortMemberships = (memberships: GroupMembership[]) => (
+  [...memberships].sort((a, b) => {
+    const statusOrder = { PENDING: 0, ACTIVE: 1, BLOCKED: 2 } as const;
+    const statusDiff = statusOrder[a.status] - statusOrder[b.status];
+    if (statusDiff !== 0) return statusDiff;
+    return new Date(b.joinedAt).getTime() - new Date(a.joinedAt).getTime();
+  })
+);
+
 export const groupService = {
   async listGroups(): Promise<Group[]> {
     return [{ ...MOCK_GROUP }];
@@ -33,7 +42,7 @@ export const groupService = {
   },
 
   async listMembershipsByUser(userId: string): Promise<GroupMembership[]> {
-    return MOCK_MEMBERSHIPS.filter((membership) => membership.userId === userId);
+    return sortMemberships(MOCK_MEMBERSHIPS.filter((membership) => membership.userId === userId));
   },
 
   async listMembershipsByGroup(groupId: string): Promise<GroupMembership[]> {
@@ -43,10 +52,10 @@ export const groupService = {
         where('groupId', '==', groupId),
       );
       const snapshot = await getDocs(membershipsQuery);
-      return snapshot.docs.map((membershipDoc) => membershipDoc.data() as GroupMembership);
+      return sortMemberships(snapshot.docs.map((membershipDoc) => membershipDoc.data() as GroupMembership));
     }
 
-    return MOCK_MEMBERSHIPS.filter((membership) => membership.groupId === groupId);
+    return sortMemberships(MOCK_MEMBERSHIPS.filter((membership) => membership.groupId === groupId));
   },
 
   async ensureDefaultSigmabitGroup(): Promise<ManagedGroup> {
@@ -87,7 +96,7 @@ export const groupService = {
 
   async getUserMemberships(uid: string): Promise<GroupMembership[]> {
     if (!firebaseDb) {
-      return MOCK_MEMBERSHIPS.filter((membership) => membership.userId === uid);
+      return sortMemberships(MOCK_MEMBERSHIPS.filter((membership) => membership.userId === uid));
     }
 
     const membershipsQuery = query(
@@ -95,6 +104,6 @@ export const groupService = {
       where('userId', '==', uid),
     );
     const snapshot = await getDocs(membershipsQuery);
-    return snapshot.docs.map((membershipDoc) => membershipDoc.data() as GroupMembership);
+    return sortMemberships(snapshot.docs.map((membershipDoc) => membershipDoc.data() as GroupMembership));
   },
 };

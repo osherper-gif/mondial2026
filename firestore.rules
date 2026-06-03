@@ -105,6 +105,12 @@ service cloud.firestore {
         );
     }
 
+    function canReadMembership() {
+      return isSuperAdmin()
+        || (signedIn() && resource.data.userId == request.auth.uid)
+        || isGroupAdminForGroup(resource.data.groupId);
+    }
+
     function matchIsOpenForPrediction(matchId) {
       return exists(/databases/$(database)/documents/matches/$(matchId))
         && get(/databases/$(database)/documents/matches/$(matchId)).data.predictionDeadlineAtMs is int
@@ -198,9 +204,7 @@ service cloud.firestore {
     }
 
     match /groupMemberships/{membershipId} {
-      allow read: if isSuperAdmin()
-        || (signedIn() && resource.data.userId == request.auth.uid)
-        || isGroupAdminForGroup(resource.data.groupId);
+      allow get, list: if canReadMembership();
       allow create: if isSuperAdmin() || validOwnMembershipCreate(membershipId);
       allow update: if validMembershipAdminUpdate();
       allow delete: if isSuperAdmin();
