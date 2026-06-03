@@ -13,6 +13,7 @@
     "build:all": "npm run build:staging && npm run build:production",
     "lint": "eslint .",
     "test": "node scripts/tournament-logic-tests.mjs",
+    "import:tournament:staging": "node scripts/import-tournament-2026.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

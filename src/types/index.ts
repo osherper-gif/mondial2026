@@ -7,6 +7,6 @@ export type {
   GroupStatus,
   ManagedGroup,
 } from '../domain/group';
-export type { Match, MatchStatus, Stage, Team } from '../domain/match';
+export type { Match, MatchStatus, PersistedMatchStatus, Stage, Team } from '../domain/match';
 export type { Prediction } from '../domain/prediction';
 export type { LeaderboardEntry } from '../domain/leaderboard';

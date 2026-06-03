@@ -1,4 +1,18 @@
-export type MatchStatus = 'upcoming' | 'open' | 'scheduled' | 'locked' | 'live' | 'finished' | 'scored';
+export type MatchStatus =
+  | 'upcoming'
+  | 'open'
+  | 'scheduled'
+  | 'locked'
+  | 'live'
+  | 'finished'
+  | 'scored'
+  | 'SCHEDULED'
+  | 'LOCKED'
+  | 'LIVE'
+  | 'FINISHED'
+  | 'SCORED';
+
+export type PersistedMatchStatus = 'SCHEDULED' | 'LOCKED' | 'LIVE' | 'FINISHED' | 'SCORED';
 
 export type Stage = 'group' | 'round32' | 'round16' | 'quarter' | 'semi' | 'thirdPlace' | 'final';
 
@@ -19,6 +33,7 @@ export interface Match {
   dateTime: string;
   kickoffAt?: string;
   predictionDeadlineAt?: string;
+  predictionDeadlineAtMs?: number;
   status: MatchStatus;
   stage: Stage;
   group?: string;

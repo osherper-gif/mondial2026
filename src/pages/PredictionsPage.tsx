@@ -4,7 +4,9 @@ import { Button } from '../components/Button';
 import { Card } from '../components/Card';
 import { ScoreInput } from '../components/ScoreInput';
 import { getHeadToHeadSummary, getTeamIntelligence } from '../data/tournament2026';
-import { MOCK_MATCHES, MOCK_PREDICTIONS } from '../mock/data';
+import { useApp } from '../app/AppContext';
+import { matchService } from '../services/matchService';
+import { predictionService } from '../services/predictionService';
 import type { Match, Prediction, Team } from '../types';
 
 const STAGE_LABELS: Record<string, string> = {
@@ -80,7 +82,11 @@ const getGroupKeyFromFilter = (filterValue: MatchFilter): string | null => (
 );
 
 export const PredictionsPage: React.FC = () => {
-  const [predictions, setPredictions] = useState<Prediction[]>(MOCK_PREDICTIONS);
+  const { currentUser, hasGroupMembership } = useApp();
+  const [matches, setMatches] = useState<Match[]>([]);
+  const [predictions, setPredictions] = useState<Prediction[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [saved, setSaved] = useState<Record<string, boolean>>({});
   const [saving, setSaving] = useState<Record<string, boolean>>({});
   const [filter, setFilter] = useState<MatchFilter>('all');
@@ -92,6 +98,38 @@ export const PredictionsPage: React.FC = () => {
     const intervalId = window.setInterval(() => setNow(new Date()), 60000);
     return () => window.clearInterval(intervalId);
   }, []);
+
+  useEffect(() => {
+    let mounted = true;
+
+    const loadPageData = async () => {
+      if (!currentUser) return;
+
+      setLoading(true);
+      setLoadError(null);
+
+      try {
+        const [nextMatches, nextPredictions] = await Promise.all([
+          matchService.getMatches(),
+          predictionService.getPredictionsForUser(currentUser.uid ?? currentUser.id),
+        ]);
+
+        if (!mounted) return;
+        setMatches(nextMatches);
+        setPredictions(nextPredictions);
+      } catch {
+        if (mounted) setLoadError('לא ניתן לטעון את המשחקים והניחושים כרגע.');
+      } finally {
+        if (mounted) setLoading(false);
+      }
+    };
+
+    void loadPageData();
+
+    return () => {
+      mounted = false;
+    };
+  }, [currentUser]);
 
   const getPrediction = (matchId: string) =>
     predictions.find((prediction) => prediction.matchId === matchId) || {
@@ -107,17 +145,44 @@ export const PredictionsPage: React.FC = () => {
       if (existing) {
         return prev.map((prediction) => prediction.matchId === matchId ? { ...prediction, [field]: val } : prediction);
       }
-      return [...prev, { matchId, userId: 'u1', scoreA: null, scoreB: null, [field]: val }];
+      return [...prev, { matchId, userId: currentUser?.uid ?? currentUser?.id ?? '', scoreA: null, scoreB: null, [field]: val }];
     });
     setSaved((current) => ({ ...current, [matchId]: false }));
   };
 
-  const savePrediction = async (matchId: string) => {
-    setSaving((current) => ({ ...current, [matchId]: true }));
-    await new Promise((resolve) => setTimeout(resolve, 700));
-    setSaving((current) => ({ ...current, [matchId]: false }));
-    setSaved((current) => ({ ...current, [matchId]: true }));
-    setTimeout(() => setSaved((current) => ({ ...current, [matchId]: false })), 2500);
+  const savePrediction = async (match: Match) => {
+    if (!currentUser || !hasGroupMembership) {
+      setLoadError('רק חברים פעילים בקבוצה יכולים לשמור ניחושים.');
+      return;
+    }
+
+    const prediction = getPrediction(match.id);
+    if (prediction.scoreA === null || prediction.scoreB === null) return;
+
+    setSaving((current) => ({ ...current, [match.id]: true }));
+    setLoadError(null);
+
+    try {
+      const savedPrediction = await predictionService.savePrediction({
+        userId: currentUser.uid ?? currentUser.id,
+        groupId: 'sigmabit',
+        match,
+        homeScorePrediction: prediction.scoreA,
+        awayScorePrediction: prediction.scoreB,
+      });
+      setPredictions((current) => {
+        const exists = current.some((item) => item.matchId === match.id);
+        return exists
+          ? current.map((item) => item.matchId === match.id ? savedPrediction : item)
+          : [...current, savedPrediction];
+      });
+      setSaved((current) => ({ ...current, [match.id]: true }));
+      setTimeout(() => setSaved((current) => ({ ...current, [match.id]: false })), 2500);
+    } catch {
+      setLoadError('לא ניתן לשמור את הניחוש כרגע.');
+    } finally {
+      setSaving((current) => ({ ...current, [match.id]: false }));
+    }
   };
 
   const toggleMatchInfo = (matchId: string) => {
@@ -136,8 +201,10 @@ export const PredictionsPage: React.FC = () => {
 
   const getMatchUiStatus = (match: Match) => {
     const locked = isLockedByDeadline(match, now);
-    if (locked) return { value: 'locked' as const, label: 'נעול', variant: 'muted' as const, disabled: true };
-    if (match.status === 'upcoming') return { value: 'upcoming' as const, label: 'בקרוב', variant: 'warning' as const, disabled: true };
+    if (locked || match.status === 'LOCKED') return { value: 'locked' as const, label: 'נעול', variant: 'muted' as const, disabled: true };
+    if (match.status === 'upcoming') {
+      return { value: 'upcoming' as const, label: 'בקרוב', variant: 'warning' as const, disabled: true };
+    }
     return { value: 'open' as const, label: 'פתוח לניחוש', variant: 'success' as const, disabled: false };
   };
 
@@ -145,19 +212,19 @@ export const PredictionsPage: React.FC = () => {
     const groupKey = getGroupKeyFromFilter(filter);
 
     if (groupKey) {
-      return MOCK_MATCHES.filter((match) => match.group === `Group ${groupKey}`);
+      return matches.filter((match) => match.group === `Group ${groupKey}`);
     }
 
     if (filter === 'knockout') {
-      return MOCK_MATCHES.filter((match) => match.stage !== 'group');
+      return matches.filter((match) => match.stage !== 'group');
     }
 
     if (filter === 'all') {
-      return MOCK_MATCHES;
+      return matches;
     }
 
-    return MOCK_MATCHES.filter((match) => getMatchUiStatus(match).value === filter);
-  }, [filter, now]);
+    return matches.filter((match) => getMatchUiStatus(match).value === filter);
+  }, [filter, matches, now]);
 
   const groupStageMatches = filtered.filter((match) => match.stage === 'group');
   const knockoutMatches = filtered.filter((match) => match.stage !== 'group');
@@ -227,7 +294,7 @@ export const PredictionsPage: React.FC = () => {
               fullWidth
               size="sm"
               variant={isSaved ? 'ghost' : 'primary'}
-              onClick={() => savePrediction(match.id)}
+              onClick={() => savePrediction(match)}
               loading={isSaving}
               disabled={!canSave}
             >
@@ -273,6 +340,18 @@ export const PredictionsPage: React.FC = () => {
         ))}
       </div>
 
+      {loadError && (
+        <Card style={{ marginBottom: 'var(--space-4)', background: 'rgba(255,170,0,0.08)' }}>
+          <p style={{ color: 'var(--color-text-secondary)', fontSize: 'var(--font-size-sm)' }}>{loadError}</p>
+        </Card>
+      )}
+
+      {loading ? (
+        <Card style={{ textAlign: 'center', padding: 'var(--space-8)' }}>
+          <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-sm)' }}>טוען משחקים וניחושים...</p>
+        </Card>
+      ) : (
+        <>
       {filtered.length === 0 ? (
         <Card style={{ textAlign: 'center', padding: 'var(--space-10)' }}>
           <p style={{ fontSize: 48 }}>🔍</p>
@@ -358,6 +437,8 @@ export const PredictionsPage: React.FC = () => {
               })}
             </section>
           )}
+        </>
+      )}
         </>
       )}
     </div>
