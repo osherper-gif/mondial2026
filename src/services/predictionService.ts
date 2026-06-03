@@ -5,6 +5,16 @@ import { firebaseDb } from './firebase';
 
 const getPredictionId = (userId: string, matchId: string) => `${userId}_${matchId}`;
 
+export class PredictionSaveError extends Error {
+  code: string;
+
+  constructor(code: string, message: string) {
+    super(message);
+    this.name = 'PredictionSaveError';
+    this.code = code;
+  }
+}
+
 const normalizePrediction = (prediction: Prediction): Prediction => ({
   ...prediction,
   id: prediction.id || getPredictionId(prediction.userId, prediction.matchId),
@@ -71,10 +81,24 @@ export const predictionService = {
     match: Match;
     homeScorePrediction: number;
     awayScorePrediction: number;
+    membershipStatus?: string;
   }): Promise<Prediction> {
     const predictionId = getPredictionId(params.userId, params.match.id);
     const now = new Date().toISOString();
     const isEditable = canEditPrediction(params.match);
+
+    if (!params.match?.id) {
+      throw new PredictionSaveError('match-not-loaded', 'Match details are incomplete.');
+    }
+
+    if (!params.match.predictionDeadlineAt && !params.match.kickoffAt && !params.match.dateTime) {
+      throw new PredictionSaveError('match-deadline-missing', 'Match deadline is missing.');
+    }
+
+    if (!isEditable) {
+      throw new PredictionSaveError('deadline-expired', 'Prediction deadline has passed.');
+    }
+
     const prediction: Prediction = {
       id: predictionId,
       userId: params.userId,
@@ -86,8 +110,8 @@ export const predictionService = {
       awayScorePrediction: params.awayScorePrediction,
       createdAt: now,
       updatedAt: now,
-      lockedAt: isEditable ? undefined : now,
-      status: isEditable ? 'ACTIVE' : 'LOCKED',
+      lockedAt: undefined,
+      status: 'ACTIVE',
       savedAt: now,
     };
 
@@ -95,11 +119,21 @@ export const predictionService = {
       return prediction;
     }
 
-    const existingPrediction = await this.getPrediction(params.userId, params.match.id);
-    await setDoc(doc(firebaseDb, 'predictions', predictionId), withoutUndefined({
-      ...prediction,
-      createdAt: existingPrediction?.createdAt || prediction.createdAt,
-    }), { merge: true });
+    try {
+      await setDoc(doc(firebaseDb, 'predictions', predictionId), withoutUndefined(prediction as Prediction & Record<string, unknown>), { merge: true });
+    } catch (error) {
+      const firebaseError = error as { code?: string; message?: string };
+      console.error('savePrediction failed', {
+        userId: params.userId,
+        groupId: params.groupId,
+        matchId: params.match.id,
+        membershipStatus: params.membershipStatus,
+        errorCode: firebaseError.code,
+        errorMessage: firebaseError.message,
+        error,
+      });
+      throw error;
+    }
 
     return prediction;
   },

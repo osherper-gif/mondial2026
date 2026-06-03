@@ -7,7 +7,7 @@ import { getHeadToHeadSummary, getTeamIntelligence } from '../data/tournament202
 import { useApp } from '../app/AppContext';
 import { crowdPredictionService, type CrowdPredictionInsight } from '../services/crowdPredictionService';
 import { matchService } from '../services/matchService';
-import { predictionService } from '../services/predictionService';
+import { PredictionSaveError, predictionService } from '../services/predictionService';
 import type { Match, Prediction, Team } from '../types';
 
 const STAGE_LABELS: Record<string, string> = {
@@ -150,7 +150,12 @@ const getMatchImportance = (match: Match): string => {
 };
 
 export const PredictionsPage: React.FC = () => {
-  const { currentUser, hasGroupMembership } = useApp();
+  const {
+    currentUser,
+    hasGroupMembership,
+    hasPendingGroupMembership,
+    refreshMemberships,
+  } = useApp();
   const [matches, setMatches] = useState<Match[]>([]);
   const [predictions, setPredictions] = useState<Prediction[]>([]);
   const [loading, setLoading] = useState(true);
@@ -177,6 +182,7 @@ export const PredictionsPage: React.FC = () => {
       setLoadError(null);
 
       try {
+        await refreshMemberships();
         const [nextMatches, nextPredictions] = await Promise.all([
           matchService.getMatches(),
           predictionService.getPredictionsForUser(currentUser.uid ?? currentUser.id),
@@ -219,13 +225,39 @@ export const PredictionsPage: React.FC = () => {
   };
 
   const savePrediction = async (match: Match) => {
-    if (!currentUser || !hasGroupMembership) {
-      setLoadError('רק חברים פעילים בקבוצה יכולים לשמור ניחושים.');
+    if (!currentUser) {
+      setLoadError('לא נמצא משתמש מחובר. התחבר מחדש ונסה שוב.');
+      return;
+    }
+
+    const latestMemberships = await refreshMemberships();
+    const activeMembership = latestMemberships.find((membership) => (
+      membership.groupId === 'sigmabit' && membership.status === 'ACTIVE'
+    ));
+    const pendingMembership = latestMemberships.find((membership) => (
+      membership.groupId === 'sigmabit' && membership.status === 'PENDING'
+    ));
+    const membershipStatus = activeMembership?.status || pendingMembership?.status || 'NONE';
+
+    if (!activeMembership) {
+      setLoadError(pendingMembership
+        ? 'החשבון שלך עדיין ממתין לאישור מנהל הקבוצה.'
+        : 'רק חברים פעילים בקבוצה יכולים לשמור ניחושים.');
       return;
     }
 
     const prediction = getPrediction(match.id);
     if (prediction.scoreA === null || prediction.scoreB === null) return;
+
+    if (!getDeadline(match)) {
+      setLoadError('לא ניתן לשמור כי פרטי המשחק לא נטענו. רענן את העמוד ונסה שוב.');
+      return;
+    }
+
+    if (isLockedByDeadline(match, now)) {
+      setLoadError('מועד הניחוש למשחק זה הסתיים.');
+      return;
+    }
 
     setSaving((current) => ({ ...current, [match.id]: true }));
     setLoadError(null);
@@ -237,6 +269,7 @@ export const PredictionsPage: React.FC = () => {
         match,
         homeScorePrediction: prediction.scoreA,
         awayScorePrediction: prediction.scoreB,
+        membershipStatus,
       });
       setPredictions((current) => {
         const exists = current.some((item) => item.matchId === match.id);
@@ -245,9 +278,19 @@ export const PredictionsPage: React.FC = () => {
           : [...current, savedPrediction];
       });
       setSaved((current) => ({ ...current, [match.id]: true }));
+      setLoadError('הניחוש נשמר בהצלחה.');
       setTimeout(() => setSaved((current) => ({ ...current, [match.id]: false })), 2500);
-    } catch {
-      setLoadError('לא ניתן לשמור את הניחוש כרגע.');
+    } catch (error) {
+      if (error instanceof PredictionSaveError && error.code === 'deadline-expired') {
+        setLoadError('מועד הניחוש למשחק זה הסתיים.');
+      } else if (error instanceof PredictionSaveError && (error.code === 'match-not-loaded' || error.code === 'match-deadline-missing')) {
+        setLoadError('לא ניתן לשמור כי פרטי המשחק לא נטענו. רענן את העמוד ונסה שוב.');
+      } else {
+        const firebaseError = error as { code?: string };
+        setLoadError(firebaseError.code === 'permission-denied'
+          ? 'לא ניתן לשמור את הניחוש בגלל הרשאות. רענן את העמוד ונסה שוב.'
+          : 'לא ניתן לשמור את הניחוש. רענן את העמוד ונסה שוב.');
+      }
     } finally {
       setSaving((current) => ({ ...current, [match.id]: false }));
     }
@@ -304,7 +347,7 @@ export const PredictionsPage: React.FC = () => {
     const pred = getPrediction(match.id);
     const isSaved = saved[match.id];
     const isSaving = saving[match.id];
-    const canSave = !status.disabled && pred.scoreA !== null && pred.scoreB !== null;
+    const canSave = hasGroupMembership && !status.disabled && pred.scoreA !== null && pred.scoreB !== null;
     const expanded = expandedMatchId === match.id;
 
     return (
@@ -368,6 +411,11 @@ export const PredictionsPage: React.FC = () => {
             >
               {isSaved ? 'נשמר!' : 'שמור ניחוש'}
             </Button>
+          )}
+          {!hasGroupMembership && hasPendingGroupMembership && (
+            <p style={{ color: 'var(--color-warning)', fontSize: 'var(--font-size-xs)', textAlign: 'center' }}>
+              החשבון שלך עדיין ממתין לאישור מנהל הקבוצה.
+            </p>
           )}
         </div>
       </Card>
