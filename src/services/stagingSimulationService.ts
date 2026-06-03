@@ -52,6 +52,7 @@ const USER_COUNT = 10;
 const SNAPSHOT_PREFIX = 'mondialSimulationSnapshot:';
 const GROUP_NAMES = Array.from({ length: 12 }, (_, index) => `Group ${String.fromCharCode(65 + index)}`);
 const STAGES: Match['stage'][] = ['group', 'round32', 'round16', 'quarter', 'semi', 'thirdPlace', 'final'];
+const UNKNOWN_TEAM_LABEL = 'Team identity will be determined later';
 
 const getMatchNumber = (match: Pick<Match, 'id' | 'matchId'>) => Number(String(match.matchId || match.id).replace(/^M/, ''));
 
@@ -59,10 +60,24 @@ const normalizeTeam = (team: Team): Team => ({
   ...team,
   flag: team.flag === '?' ? '' : team.flag,
   displayNameHe: /^(Winner|Loser|TBD|Group .* winners|Group .* runners-up|Group .* third place)/.test(team.name)
-    ? 'זהות הנבחרת תיקבע בהמשך'
+    ? UNKNOWN_TEAM_LABEL
     : (team.displayNameHe || team.name),
 });
-
+export const sanitizeForFirestore = <T,>(value: T): T | null => {
+  if (value === undefined || value === null) return null;
+  if (value instanceof Date) return value as T;
+  if (Array.isArray(value)) {
+    return value.map((item) => sanitizeForFirestore(item)) as T;
+  }
+  if (typeof value === 'object') {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>)
+        .filter(([, nestedValue]) => nestedValue !== undefined)
+        .map(([key, nestedValue]) => [key, sanitizeForFirestore(nestedValue)]),
+    ) as T;
+  }
+  return value;
+};
 const simulateScore = (match: Match, salt = 0) => {
   const seed = getMatchNumber(match) + salt;
   const home = 1 + (seed % 4);
@@ -240,8 +255,8 @@ const buildTournament = () => {
           awayScore: score.away,
           scoreA: score.home,
           scoreB: score.away,
-          winnerTeamId: winner.winnerTeamId,
-          qualifiedTeamId: winner.winnerTeamId,
+          winnerTeamId: winner.winnerTeamId || undefined,
+          qualifiedTeamId: winner.winnerTeamId || undefined,
           status: 'SCORED',
           dataSource: 'manual',
           sourceUpdatedAt: new Date().toISOString(),
@@ -315,7 +330,7 @@ const predictionScore = (match: Match, prediction: { homeScorePrediction: number
 
 export const stagingSimulationService = {
   async runFullSimulation(): Promise<SimulationSummary> {
-    if (!firebaseDb) throw new Error('Firebase אינו מוגדר.');
+    if (!firebaseDb) throw new Error('Firebase is not configured.');
     const db = firebaseDb;
     const simulationRunId = `sim_${Date.now()}`;
     const now = new Date().toISOString();
@@ -328,10 +343,10 @@ export const stagingSimulationService = {
       return {
         uid,
         googleEmail: `${uid}@simulation.local`,
-        googleDisplayName: `משתמש סימולציה ${userNumber}`,
+        googleDisplayName: `Simulation User ${userNumber}`,
         googlePhotoUrl: '',
-        firstName: 'משתמש',
-        lastName: `סימולציה ${userNumber}`,
+        firstName: 'Simulation',
+        lastName: `User ${userNumber}`,
         phone: `05000000${userNumber}`,
         role: index < 2 ? 'GROUP_ADMIN' : 'USER',
         status: 'ACTIVE',
@@ -357,8 +372,8 @@ export const stagingSimulationService = {
     }));
 
     await commitChunks(db, [
-      ...users.map((user) => (batch: WriteBatch) => batch.set(doc(db, 'users', user.uid), user, { merge: true })),
-      ...pendingMemberships.map((membership) => (batch: WriteBatch) => batch.set(doc(db, 'groupMemberships', membership.id), membership, { merge: true })),
+      ...users.map((user) => (batch: WriteBatch) => batch.set(doc(db, 'users', user.uid), sanitizeForFirestore(user), { merge: true })),
+      ...pendingMemberships.map((membership) => (batch: WriteBatch) => batch.set(doc(db, 'groupMemberships', membership.id), sanitizeForFirestore(membership), { merge: true })),
     ]);
 
     const pendingCount = (await getSimulationDocs('groupMemberships', simulationRunId))
@@ -421,7 +436,7 @@ export const stagingSimulationService = {
         id: `${GROUP_ID}_${score.userId}`,
         groupId: GROUP_ID,
         userId: score.userId,
-        userDisplayName: score.userId.replace(`sim_${simulationRunId}_`, 'משתמש סימולציה '),
+        userDisplayName: score.userId.replace(`sim_${simulationRunId}_`, 'Simulation User '),
         userPhotoUrl: '',
         totalPoints: 0,
         exactPredictions: 0,
@@ -444,19 +459,19 @@ export const stagingSimulationService = {
       .map((row, index) => ({ ...row, rank: index + 1 }));
 
     await commitChunks(db, [
-      ...activeMemberships.map((membership) => (batch: WriteBatch) => batch.set(doc(db, 'groupMemberships', membership.id), membership, { merge: true })),
-      ...matches.map((match) => (batch: WriteBatch) => batch.set(doc(db, 'matches', match.id), { ...match, matchId: match.id, isSimulation: true, simulationRunId }, { merge: true })),
-      ...predictions.map((prediction) => (batch: WriteBatch) => batch.set(doc(db, 'predictions', prediction.id), prediction, { merge: true })),
-      ...scores.map((score) => (batch: WriteBatch) => batch.set(doc(db, 'scores', score.id), score, { merge: true })),
-      ...leaderboardRows.map((row) => (batch: WriteBatch) => batch.set(doc(db, 'leaderboards', row.id), row, { merge: true })),
+      ...activeMemberships.map((membership) => (batch: WriteBatch) => batch.set(doc(db, 'groupMemberships', membership.id), sanitizeForFirestore(membership), { merge: true })),
+      ...matches.map((match) => (batch: WriteBatch) => batch.set(doc(db, 'matches', match.id), sanitizeForFirestore({ ...match, matchId: match.id, isSimulation: true, simulationRunId }), { merge: true })),
+      ...predictions.map((prediction) => (batch: WriteBatch) => batch.set(doc(db, 'predictions', prediction.id), sanitizeForFirestore(prediction), { merge: true })),
+      ...scores.map((score) => (batch: WriteBatch) => batch.set(doc(db, 'scores', score.id), sanitizeForFirestore(score), { merge: true })),
+      ...leaderboardRows.map((row) => (batch: WriteBatch) => batch.set(doc(db, 'leaderboards', row.id), sanitizeForFirestore(row), { merge: true })),
     ]);
 
     const checks = [
-      pendingCount === 8 ? 'PASS: 8 בקשות ממתינות נוצרו לפני אישור' : `FAIL: נוצרו ${pendingCount} בקשות ממתינות`,
-      activeMemberships.length === 10 ? 'PASS: כל 10 החברים אושרו' : 'FAIL: לא כל החברים אושרו',
-      matches.length === 104 ? 'PASS: 104 משחקים הורצו' : `FAIL: הורצו ${matches.length} משחקים`,
-      championTeam ? `PASS: נקבעה אלופה (${championTeam})` : 'FAIL: לא נקבעה אלופה',
-      leaderboardRows.length === 10 ? 'PASS: דירוג נוצר ל-10 משתמשים' : `FAIL: דירוג נוצר ל-${leaderboardRows.length} משתמשים`,
+      pendingCount === 8 ? 'PASS: 8 pending requests were created before approval' : `FAIL: created ${pendingCount} pending requests`,
+      activeMemberships.length === 10 ? 'PASS: all 10 members were approved' : 'FAIL: not all members were approved',
+      matches.length === 104 ? 'PASS: 104 matches simulated' : `FAIL: simulated ${matches.length} matches`,
+      championTeam ? `PASS: champion determined (${championTeam})` : 'FAIL: champion was not determined',
+      leaderboardRows.length === 10 ? 'PASS: leaderboard created for 10 users' : `FAIL: leaderboard created for ${leaderboardRows.length} users`,
     ];
 
     return {
@@ -476,7 +491,7 @@ export const stagingSimulationService = {
   },
 
   async cleanupSimulation(simulationRunId: string): Promise<CleanupSummary> {
-    if (!firebaseDb) throw new Error('Firebase אינו מוגדר.');
+    if (!firebaseDb) throw new Error('Firebase is not configured.');
     const db = firebaseDb;
     const [users, memberships, predictions, scores, leaderboardRows] = await Promise.all([
       getSimulationDocs('users', simulationRunId),
@@ -488,7 +503,7 @@ export const stagingSimulationService = {
 
     const originalMatches = loadMatchSnapshot(simulationRunId);
     await commitChunks(db, Object.entries(originalMatches).map(([matchId, match]) => (
-      (batch: WriteBatch) => batch.set(doc(db, 'matches', matchId), match)
+      (batch: WriteBatch) => batch.set(doc(db, 'matches', matchId), sanitizeForFirestore(match))
     )));
 
     for (const docs of [predictions, scores, leaderboardRows, memberships, users]) {
