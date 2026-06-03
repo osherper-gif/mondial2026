@@ -43,6 +43,42 @@ service cloud.firestore {
         ]);
     }
 
+    function isSimulationWrite() {
+      return isSuperAdmin()
+        && request.resource.data.isSimulation == true
+        && request.resource.data.simulationRunId is string;
+    }
+
+    function isSimulationDoc() {
+      return isSuperAdmin()
+        && resource.data.isSimulation == true
+        && resource.data.simulationRunId is string;
+    }
+
+    function validSimulationUserShape(userId) {
+      return isSimulationWrite()
+        && request.resource.data.uid == userId
+        && request.resource.data.role in ['GROUP_ADMIN', 'USER']
+        && request.resource.data.status == 'ACTIVE'
+        && request.resource.data.keys().hasOnly([
+          'uid',
+          'googleEmail',
+          'googleDisplayName',
+          'googlePhotoUrl',
+          'firstName',
+          'lastName',
+          'phone',
+          'role',
+          'status',
+          'createdAt',
+          'updatedAt',
+          'lastLoginAt',
+          'termsAcceptedAt',
+          'isSimulation',
+          'simulationRunId'
+        ]);
+    }
+
     function roleAndStatusUnchanged() {
       return !request.resource.data.diff(resource.data).changedKeys().hasAny(['role', 'status']);
     }
@@ -72,7 +108,9 @@ service cloud.firestore {
           'role',
           'status',
           'joinedAt',
-          'approvedBy'
+          'approvedBy',
+          'isSimulation',
+          'simulationRunId'
         ])
         && request.resource.data.role in ['USER', 'GROUP_ADMIN']
         && request.resource.data.status in ['ACTIVE', 'PENDING', 'BLOCKED'];
@@ -131,10 +169,12 @@ service cloud.firestore {
           'updatedAt',
           'lockedAt',
           'status',
-          'savedAt'
+          'savedAt',
+          'isSimulation',
+          'simulationRunId'
         ])
         && request.resource.data.id == predictionId
-        && request.resource.data.userId == request.auth.uid
+        && (request.resource.data.userId == request.auth.uid || isSimulationWrite())
         && request.resource.data.groupId == 'sigmabit'
         && request.resource.data.status in ['ACTIVE', 'LOCKED']
         && request.resource.data.homeScorePrediction is int
@@ -155,7 +195,9 @@ service cloud.firestore {
           'exactScorePoints',
           'advancementPoints',
           'totalPoints',
-          'calculatedAt'
+          'calculatedAt',
+          'isSimulation',
+          'simulationRunId'
         ])
         && request.resource.data.id == scoreId
         && request.resource.data.groupId == 'sigmabit'
@@ -179,7 +221,9 @@ service cloud.firestore {
           'correctWinners',
           'correctDraws',
           'rank',
-          'updatedAt'
+          'updatedAt',
+          'isSimulation',
+          'simulationRunId'
         ])
         && request.resource.data.id == leaderboardId
         && request.resource.data.groupId == 'sigmabit'
@@ -191,10 +235,11 @@ service cloud.firestore {
     }
     match /users/{userId} {
       allow read: if isSelf(userId) || isSuperAdmin();
-      allow create: if isSelf(userId) && validUserProfileShape(userId);
+      allow create: if (isSelf(userId) && validUserProfileShape(userId))
+        || validSimulationUserShape(userId);
       allow update: if isSuperAdmin()
         || (isSelf(userId) && roleAndStatusUnchanged());
-      allow delete: if false;
+      allow delete: if isSimulationDoc();
     }
 
     match /groups/{groupId} {
@@ -207,7 +252,7 @@ service cloud.firestore {
       allow get, list: if canReadMembership();
       allow create: if isSuperAdmin() || validOwnMembershipCreate(membershipId);
       allow update: if validMembershipAdminUpdate();
-      allow delete: if isSuperAdmin();
+      allow delete: if isSimulationDoc();
     }
 
     match /groupMessages/{messageId} {
@@ -247,18 +292,24 @@ service cloud.firestore {
       allow read: if isSuperAdmin()
         || (signedIn() && resource.data.userId == request.auth.uid);
       allow create: if signedIn()
-        && validPredictionShape(predictionId)
-        && predictionId == request.auth.uid + '_' + request.resource.data.matchId
-        && isActiveMemberForGroup(request.resource.data.groupId)
-        && matchIsOpenForPrediction(request.resource.data.matchId);
+        && (
+          validPredictionShape(predictionId)
+          && predictionId == request.auth.uid + '_' + request.resource.data.matchId
+          && isActiveMemberForGroup(request.resource.data.groupId)
+          && matchIsOpenForPrediction(request.resource.data.matchId)
+        )
+        || (isSimulationWrite() && validPredictionShape(predictionId));
       allow update: if signedIn()
-        && resource.data.userId == request.auth.uid
-        && request.resource.data.userId == resource.data.userId
-        && request.resource.data.matchId == resource.data.matchId
-        && validPredictionShape(predictionId)
-        && isActiveMemberForGroup(request.resource.data.groupId)
-        && matchIsOpenForPrediction(resource.data.matchId);
-      allow delete: if false;
+        && (
+          resource.data.userId == request.auth.uid
+          && request.resource.data.userId == resource.data.userId
+          && request.resource.data.matchId == resource.data.matchId
+          && validPredictionShape(predictionId)
+          && isActiveMemberForGroup(request.resource.data.groupId)
+          && matchIsOpenForPrediction(resource.data.matchId)
+        )
+        || (isSimulationWrite() && validPredictionShape(predictionId));
+      allow delete: if isSimulationDoc();
     }
 
     match /scores/{scoreId} {
@@ -266,14 +317,14 @@ service cloud.firestore {
         || (signedIn() && resource.data.userId == request.auth.uid)
         || isActiveMemberForGroup(resource.data.groupId);
       allow create, update: if isSuperAdmin() && validScoreShape(scoreId);
-      allow delete: if false;
+      allow delete: if isSimulationDoc();
     }
 
     match /leaderboards/{leaderboardId} {
       allow read: if isSuperAdmin()
         || isActiveMemberForGroup(resource.data.groupId);
       allow create, update: if isSuperAdmin() && validLeaderboardShape(leaderboardId);
-      allow delete: if false;
+      allow delete: if isSimulationDoc();
     }
 
     match /crowdPredictions/{matchId} {
