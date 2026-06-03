@@ -1,6 +1,7 @@
 import { collection, doc, getDoc, getDocs, query, setDoc, updateDoc, where } from 'firebase/firestore';
 import { MOCK_GROUP, MOCK_USERS } from '../mock/data';
 import type { Group, GroupMembership, ManagedGroup } from '../domain/group';
+import type { UserProfile } from '../domain/user';
 import { firebaseDb } from './firebase';
 
 export const DEFAULT_SIGMABIT_GROUP: ManagedGroup = {
@@ -32,6 +33,50 @@ const sortMemberships = (memberships: GroupMembership[]) => (
   })
 );
 
+const toPersistedMembership = (membership: GroupMembership): GroupMembership => {
+  const persisted: GroupMembership = {
+    id: membership.id,
+    groupId: membership.groupId,
+    userId: membership.userId,
+    role: membership.role,
+    status: membership.status,
+    joinedAt: membership.joinedAt,
+  };
+
+  if (membership.approvedBy !== undefined) {
+    persisted.approvedBy = membership.approvedBy;
+  }
+
+  return persisted;
+};
+
+const enrichMembershipsWithProfiles = async (memberships: GroupMembership[]): Promise<GroupMembership[]> => {
+  if (!firebaseDb || memberships.length === 0) {
+    return memberships;
+  }
+
+  const db = firebaseDb;
+  return Promise.all(memberships.map(async (membership) => {
+    try {
+      const profileSnapshot = await getDoc(doc(db, 'users', membership.userId));
+      if (!profileSnapshot.exists()) {
+        return membership;
+      }
+
+      const profile = profileSnapshot.data() as UserProfile;
+      return {
+        ...membership,
+        userEmail: profile.googleEmail,
+        userDisplayName: profile.googleDisplayName,
+        userFirstName: profile.firstName,
+        userLastName: profile.lastName,
+      };
+    } catch {
+      return membership;
+    }
+  }));
+};
+
 export const groupService = {
   async listGroups(): Promise<Group[]> {
     return [{ ...MOCK_GROUP }];
@@ -52,7 +97,8 @@ export const groupService = {
         where('groupId', '==', groupId),
       );
       const snapshot = await getDocs(membershipsQuery);
-      return sortMemberships(snapshot.docs.map((membershipDoc) => membershipDoc.data() as GroupMembership));
+      const memberships = snapshot.docs.map((membershipDoc) => membershipDoc.data() as GroupMembership);
+      return sortMemberships(await enrichMembershipsWithProfiles(memberships));
     }
 
     return sortMemberships(MOCK_MEMBERSHIPS.filter((membership) => membership.groupId === groupId));
@@ -79,19 +125,19 @@ export const groupService = {
       return Promise.resolve();
     }
 
-    await setDoc(doc(firebaseDb, 'groupMemberships', membership.id), membership, { merge: true });
+    await setDoc(doc(firebaseDb, 'groupMemberships', membership.id), toPersistedMembership(membership), { merge: true });
   },
 
   async updateMembership(membership: GroupMembership): Promise<void> {
     if (!firebaseDb) {
       const index = MOCK_MEMBERSHIPS.findIndex((item) => item.id === membership.id);
       if (index >= 0) {
-        MOCK_MEMBERSHIPS[index] = membership;
+        MOCK_MEMBERSHIPS[index] = toPersistedMembership(membership);
       }
       return;
     }
 
-    await updateDoc(doc(firebaseDb, 'groupMemberships', membership.id), { ...membership });
+    await updateDoc(doc(firebaseDb, 'groupMemberships', membership.id), { ...toPersistedMembership(membership) });
   },
 
   async getUserMemberships(uid: string): Promise<GroupMembership[]> {

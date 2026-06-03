@@ -29,4 +29,8 @@ export interface GroupMembership {
   status: GroupMembershipStatus;
   joinedAt: string;
   approvedBy?: string;
+  userEmail?: string;
+  userDisplayName?: string;
+  userFirstName?: string;
+  userLastName?: string;
 }

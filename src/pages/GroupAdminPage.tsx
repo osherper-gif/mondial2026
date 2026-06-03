@@ -6,11 +6,12 @@ import type { GroupMembership } from '../domain/group';
 import { DEFAULT_SIGMABIT_GROUP, groupService } from '../services/groupService';
 
 const getMemberName = (membership: GroupMembership) => {
-  return `משתמש ${membership.userId.slice(0, 8)}`;
+  const fullName = [membership.userFirstName, membership.userLastName].filter(Boolean).join(' ').trim();
+  return fullName || membership.userDisplayName || `משתמש ${membership.userId.slice(0, 8)}`;
 };
 
 const getMemberEmail = (membership: GroupMembership) => {
-  return membership.userId;
+  return membership.userEmail || membership.userId;
 };
 
 export const GroupAdminPage: React.FC = () => {
