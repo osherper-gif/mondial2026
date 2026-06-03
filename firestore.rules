@@ -271,6 +271,24 @@ service cloud.firestore {
       allow create, update: if isSuperAdmin() && validLeaderboardShape(leaderboardId);
       allow delete: if false;
     }
+
+    match /crowdPredictions/{matchId} {
+      allow read: if isSuperAdmin()
+        || isActiveMemberForGroup('sigmabit');
+      allow create, update: if isSuperAdmin()
+        && request.resource.data.matchId == matchId
+        && request.resource.data.keys().hasOnly([
+          'matchId',
+          'homeWinPercentage',
+          'drawPercentage',
+          'awayWinPercentage',
+          'totalPredictions',
+          'source',
+          'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

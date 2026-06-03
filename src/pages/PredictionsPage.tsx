@@ -5,6 +5,7 @@ import { Card } from '../components/Card';
 import { ScoreInput } from '../components/ScoreInput';
 import { getHeadToHeadSummary, getTeamIntelligence } from '../data/tournament2026';
 import { useApp } from '../app/AppContext';
+import { crowdPredictionService, type CrowdPredictionInsight } from '../services/crowdPredictionService';
 import { matchService } from '../services/matchService';
 import { predictionService } from '../services/predictionService';
 import type { Match, Prediction, Team } from '../types';
@@ -36,6 +37,8 @@ type CountdownParts = {
   days: number;
   hours: number;
   minutes: number;
+  totalMinutes: number;
+  totalInitialMinutes: number;
   locked: boolean;
   hasDeadline: boolean;
 };
@@ -43,19 +46,21 @@ type CountdownParts = {
 const getDeadline = (match: Match): string | null => match.predictionDeadlineAt || match.kickoffAt || match.dateTime || null;
 
 const getCountdownParts = (deadlineIso: string | null, now: Date): CountdownParts => {
-  if (!deadlineIso) return { days: 0, hours: 0, minutes: 0, locked: false, hasDeadline: false };
+  if (!deadlineIso) return { days: 0, hours: 0, minutes: 0, totalMinutes: 0, totalInitialMinutes: 0, locked: false, hasDeadline: false };
 
   const deadline = new Date(deadlineIso);
-  if (Number.isNaN(deadline.getTime())) return { days: 0, hours: 0, minutes: 0, locked: false, hasDeadline: false };
+  if (Number.isNaN(deadline.getTime())) return { days: 0, hours: 0, minutes: 0, totalMinutes: 0, totalInitialMinutes: 0, locked: false, hasDeadline: false };
 
   const diff = deadline.getTime() - now.getTime();
-  if (diff <= 0) return { days: 0, hours: 0, minutes: 0, locked: true, hasDeadline: true };
+  if (diff <= 0) return { days: 0, hours: 0, minutes: 0, totalMinutes: 0, totalInitialMinutes: 10080, locked: true, hasDeadline: true };
 
   const totalMinutes = Math.floor(diff / 60000);
   return {
     days: Math.floor(totalMinutes / 1440),
     hours: Math.floor((totalMinutes % 1440) / 60),
     minutes: totalMinutes % 60,
+    totalMinutes,
+    totalInitialMinutes: Math.max(totalMinutes, 10080),
     locked: false,
     hasDeadline: true,
   };
@@ -80,6 +85,69 @@ const getMatchGroupLabel = (match: Match): string | null => match.group?.replace
 const getGroupKeyFromFilter = (filterValue: MatchFilter): string | null => (
   filterValue.startsWith('group-') ? filterValue.replace('group-', '') : null
 );
+
+const FORM_LABELS: Record<string, { label: string; color: string }> = {
+  W: { label: 'ניצחון', color: '#22c55e' },
+  D: { label: 'תיקו', color: '#f8fafc' },
+  L: { label: 'הפסד', color: '#ef4444' },
+};
+
+const KEY_PLAYERS: Record<string, { keyPlayer: string; topScorer: string; standout: string }> = {
+  Argentina: { keyPlayer: 'Lionel Messi', topScorer: 'Lautaro Martinez', standout: 'Julian Alvarez' },
+  Brazil: { keyPlayer: 'Vinicius Junior', topScorer: 'Rodrygo', standout: 'Bruno Guimaraes' },
+  France: { keyPlayer: 'Kylian Mbappe', topScorer: 'Kylian Mbappe', standout: 'Antoine Griezmann' },
+  Spain: { keyPlayer: 'Pedri', topScorer: 'Alvaro Morata', standout: 'Lamine Yamal' },
+  England: { keyPlayer: 'Jude Bellingham', topScorer: 'Harry Kane', standout: 'Bukayo Saka' },
+  Germany: { keyPlayer: 'Jamal Musiala', topScorer: 'Kai Havertz', standout: 'Florian Wirtz' },
+  Portugal: { keyPlayer: 'Bruno Fernandes', topScorer: 'Cristiano Ronaldo', standout: 'Bernardo Silva' },
+  Netherlands: { keyPlayer: 'Virgil van Dijk', topScorer: 'Cody Gakpo', standout: 'Xavi Simons' },
+  Belgium: { keyPlayer: 'Kevin De Bruyne', topScorer: 'Romelu Lukaku', standout: 'Jeremy Doku' },
+  Croatia: { keyPlayer: 'Luka Modric', topScorer: 'Andrej Kramaric', standout: 'Mateo Kovacic' },
+  Mexico: { keyPlayer: 'Edson Alvarez', topScorer: 'Santiago Gimenez', standout: 'Hirving Lozano' },
+  'United States': { keyPlayer: 'Christian Pulisic', topScorer: 'Folarin Balogun', standout: 'Weston McKennie' },
+  Canada: { keyPlayer: 'Alphonso Davies', topScorer: 'Jonathan David', standout: 'Tajon Buchanan' },
+  Morocco: { keyPlayer: 'Achraf Hakimi', topScorer: 'Youssef En-Nesyri', standout: 'Sofyan Amrabat' },
+  Uruguay: { keyPlayer: 'Federico Valverde', topScorer: 'Darwin Nunez', standout: 'Ronald Araujo' },
+  Japan: { keyPlayer: 'Takefusa Kubo', topScorer: 'Takumi Minamino', standout: 'Kaoru Mitoma' },
+  Switzerland: { keyPlayer: 'Granit Xhaka', topScorer: 'Breel Embolo', standout: 'Manuel Akanji' },
+  'South Korea': { keyPlayer: 'Son Heung-min', topScorer: 'Son Heung-min', standout: 'Lee Kang-in' },
+};
+
+const RECENT_MEETINGS: Record<string, string[]> = {
+  'Mexico::South Africa': ['2010: דרום אפריקה 1-1 מקסיקו', '2005: מקסיקו 1-2 דרום אפריקה', '1993: מקסיקו 4-0 דרום אפריקה'],
+  'Brazil::Morocco': ['2023: מרוקו 2-1 ברזיל', '1998: ברזיל 3-0 מרוקו'],
+  'France::Norway': ['2014: צרפת 4-0 נורבגיה', '1998: נורבגיה 2-1 צרפת'],
+  'Spain::Uruguay': ['2013: ספרד 2-1 אורוגוואי', '2013: ספרד 3-1 אורוגוואי', '2005: ספרד 2-0 אורוגוואי'],
+};
+
+const getFormTokens = (lastFive: string[], teamName: string) => (
+  lastFive.slice(0, 5).map((result) => {
+    const scoreMatch = result.match(/(\d+)-(\d+)/);
+    if (!scoreMatch) return 'D';
+    const [, first, second] = scoreMatch;
+    const teamAppearsFirst = result.trim().startsWith(teamName);
+    const teamGoals = Number(teamAppearsFirst ? first : second);
+    const opponentGoals = Number(teamAppearsFirst ? second : first);
+    if (teamGoals > opponentGoals) return 'W';
+    if (teamGoals < opponentGoals) return 'L';
+    return 'D';
+  })
+);
+
+const getRecentMeetings = (homeTeam: string, awayTeam: string): string[] => (
+  RECENT_MEETINGS[[homeTeam, awayTeam].sort().join('::')] || []
+);
+
+const getMatchImportance = (match: Match): string => {
+  if (match.stage === 'final') return 'משחק מכריע על התואר.';
+  if (match.stage === 'semi') return 'ניצחון יעלה לגמר, הפסד יעביר למשחק על המקום השלישי.';
+  if (match.stage !== 'group') return 'משחק נוקאאוט: המנצחת ממשיכה לשלב הבא.';
+  if (match.id === 'M001') return 'משחק פתיחה עם משמעות מורלית גבוהה לבית.';
+  if (match.group && ['M065', 'M066', 'M067', 'M068', 'M069', 'M070', 'M071', 'M072'].includes(match.id)) {
+    return 'משחק מחזור אחרון שעשוי להכריע עלייה לשלב הבא.';
+  }
+  return 'ניצחון יכול לבנות יתרון בבית, הפסד עלול לסבך את תמונת העלייה.';
+};
 
 export const PredictionsPage: React.FC = () => {
   const { currentUser, hasGroupMembership } = useApp();
@@ -463,6 +531,8 @@ const VisualCountdown: React.FC<{ countdown: CountdownParts }> = ({ countdown })
     );
   }
 
+  const progress = Math.max(0, Math.min(100, Math.round((countdown.totalMinutes / countdown.totalInitialMinutes) * 100)));
+
   return (
     <Card style={{ padding: 'var(--space-2) var(--space-3)', marginBottom: 'var(--space-3)', background: 'rgba(255,255,255,0.04)' }}>
       <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-xs)', marginBottom: 'var(--space-2)' }}>נסגר בעוד</p>
@@ -470,6 +540,9 @@ const VisualCountdown: React.FC<{ countdown: CountdownParts }> = ({ countdown })
         <TimerBox value={countdown.days} label="ימים" />
         <TimerBox value={countdown.hours} label="שעות" />
         <TimerBox value={countdown.minutes} label="דקות" />
+      </div>
+      <div aria-hidden="true" style={{ height: 6, borderRadius: 999, background: 'rgba(255,255,255,0.08)', overflow: 'hidden', marginTop: 'var(--space-2)' }}>
+        <div style={{ width: `${progress}%`, height: '100%', borderRadius: 999, background: 'var(--gradient-green)' }} />
       </div>
     </Card>
   );
@@ -489,9 +562,20 @@ const TimerBox: React.FC<{ value: number; label: string }> = ({ value, label }) 
 );
 
 const MatchIntelligenceAccordion: React.FC<{ match: Match }> = ({ match }) => {
+  const [crowdInsight, setCrowdInsight] = useState<CrowdPredictionInsight | null>(null);
   const homeIntel = getTeamIntelligence(match.teamA.name);
   const awayIntel = getTeamIntelligence(match.teamB.name);
   const headToHead = getHeadToHeadSummary(match.teamA.name, match.teamB.name);
+  const recentMeetings = getRecentMeetings(match.teamA.name, match.teamB.name);
+
+  useEffect(() => {
+    let active = true;
+    void crowdPredictionService.getCrowdPrediction(match)
+      .then((insight) => {
+        if (active) setCrowdInsight(insight);
+      });
+    return () => { active = false; };
+  }, [match]);
 
   return (
     <div style={{
@@ -507,9 +591,11 @@ const MatchIntelligenceAccordion: React.FC<{ match: Match }> = ({ match }) => {
       <InfoRow label="מועד נעילת ניחוש" value={getDeadline(match) ? formatDate(getDeadline(match) as string) : 'אין מועד נעילה מאומת'} />
       <InfoRow label="אצטדיון ועיר" value={`${match.stadium || match.venue}${match.city ? `, ${match.city}` : ''}`} />
       <InfoRow label="שלב" value={match.roundLabel || STAGE_LABELS[match.stage]} />
+      <InfoRow label="משמעות המשחק" value={getMatchImportance(match)} />
+      <CrowdWisdomBlock match={match} insight={crowdInsight} />
       <TeamIntelligenceBlock team={match.teamA} intelligence={homeIntel} />
       <TeamIntelligenceBlock team={match.teamB} intelligence={awayIntel} />
-      <InfoRow label="ראש בראש" value={headToHead} />
+      <HeadToHeadBlock summary={headToHead} meetings={recentMeetings} />
       <InfoRow label="מקור מידע" value="מידע זה מבוסס על נתוני רקע מקומיים ויעודכן לפני המשחק." />
     </div>
   );
@@ -533,9 +619,109 @@ const TeamIntelligenceBlock: React.FC<{
       ) : (
         <div style={{ display: 'grid', gap: 'var(--space-2)' }}>
           <InfoRow label="FIFA ranking" value={intelligence.fifaRanking ? `מקום ${intelligence.fifaRanking}` : 'נתון זה אינו זמין כרגע'} />
-          <InfoRow label="5 משחקים אחרונים" value={intelligence.lastFive.length ? intelligence.lastFive.join(' | ') : 'נתון זה אינו זמין כרגע'} />
+          <FormVisual lastFive={intelligence.lastFive} teamName={team.name} />
+          <KeyPlayersBlock teamName={team.name} />
           <InfoRow label="שערי זכות" value={intelligence.goalsFor !== null ? String(intelligence.goalsFor) : 'נתון זה אינו זמין כרגע'} />
           <InfoRow label="שערי חובה" value={intelligence.goalsAgainst !== null ? String(intelligence.goalsAgainst) : 'נתון זה אינו זמין כרגע'} />
+        </div>
+      )}
+    </div>
+  );
+};
+
+const FormVisual: React.FC<{ lastFive: string[]; teamName: string }> = ({ lastFive, teamName }) => {
+  const tokens = getFormTokens(lastFive, teamName);
+
+  return (
+    <div style={{ borderBottom: '1px solid var(--color-border)', paddingBottom: 'var(--space-2)' }}>
+      <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-xs)', marginBottom: 6 }}>5 משחקים אחרונים</p>
+      {tokens.length > 0 ? (
+        <div style={{ display: 'flex', gap: 'var(--space-2)', alignItems: 'center', flexWrap: 'wrap' }}>
+          {tokens.map((token, index) => (
+            <span
+              key={`${token}-${index}`}
+              title={FORM_LABELS[token].label}
+              aria-label={FORM_LABELS[token].label}
+              style={{
+                width: 26,
+                height: 26,
+                borderRadius: 6,
+                background: FORM_LABELS[token].color,
+                border: token === 'D' ? '1px solid rgba(255,255,255,0.55)' : 'none',
+                display: 'inline-block',
+              }}
+            />
+          ))}
+          <span style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-xs)' }}>ירוק ניצחון · לבן תיקו · אדום הפסד</span>
+        </div>
+      ) : (
+        <p style={{ color: 'var(--color-text-primary)', fontSize: 'var(--font-size-sm)' }}>נתון זה אינו זמין כרגע</p>
+      )}
+    </div>
+  );
+};
+
+const KeyPlayersBlock: React.FC<{ teamName: string }> = ({ teamName }) => {
+  const players = KEY_PLAYERS[teamName];
+
+  return (
+    <div style={{ borderBottom: '1px solid var(--color-border)', paddingBottom: 'var(--space-2)' }}>
+      <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-xs)', marginBottom: 6 }}>שחקני מפתח</p>
+      {players ? (
+        <div style={{ display: 'grid', gap: 4 }}>
+          <p style={{ color: 'var(--color-text-primary)', fontSize: 'var(--font-size-sm)' }}>שחקן מפתח: {players.keyPlayer}</p>
+          <p style={{ color: 'var(--color-text-primary)', fontSize: 'var(--font-size-sm)' }}>מלך שערים/איום מרכזי: {players.topScorer}</p>
+          <p style={{ color: 'var(--color-text-primary)', fontSize: 'var(--font-size-sm)' }}>שחקן בולט: {players.standout}</p>
+        </div>
+      ) : (
+        <p style={{ color: 'var(--color-text-primary)', fontSize: 'var(--font-size-sm)' }}>נתון זה אינו זמין כרגע</p>
+      )}
+    </div>
+  );
+};
+
+const HeadToHeadBlock: React.FC<{ summary: string; meetings: string[] }> = ({ summary, meetings }) => (
+  <div style={{ borderBottom: '1px solid var(--color-border)', paddingBottom: 'var(--space-2)' }}>
+    <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-xs)', marginBottom: 6 }}>ראש בראש</p>
+    <p style={{ color: 'var(--color-text-primary)', fontSize: 'var(--font-size-sm)', lineHeight: 1.5, marginBottom: meetings.length ? 'var(--space-2)' : 0 }}>
+      {summary}
+    </p>
+    {meetings.slice(0, 3).map((meeting) => (
+      <p key={meeting} style={{ color: 'var(--color-text-secondary)', fontSize: 'var(--font-size-sm)', lineHeight: 1.5 }}>
+        {meeting}
+      </p>
+    ))}
+  </div>
+);
+
+const CrowdWisdomBlock: React.FC<{ match: Match; insight: CrowdPredictionInsight | null }> = ({ match, insight }) => {
+  const rows = [
+    { label: `ניצחון ${getTeamLabel(match.teamA)}`, value: insight?.homeWinPercentage ?? 0 },
+    { label: 'תיקו', value: insight?.drawPercentage ?? 0 },
+    { label: `ניצחון ${getTeamLabel(match.teamB)}`, value: insight?.awayWinPercentage ?? 0 },
+  ];
+
+  return (
+    <div style={{ borderBottom: '1px solid var(--color-border)', paddingBottom: 'var(--space-2)' }}>
+      <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-xs)', marginBottom: 6 }}>חוכמת הקהל</p>
+      {(insight?.totalPredictions ?? 0) === 0 ? (
+        <p style={{ color: 'var(--color-text-primary)', fontSize: 'var(--font-size-sm)' }}>הנתון יופיע לאחר שיישמרו ניחושים למשחק.</p>
+      ) : (
+        <div style={{ display: 'grid', gap: 'var(--space-2)' }}>
+          {rows.map((row) => (
+            <div key={row.label}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--space-2)', marginBottom: 4 }}>
+                <span style={{ color: 'var(--color-text-secondary)', fontSize: 'var(--font-size-xs)' }}>{row.label}</span>
+                <span style={{ color: 'var(--color-text-primary)', fontSize: 'var(--font-size-xs)', fontWeight: 800 }}>{row.value}%</span>
+              </div>
+              <div style={{ height: 7, borderRadius: 999, background: 'rgba(255,255,255,0.08)', overflow: 'hidden' }}>
+                <div style={{ width: `${row.value}%`, height: '100%', background: 'var(--gradient-green)' }} />
+              </div>
+            </div>
+          ))}
+          <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--font-size-xs)' }}>
+            מבוסס על {insight?.totalPredictions} ניחושים שמורים.
+          </p>
         </div>
       )}
     </div>
