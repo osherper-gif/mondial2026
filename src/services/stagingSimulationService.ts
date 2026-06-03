@@ -30,11 +30,14 @@ export interface SimulationSummary {
 
 export interface CleanupSummary {
   simulationRunId: string;
+  beforeSimulationDocs: number;
   usersDeleted: number;
   membershipsDeleted: number;
   predictionsDeleted: number;
   scoresDeleted: number;
   leaderboardRowsDeleted: number;
+  crowdPredictionsDeleted: number;
+  groupMessagesDeleted: number;
   matchesRestored: number;
   remainingSimulationDocs: number;
 }
@@ -50,6 +53,16 @@ type GroupRow = {
 const GROUP_ID = 'sigmabit';
 const USER_COUNT = 10;
 const SNAPSHOT_PREFIX = 'mondialSimulationSnapshot:';
+const SIMULATION_DELETE_COLLECTIONS = [
+  'users',
+  'groupMemberships',
+  'predictions',
+  'scores',
+  'leaderboards',
+  'crowdPredictions',
+  'groupMessages',
+] as const;
+const SIMULATION_VERIFY_COLLECTIONS = [...SIMULATION_DELETE_COLLECTIONS, 'matches'] as const;
 const GROUP_NAMES = Array.from({ length: 12 }, (_, index) => `Group ${String.fromCharCode(65 + index)}`);
 const STAGES: Match['stage'][] = ['group', 'round32', 'round16', 'quarter', 'semi', 'thirdPlace', 'final'];
 const UNKNOWN_TEAM_LABEL = 'Team identity will be determined later';
@@ -292,6 +305,40 @@ const getSimulationDocs = async (collectionName: string, simulationRunId: string
   return snapshot.docs;
 };
 
+const getFlaggedSimulationDocs = async (collectionName: string) => {
+  if (!firebaseDb) return [];
+  const snapshot = await getDocs(query(collection(firebaseDb, collectionName), where('isSimulation', '==', true)));
+  return snapshot.docs;
+};
+
+const getAnyRunIdSimulationDocs = async (collectionName: string) => {
+  if (!firebaseDb) return [];
+  const snapshot = await getDocs(query(collection(firebaseDb, collectionName), where('simulationRunId', '>=', '')));
+  return snapshot.docs;
+};
+
+const uniqueDocs = <T extends { id: string }>(docs: T[]) => (
+  [...new Map(docs.map((snapshot) => [snapshot.id, snapshot])).values()]
+);
+
+const getCleanupTargetDocs = async (collectionName: string, simulationRunId: string) => (
+  uniqueDocs([
+    ...await getSimulationDocs(collectionName, simulationRunId),
+    ...await getFlaggedSimulationDocs(collectionName),
+    ...await getAnyRunIdSimulationDocs(collectionName),
+  ])
+);
+
+const getSimulationCounts = async (simulationRunId: string) => {
+  const entries = await Promise.all(SIMULATION_VERIFY_COLLECTIONS.map(async (collectionName) => {
+    const docs = await getCleanupTargetDocs(collectionName, simulationRunId);
+    return [collectionName, docs.length] as const;
+  }));
+  return Object.fromEntries(entries) as Record<typeof SIMULATION_VERIFY_COLLECTIONS[number], number>;
+};
+
+const sumCounts = (counts: Record<string, number>) => Object.values(counts).reduce((sum, count) => sum + count, 0);
+
 const snapshotKey = (simulationRunId: string) => `${SNAPSHOT_PREFIX}${simulationRunId}`;
 
 const baseMatchSnapshot = () => Object.fromEntries(WORLD_CUP_2026_MATCHES.map((match) => [match.id, { ...match, matchId: match.id }]));
@@ -493,44 +540,60 @@ export const stagingSimulationService = {
   async cleanupSimulation(simulationRunId: string): Promise<CleanupSummary> {
     if (!firebaseDb) throw new Error('Firebase is not configured.');
     const db = firebaseDb;
-    const [users, memberships, predictions, scores, leaderboardRows] = await Promise.all([
-      getSimulationDocs('users', simulationRunId),
-      getSimulationDocs('groupMemberships', simulationRunId),
-      getSimulationDocs('predictions', simulationRunId),
-      getSimulationDocs('scores', simulationRunId),
-      getSimulationDocs('leaderboards', simulationRunId),
-    ]);
+    const beforeCounts = await getSimulationCounts(simulationRunId);
+    const beforeSimulationDocs = sumCounts(beforeCounts);
+    const cleanupDocs = Object.fromEntries(await Promise.all(
+      SIMULATION_DELETE_COLLECTIONS.map(async (collectionName) => [
+        collectionName,
+        await getCleanupTargetDocs(collectionName, simulationRunId),
+      ] as const),
+    )) as Record<typeof SIMULATION_DELETE_COLLECTIONS[number], Awaited<ReturnType<typeof getCleanupTargetDocs>>>;
+    const matchDocs = await getCleanupTargetDocs('matches', simulationRunId);
 
     const originalMatches = loadMatchSnapshot(simulationRunId);
-    await commitChunks(db, Object.entries(originalMatches).map(([matchId, match]) => (
+    const baseMatches = baseMatchSnapshot();
+    const matchRestoreEntries = new Map<string, Record<string, unknown>>();
+    Object.entries(originalMatches).forEach(([matchId, match]) => matchRestoreEntries.set(matchId, match));
+    matchDocs.forEach((matchDoc) => {
+      if (!matchRestoreEntries.has(matchDoc.id) && baseMatches[matchDoc.id]) {
+        matchRestoreEntries.set(matchDoc.id, baseMatches[matchDoc.id]);
+      }
+    });
+
+    await commitChunks(db, [...matchRestoreEntries.entries()].map(([matchId, match]) => (
       (batch: WriteBatch) => batch.set(doc(db, 'matches', matchId), sanitizeForFirestore(match))
     )));
 
-    for (const docs of [predictions, scores, leaderboardRows, memberships, users]) {
+    for (const docs of [
+      cleanupDocs.predictions,
+      cleanupDocs.scores,
+      cleanupDocs.leaderboards,
+      cleanupDocs.crowdPredictions,
+      cleanupDocs.groupMessages,
+      cleanupDocs.groupMemberships,
+      cleanupDocs.users,
+    ]) {
       for (const docChunk of chunk(docs, 300)) {
         await Promise.all(docChunk.map((snapshot) => deleteDoc(snapshot.ref)));
       }
     }
 
-    const remaining = (await Promise.all([
-      getSimulationDocs('users', simulationRunId),
-      getSimulationDocs('groupMemberships', simulationRunId),
-      getSimulationDocs('predictions', simulationRunId),
-      getSimulationDocs('scores', simulationRunId),
-      getSimulationDocs('leaderboards', simulationRunId),
-      getSimulationDocs('matches', simulationRunId),
-    ])).reduce((sum, docs) => sum + docs.length, 0);
+    const afterCounts = await getSimulationCounts(simulationRunId);
+    const remaining = sumCounts(afterCounts);
 
     window.localStorage.removeItem(snapshotKey(simulationRunId));
 
     return {
       simulationRunId,
-      usersDeleted: users.length,
-      membershipsDeleted: memberships.length,
-      predictionsDeleted: predictions.length,
-      scoresDeleted: scores.length,
-      leaderboardRowsDeleted: leaderboardRows.length,
-      matchesRestored: Object.keys(originalMatches).length,
+      beforeSimulationDocs,
+      usersDeleted: cleanupDocs.users.length,
+      membershipsDeleted: cleanupDocs.groupMemberships.length,
+      predictionsDeleted: cleanupDocs.predictions.length,
+      scoresDeleted: cleanupDocs.scores.length,
+      leaderboardRowsDeleted: cleanupDocs.leaderboards.length,
+      crowdPredictionsDeleted: cleanupDocs.crowdPredictions.length,
+      groupMessagesDeleted: cleanupDocs.groupMessages.length,
+      matchesRestored: matchRestoreEntries.size,
       remainingSimulationDocs: remaining,
     };
   },

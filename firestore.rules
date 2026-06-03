@@ -51,8 +51,10 @@ service cloud.firestore {
 
     function isSimulationDoc() {
       return isSuperAdmin()
-        && resource.data.isSimulation == true
-        && resource.data.simulationRunId is string;
+        && (
+          resource.data.isSimulation == true
+          || resource.data.simulationRunId is string
+        );
     }
 
     function validSimulationUserShape(userId) {
@@ -277,7 +279,7 @@ service cloud.firestore {
           || isGroupAdminForGroup(resource.data.groupId)
           || resource.data.userId == request.auth.uid
         );
-      allow delete: if false;
+      allow delete: if isSimulationDoc();
     }
 
     match /matches/{matchId} {
@@ -341,7 +343,7 @@ service cloud.firestore {
           'source',
           'updatedAt'
         ]);
-      allow delete: if false;
+      allow delete: if isSimulationDoc();
     }
 
     match /{document=**} {

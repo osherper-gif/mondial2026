@@ -152,15 +152,10 @@ export const SuperAdminPage: React.FC = () => {
   };
 
   const handleCleanupSimulation = async () => {
-    if (!simulationSummary?.simulationRunId) {
-      setNotice('אין simulationRunId לניקוי.');
-      return;
-    }
-
     setSimulationBusy(true);
     setNotice(null);
     try {
-      const summary = await stagingSimulationService.cleanupSimulation(simulationSummary.simulationRunId);
+      const summary = await stagingSimulationService.cleanupSimulation(simulationSummary?.simulationRunId || 'manual-cleanup');
       setCleanupSummary(summary);
       await loadMatches();
       setNotice(summary.remainingSimulationDocs === 0
@@ -216,7 +211,7 @@ export const SuperAdminPage: React.FC = () => {
               <Button
                 variant="danger"
                 loading={simulationBusy}
-                disabled={!simulationSummary?.simulationRunId}
+                disabled={simulationBusy}
                 onClick={handleCleanupSimulation}
               >
                 Cleanup
@@ -264,8 +259,9 @@ export const SuperAdminPage: React.FC = () => {
               <p style={{ color: 'var(--color-text-secondary)', fontSize: 'var(--font-size-sm)', lineHeight: 1.6 }}>
                 Cleanup: נמחקו {cleanupSummary.usersDeleted} משתמשים, {cleanupSummary.membershipsDeleted} memberships,
                 {' '}{cleanupSummary.predictionsDeleted} ניחושים, {cleanupSummary.scoresDeleted} scores,
-                {' '}{cleanupSummary.leaderboardRowsDeleted} שורות דירוג. שוחזרו {cleanupSummary.matchesRestored} משחקים.
-                נשארו {cleanupSummary.remainingSimulationDocs} מסמכי סימולציה.
+                {' '}{cleanupSummary.leaderboardRowsDeleted} שורות דירוג, {cleanupSummary.crowdPredictionsDeleted} crowd predictions
+                ו-{cleanupSummary.groupMessagesDeleted} הודעות. לפני הניקוי נמצאו {cleanupSummary.beforeSimulationDocs} מסמכי סימולציה.
+                שוחזרו {cleanupSummary.matchesRestored} משחקים. נשארו {cleanupSummary.remainingSimulationDocs} מסמכי סימולציה.
               </p>
             </Card>
           )}
