@@ -12,7 +12,7 @@
                     "build:production":  "tsc -b \u0026\u0026 vite build --mode production",
                     "build:all":  "npm run build:staging \u0026\u0026 npm run build:production",
                     "lint":  "eslint .",
-                    "test":  "node scripts/tournament-logic-tests.mjs \u0026\u0026 node tests/scoring/scoring-tests.mjs",
+                    "test":  "node scripts/tournament-logic-tests.mjs \u0026\u0026 node tests/scoring/scoring-tests.mjs \u0026\u0026 node tests/simulation/full-tournament-simulation-tests.mjs",
                     "import:tournament:staging":  "node scripts/import-tournament-2026.mjs",
                     "preview":  "vite preview"
                 },
